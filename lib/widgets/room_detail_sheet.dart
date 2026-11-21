@@ -40,6 +40,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/room.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/theme/war_diary_theme.dart';
 
 enum RoomDetailMode { host, guest }
 
@@ -47,6 +48,15 @@ enum RoomDetailMode { host, guest }
 Color _hex(String hex) {
   try { return Color(int.parse(hex.replaceFirst('#', '0xFF'))); }
   catch (_) { return AppTheme.primary; }
+}
+
+/// Redam warna aksen ruang agar terbaca seperti tinta di atas kertas.
+Color _vintage(Color c) {
+  final h = HSLColor.fromColor(c);
+  return h
+      .withSaturation((h.saturation * 0.55).clamp(0.0, 1.0))
+      .withLightness(h.lightness.clamp(0.26, 0.40))
+      .toColor();
 }
 
 Color _darken(Color c, [double a = 0.16]) {
@@ -91,21 +101,21 @@ Future<void> showRoomDetailSheet({
       return Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
         child: Align(
-        alignment: isDesktop ? Alignment.center : Alignment.bottomCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: maxHeight),
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: RoomDetailSheet(
-              room: room,
-              accent: _hex(room.roomColor),
-              mode: mode,
-              onEnter: onEnter,
-              onDelete: onDelete,
+          alignment: isDesktop ? Alignment.center : Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: maxHeight),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: RoomDetailSheet(
+                room: room,
+                accent: _vintage(_hex(room.roomColor)),
+                mode: mode,
+                onEnter: onEnter,
+                onDelete: onDelete,
+              ),
             ),
           ),
         ),
-      ),
       );
     },
   );
@@ -249,7 +259,8 @@ class _RoomDetailSheetState extends State<RoomDetailSheet>
             decoration: BoxDecoration(
               color: AppTheme.background,
               borderRadius:
-              const BorderRadius.vertical(top: Radius.circular(26)),
+              const BorderRadius.vertical(top: Radius.circular(10)),
+              border: Border.all(color: WD.edge, width: 1.5),
               boxShadow: [
                 BoxShadow(
                     color: Colors.black.withValues(alpha: 0.18),
@@ -383,8 +394,7 @@ class _Handle extends StatelessWidget {
       child: Container(
         width: 38, height: 4,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-              colors: [_lighten(accent, 0.12), _darken(accent, 0.08)]),
+          color: WD.edge,
           borderRadius: BorderRadius.circular(2),
         ),
       ),
@@ -416,16 +426,9 @@ class _Banner extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(14, 4, 14, 0),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            accent.withValues(alpha: 0.10),
-            accent.withValues(alpha: 0.04),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: accent.withValues(alpha: 0.20), width: 1.5),
+        color: WD.paperLight,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: WD.edge, width: 1.3),
       ),
       clipBehavior: Clip.hardEdge,
       child: Stack(children: [
@@ -440,18 +443,12 @@ class _Banner extends StatelessWidget {
           Container(
             width: 52, height: 52,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                  colors: [light, dark],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight),
-              borderRadius: BorderRadius.circular(15),
+              color: Colors.white,
+              border: Border.all(color: WD.edge),
               boxShadow: [
                 BoxShadow(
-                    color: dark.withValues(alpha: 0.40),
-                    blurRadius: 0, offset: const Offset(0, 3)),
-                BoxShadow(
-                    color: accent.withValues(alpha: 0.20),
-                    blurRadius: 10, offset: const Offset(0, 4)),
+                    color: Colors.black.withValues(alpha: 0.28),
+                    blurRadius: 4, offset: const Offset(0, 2)),
               ],
             ),
             child: Stack(children: [
@@ -497,10 +494,8 @@ class _Banner extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(room.name,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w900,
-                      color: AppTheme.textPrimary, letterSpacing: -0.4,
-                      height: 1.2),
+                  style: WD.heading(size: 24, weight: FontWeight.w800)
+                      .copyWith(height: 1.1),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -621,15 +616,9 @@ class _StatTile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
     decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: accent.withValues(alpha: 0.16), width: 1.2),
-      boxShadow: [
-        BoxShadow(color: accent.withValues(alpha: 0.07),
-            blurRadius: 6, offset: const Offset(0, 2)),
-        BoxShadow(color: _darken(accent).withValues(alpha: 0.10),
-            blurRadius: 0, offset: const Offset(0, 2)),
-      ],
+      color: WD.paperLight,
+      borderRadius: BorderRadius.circular(3),
+      border: Border.all(color: WD.edge, width: 1.2),
     ),
     child: Row(children: [
       Text(emoji, style: const TextStyle(fontSize: 18)),
@@ -639,12 +628,11 @@ class _StatTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(value,
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800,
-                  color: valueColor, height: 1.1),
+              style: WD.heading(size: 17, color: valueColor,
+                  weight: FontWeight.w800).copyWith(height: 1.1),
               maxLines: 1, overflow: TextOverflow.ellipsis),
           Text(label,
-              style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600,
-                  color: AppTheme.textHint)),
+              style: WD.typed(size: 10, color: AppTheme.textHint)),
         ],
       )),
     ]),
@@ -760,21 +748,16 @@ class _MetaTile extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(
-            color: item.color.withValues(alpha: 0.15), width: 1.1),
-        boxShadow: [
-          BoxShadow(color: item.color.withValues(alpha: 0.06),
-              blurRadius: 5, offset: const Offset(0, 2)),
-        ],
+        color: WD.paperLight,
+        borderRadius: BorderRadius.circular(3),
+        border: Border.all(color: WD.edge, width: 1.2),
       ),
       child: Row(children: [
         Container(
           width: 28, height: 28,
           decoration: BoxDecoration(
             color: item.color.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(2),
           ),
           child: Icon(item.icon, size: 14, color: item.color),
         ),
@@ -784,16 +767,12 @@ class _MetaTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(item.label,
-              style: const TextStyle(fontSize: 9.5,
-                  fontWeight: FontWeight.w600, color: AppTheme.textHint),
+              style: WD.typed(size: 10, color: AppTheme.textHint),
             ),
             Text(item.value,
-              style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  color: item.color,
-                  fontFamily: item.mono ? 'monospace' : null,
-                  letterSpacing: item.mono ? 0.8 : 0),
+              style: WD.heading(size: 16, color: item.color,
+                  weight: FontWeight.w800)
+                  .copyWith(letterSpacing: item.mono ? 1.0 : 0.3),
               maxLines: 1, overflow: TextOverflow.ellipsis,
             ),
           ],
@@ -816,9 +795,9 @@ class _DescRow extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
     decoration: BoxDecoration(
-      color: accent.withValues(alpha: 0.05),
-      borderRadius: BorderRadius.circular(13),
-      border: Border.all(color: accent.withValues(alpha: 0.15), width: 1.1),
+      color: WD.paperLight,
+      borderRadius: BorderRadius.circular(3),
+      border: Border.all(color: WD.edge, width: 1.2),
     ),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Icon(Icons.chat_bubble_outline_rounded,
@@ -826,8 +805,7 @@ class _DescRow extends StatelessWidget {
       const SizedBox(width: 8),
       Expanded(
         child: Text(text,
-          style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary,
-              height: 1.4, fontWeight: FontWeight.w500),
+          style: WD.typed(size: 12, color: AppTheme.textSecondary),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
@@ -863,15 +841,9 @@ class _TournamentStrip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: accent.withValues(alpha: 0.25), width: 1.5),
-        boxShadow: [
-          BoxShadow(color: dark.withValues(alpha: 0.12),
-              blurRadius: 0, offset: const Offset(0, 2)),
-          BoxShadow(color: accent.withValues(alpha: 0.06),
-              blurRadius: 8, offset: const Offset(0, 3)),
-        ],
+        color: WD.paperLight,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: WD.edge, width: 1.5),
       ),
       clipBehavior: Clip.hardEdge,
       child: Stack(children: [
@@ -886,21 +858,15 @@ class _TournamentStrip extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                    colors: [Color(0xFFFDE68A), _kGold],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight),
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: [BoxShadow(
-                    color: _kGoldDk.withValues(alpha: 0.30),
-                    blurRadius: 0, offset: const Offset(0, 2))],
+                border: Border.all(color: WD.brickDark, width: 1.6),
+                borderRadius: BorderRadius.circular(3),
               ),
               child: const Row(mainAxisSize: MainAxisSize.min, children: [
                 Text('🏆', style: TextStyle(fontSize: 10)),
                 SizedBox(width: 4),
                 Text('TURNAMEN',
-                    style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900,
-                        color: Colors.white, letterSpacing: 0.6)),
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900,
+                        color: WD.brickDark, letterSpacing: 0.8)),
               ]),
             ),
             const SizedBox(width: 6),
@@ -909,12 +875,8 @@ class _TournamentStrip extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [accent, dark],
-                      begin: Alignment.topLeft, end: Alignment.bottomRight),
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: [BoxShadow(
-                      color: dark.withValues(alpha: 0.30),
-                      blurRadius: 0, offset: const Offset(0, 2))],
+                  color: WD.brickDark,
+                  borderRadius: BorderRadius.circular(3),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Container(width: 5, height: 5,
@@ -972,8 +934,7 @@ class _TournamentStrip extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(5),
                 child: Stack(children: [
-                  Container(height: 8,
-                      color: accent.withValues(alpha: 0.10)),
+                  Container(height: 8, color: WD.paperDark),
                   TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0.0, end: progress),
                     duration: const Duration(milliseconds: 700),
@@ -983,11 +944,7 @@ class _TournamentStrip extends StatelessWidget {
                       child: Container(
                         height: 8,
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                              colors: [_lighten(accent, 0.08), dark]),
-                          boxShadow: [BoxShadow(
-                              color: accent.withValues(alpha: 0.40),
-                              blurRadius: 4, offset: const Offset(0, 1))],
+                          color: WD.sageDark,
                         ),
                       ),
                     ),
@@ -1110,35 +1067,28 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = _darken(color, 0.14);
+    final fg = solid
+        ? (color.computeLuminance() > 0.35 ? WD.text : WD.paperLight)
+        : color;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        gradient: solid
-            ? LinearGradient(colors: [color, dark],
-            begin: Alignment.topLeft, end: Alignment.bottomRight)
-            : null,
-        color: solid ? null : color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(9),
-        border: solid
-            ? null
-            : Border.all(color: color.withValues(alpha: 0.28), width: 1.1),
-        boxShadow: solid
-            ? [BoxShadow(color: dark.withValues(alpha: 0.40),
-            blurRadius: 0, offset: const Offset(0, 2))]
-            : null,
+        color: solid ? color : color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(3),
+        border: Border.all(
+            color: solid ? dark : color.withValues(alpha: 0.55), width: 1.3),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[
-          Icon(icon, size: 10, color: solid ? Colors.white : color),
+          Icon(icon, size: 11, color: fg),
           const SizedBox(width: 3),
         ],
         Text(label,
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800,
-                color: solid ? Colors.white : color)),
+            style: WD.heading(size: 14, color: fg, weight: FontWeight.w700)),
         if (trailing != null) ...[
           const SizedBox(width: 3),
           Icon(trailing, size: 9,
-              color: (solid ? Colors.white : color).withValues(alpha: 0.65)),
+              color: fg.withValues(alpha: 0.7)),
         ],
       ]),
     );
@@ -1206,8 +1156,8 @@ class _PwField extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         height: 50,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          color: WD.paperLight,
+          borderRadius: BorderRadius.circular(3),
           border: Border.all(color: borderCol, width: hasError ? 2.0 : 1.5),
           boxShadow: hasError
               ? [BoxShadow(color: AppTheme.error.withValues(alpha: 0.10),
@@ -1312,57 +1262,36 @@ class _EnterButtonState extends State<_EnterButton>
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           width: double.infinity,
-          height: 52,
+          height: 54,
           decoration: BoxDecoration(
-            gradient: enabled
-                ? LinearGradient(
-              colors: [_lighten(widget.accent, 0.05), widget.dark],
-              begin: Alignment.topLeft, end: Alignment.bottomRight,
-            )
-                : null,
-            color: enabled ? null : AppTheme.border,
-            borderRadius: BorderRadius.circular(16),
+            color: enabled ? WD.sage : AppTheme.disabled,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(
+                color: enabled ? WD.sageDark : AppTheme.border, width: 1.8),
             boxShadow: enabled
-                ? [
-              BoxShadow(color: widget.dark.withValues(alpha: 0.45),
-                  blurRadius: 0, offset: const Offset(0, 4)),
-              BoxShadow(color: widget.accent.withValues(alpha: 0.22),
-                  blurRadius: 12, offset: const Offset(0, 6)),
-            ]
+                ? [BoxShadow(color: Colors.black.withValues(alpha: 0.30),
+                blurRadius: 0, offset: const Offset(0, 3))]
                 : null,
           ),
-          child: Stack(children: [
-            if (enabled)
-              Positioned(top: 0, left: 0, right: 0,
-                child: Container(
-                  height: 20,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      Colors.white.withValues(alpha: 0.22),
-                      Colors.white.withValues(alpha: 0.0),
-                    ], begin: Alignment.topCenter, end: Alignment.bottomCenter),
-                    borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(16)),
-                  ),
-                ),
+          child: Center(
+            child: widget.isLoading
+                ? const SizedBox(width: 22, height: 22,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2.5, color: WD.ink))
+                : Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(widget.icon, size: 20,
+                  color: enabled ? WD.text : AppTheme.disabledText),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(widget.label,
+                    overflow: TextOverflow.ellipsis,
+                    style: WD.heading(
+                        size: 20,
+                        color: enabled ? WD.text : AppTheme.disabledText,
+                        weight: FontWeight.w800)),
               ),
-            Center(
-              child: widget.isLoading
-                  ? const SizedBox(width: 22, height: 22,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2.5, color: Colors.white))
-                  : Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(widget.icon, size: 19,
-                    color: enabled ? Colors.white : AppTheme.textHint),
-                const SizedBox(width: 8),
-                Text(widget.label,
-                    style: TextStyle(
-                        fontSize: 14.5, fontWeight: FontWeight.w800,
-                        color: enabled ? Colors.white : AppTheme.textHint,
-                        letterSpacing: -0.1)),
-              ]),
-            ),
-          ]),
+            ]),
+          ),
         ),
       ),
     );
@@ -1384,16 +1313,16 @@ class _DeleteButton extends StatelessWidget {
       height: 44,
       decoration: BoxDecoration(
         color: AppTheme.error.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(3),
         border: Border.all(
-            color: AppTheme.error.withValues(alpha: 0.22), width: 1.5),
+            color: AppTheme.error.withValues(alpha: 0.6), width: 1.5),
       ),
-      child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(Icons.delete_outline_rounded, size: 16, color: AppTheme.error),
-        SizedBox(width: 6),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        const Icon(Icons.delete_outline_rounded, size: 18, color: AppTheme.error),
+        const SizedBox(width: 6),
         Text('Hapus Ruangan',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700,
-                color: AppTheme.error)),
+            style: WD.heading(size: 17, color: AppTheme.error,
+                weight: FontWeight.w700)),
       ]),
     ),
   );

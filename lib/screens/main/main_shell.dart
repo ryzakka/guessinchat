@@ -25,7 +25,7 @@ class _MainShellState extends State<MainShell> {
       setState(() => _profile = profile);
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: SystemUiOverlayStyle.dark,
+    value: SystemUiOverlayStyle.light,
     child: AppNavigationFrame(
       selectedIndex: _index,
       onSelected: _select,

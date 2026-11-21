@@ -14,6 +14,7 @@ import '../basic/basic_chat_screen.dart';
 import '../tournament/tournament_screen.dart';
 import '../profile/profile_screen.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/theme/war_diary_theme.dart';
 
 // ─────────────────────────────────────────────────────────────
 // KONSTANTA WARNA BACKGROUND & BREAKPOINT
@@ -136,33 +137,33 @@ class _HomeScreenState extends State<HomeScreen> {
   );
 
   void _goChat(
-    String code,
-    String name, {
-    String icon = '🎮',
-    String color = '#2B9AA1',
-    bool isTournamentRoom = false,
-  }) {
+      String code,
+      String name, {
+        String icon = '🎮',
+        String color = '#2B9AA1',
+        bool isTournamentRoom = false,
+      }) {
     if (_profile == null) return;
     Navigator.push(
       context,
       PageRouteBuilder(
         pageBuilder: (_, a, __) => isTournamentRoom
             ? TournamentScreen(
-                userName: _profile!.displayName,
-                userProfile: _profile!,
-                roomCode: code,
-                roomName: name,
-                roomIcon: icon,
-                roomColor: color,
-              )
+          userName: _profile!.displayName,
+          userProfile: _profile!,
+          roomCode: code,
+          roomName: name,
+          roomIcon: icon,
+          roomColor: color,
+        )
             : BasicChatScreen(
-                userName: _profile!.displayName,
-                userProfile: _profile!,
-                roomCode: code,
-                roomName: name,
-                roomIcon: icon,
-                roomColor: color,
-              ),
+          userName: _profile!.displayName,
+          userProfile: _profile!,
+          roomCode: code,
+          roomName: name,
+          roomIcon: icon,
+          roomColor: color,
+        ),
         transitionsBuilder: (_, anim, __, child) =>
             FadeTransition(opacity: anim, child: child),
         transitionDuration: const Duration(milliseconds: 200),
@@ -503,53 +504,53 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: isChecking
                   ? null
                   : () async {
-                      set(() {
-                        isError = false;
-                        isChecking = true;
-                      });
-                      try {
-                        final ok = await _db.rpc(
-                          'check_room_password',
-                          params: {
-                            'room_code': room.code,
-                            'input_password': pwCtrl.text,
-                          },
-                        );
-                        if (ok == true && ctx.mounted) {
-                          Navigator.pop(ctx);
-                          _goChat(
-                            room.code,
-                            room.name,
-                            icon: room.roomIcon,
-                            color: room.roomColor,
-                            isTournamentRoom: room.isTournamentRoom,
-                          );
-                        } else {
-                          set(() {
-                            isError = true;
-                            isChecking = false;
-                          });
-                        }
-                      } catch (_) {
-                        set(() {
-                          isError = true;
-                          isChecking = false;
-                        });
-                      }
+                set(() {
+                  isError = false;
+                  isChecking = true;
+                });
+                try {
+                  final ok = await _db.rpc(
+                    'check_room_password',
+                    params: {
+                      'room_code': room.code,
+                      'input_password': pwCtrl.text,
                     },
+                  );
+                  if (ok == true && ctx.mounted) {
+                    Navigator.pop(ctx);
+                    _goChat(
+                      room.code,
+                      room.name,
+                      icon: room.roomIcon,
+                      color: room.roomColor,
+                      isTournamentRoom: room.isTournamentRoom,
+                    );
+                  } else {
+                    set(() {
+                      isError = true;
+                      isChecking = false;
+                    });
+                  }
+                } catch (_) {
+                  set(() {
+                    isError = true;
+                    isChecking = false;
+                  });
+                }
+              },
               child: isChecking
                   ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppTheme.surface,
-                      ),
-                    )
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppTheme.surface,
+                ),
+              )
                   : const Text(
-                      'Masuk 🚀',
-                      style: TextStyle(fontWeight: FontWeight.w800),
-                    ),
+                'Masuk 🚀',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
             ),
           ],
         ),
@@ -590,7 +591,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _reloadRooms() {
     final uid = _db.auth.currentUser?.id ?? '';
     setState(
-      () => _roomsStream = _db
+          () => _roomsStream = _db
           .from('rooms')
           .stream(primaryKey: ['id'])
           .eq('host_id', uid)
@@ -600,8 +601,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: SystemUiOverlayStyle.dark,
+    value: SystemUiOverlayStyle.light,
     child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: StreamBuilder<List<Map<String, dynamic>>>(
         stream: _roomsStream,
         builder: (context, snapshot) {
@@ -645,23 +647,27 @@ class _HomeScreenState extends State<HomeScreen> {
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 14,
                       ),
-                      tileColor: Colors.white,
+                      tileColor: WD.paperLight,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(4),
+                        side: const BorderSide(color: WD.edge, width: 1.3),
                       ),
-                      leading: const Icon(Icons.person_outline_rounded),
-                      title: const Text(
+                      leading: const Icon(
+                        Icons.person_outline_rounded,
+                        color: WD.ink,
+                      ),
+                      title: Text(
                         'Lengkapi profilmu',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: WD.heading(size: 19),
                       ),
-                      subtitle: const Text(
+                      subtitle: Text(
                         'Pilih nama yang akan dilihat temanmu.',
-                        style: TextStyle(fontSize: 12),
+                        style: WD.typed(size: 11.5, color: WD.textMuted),
                       ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        color: WD.ink,
+                      ),
                       onTap: _openProfile,
                     ),
                   ),
@@ -671,7 +677,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   title: 'Ruang saya',
                   count: rooms.length,
                   subtitle:
-                      'Buka kembali ruangmu atau bagikan kodenya ke teman.',
+                  'Buka kembali ruangmu atau bagikan kodenya ke teman.',
                 ),
               ),
               if (snapshot.hasError)
@@ -687,28 +693,30 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(
+                      child: CircularProgressIndicator(color: WD.paperLight),
+                    ),
                   ),
                 )
               else if (rooms.isEmpty)
-                SliverToBoxAdapter(
-                  child: LobbyMessage(
-                    title: 'Ruang pertamamu menunggu',
-                    message: 'Buat ruang baru untuk mengajak teman bermain.',
-                    action: _showCreateSheet,
-                    actionLabel: 'Buat ruang',
+                  SliverToBoxAdapter(
+                    child: LobbyMessage(
+                      title: 'Ruang pertamamu menunggu',
+                      message: 'Buat ruang baru untuk mengajak teman bermain.',
+                      action: _showCreateSheet,
+                      actionLabel: 'Buat ruang',
+                    ),
+                  )
+                else
+                  SliverLobbyRooms(
+                    rooms: rooms,
+                    tileBuilder: (room) => LiveLobbyRoomTile(
+                      key: ValueKey(room.code),
+                      room: room,
+                      owned: true,
+                      onOpen: () => _showDetail(room),
+                    ),
                   ),
-                )
-              else
-                SliverLobbyRooms(
-                  rooms: rooms,
-                  tileBuilder: (room) => LiveLobbyRoomTile(
-                    key: ValueKey(room.code),
-                    room: room,
-                    owned: true,
-                    onOpen: () => _showDetail(room),
-                  ),
-                ),
             ],
           );
         },

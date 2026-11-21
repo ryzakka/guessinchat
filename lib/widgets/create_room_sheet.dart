@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/room.dart';
 import '../models/user_profile.dart';
 import '../app_theme.dart';
+import 'package:guessinchat/theme/war_diary_theme.dart';
 
 const double _kDesktopBreakpoint = 960.0; // Titik batas layar Windows/Desktop
 
@@ -78,18 +79,18 @@ class _RoomColor {
 }
 
 const _kColors = [
-  _RoomColor('#2B9AA1', 'Teal', Color(0xFF2B9AA1)),
-  _RoomColor('#0EA5E9', 'Biru', Color(0xFF0EA5E9)),
-  _RoomColor('#6366F1', 'Indigo', Color(0xFF6366F1)),
-  _RoomColor('#8B5CF6', 'Ungu', Color(0xFF8B5CF6)),
-  _RoomColor('#EC4899', 'Pink', Color(0xFFEC4899)),
-  _RoomColor('#14B8A6', 'Cyan', Color(0xFF14B8A6)),
-  _RoomColor('#10B981', 'Hijau', Color(0xFF10B981)),
-  _RoomColor('#22C55E', 'Lime', Color(0xFF22C55E)),
-  _RoomColor('#F59E0B', 'Kuning', Color(0xFFF59E0B)),
-  _RoomColor('#F97316', 'Oranye', Color(0xFFF97316)),
-  _RoomColor('#EF4444', 'Merah', Color(0xFFEF4444)),
-  _RoomColor('#64748B', 'Abu', Color(0xFF64748B)),
+  _RoomColor('#26306B', 'Navy', Color(0xFF26306B)),
+  _RoomColor('#4A6B7C', 'Baja', Color(0xFF4A6B7C)),
+  _RoomColor('#5A5E8A', 'Indigo', Color(0xFF5A5E8A)),
+  _RoomColor('#7A5C8A', 'Ungu', Color(0xFF7A5C8A)),
+  _RoomColor('#B5707F', 'Mawar', Color(0xFFB5707F)),
+  _RoomColor('#4F8A7D', 'Laut', Color(0xFF4F8A7D)),
+  _RoomColor('#5E8A55', 'Sage', Color(0xFF5E8A55)),
+  _RoomColor('#3F6637', 'Hutan', Color(0xFF3F6637)),
+  _RoomColor('#C9962B', 'Kuning', Color(0xFFC9962B)),
+  _RoomColor('#B85C2A', 'Oranye', Color(0xFFB85C2A)),
+  _RoomColor('#9E4B3E', 'Bata', Color(0xFF9E4B3E)),
+  _RoomColor('#6E6558', 'Abu', Color(0xFF6E6558)),
 ];
 
 const _kCategories = [
@@ -112,20 +113,20 @@ const _kCategories = [
 ];
 
 const _kConfetti = [
-  _Dot(0.08, 0.05, 7.0, Color(0xFFFBBF24)),
-  _Dot(0.88, 0.07, 5.5, Color(0xFFF472B6)),
-  _Dot(0.72, 0.14, 4.5, Color(0xFF34D399)),
-  _Dot(0.18, 0.20, 6.5, Color(0xFF60A5FA)),
-  _Dot(0.95, 0.24, 4.5, Color(0xFFFBBF24)),
-  _Dot(0.04, 0.38, 5.5, Color(0xFFA78BFA)),
-  _Dot(0.82, 0.40, 7.5, Color(0xFFF472B6)),
-  _Dot(0.55, 0.09, 4.5, Color(0xFF34D399)),
-  _Dot(0.40, 0.32, 5.5, Color(0xFFFB923C)),
-  _Dot(0.65, 0.44, 3.5, Color(0xFF60A5FA)),
-  _Dot(0.30, 0.60, 4.5, Color(0xFFFBBF24)),
-  _Dot(0.90, 0.55, 6.5, Color(0xFF34D399)),
-  _Dot(0.12, 0.75, 5.5, Color(0xFFF472B6)),
-  _Dot(0.70, 0.80, 4.5, Color(0xFFA78BFA)),
+  _Dot(0.08, 0.05, 7.0, Color(0xFFC9962B)),
+  _Dot(0.88, 0.07, 5.5, Color(0xFFB5707F)),
+  _Dot(0.72, 0.14, 4.5, Color(0xFF5E8A55)),
+  _Dot(0.18, 0.20, 6.5, Color(0xFF4A7C99)),
+  _Dot(0.95, 0.24, 4.5, Color(0xFFC9962B)),
+  _Dot(0.04, 0.38, 5.5, Color(0xFF7A5C8A)),
+  _Dot(0.82, 0.40, 7.5, Color(0xFFB5707F)),
+  _Dot(0.55, 0.09, 4.5, Color(0xFF5E8A55)),
+  _Dot(0.40, 0.32, 5.5, Color(0xFFB85C2A)),
+  _Dot(0.65, 0.44, 3.5, Color(0xFF4A7C99)),
+  _Dot(0.30, 0.60, 4.5, Color(0xFFC9962B)),
+  _Dot(0.90, 0.55, 6.5, Color(0xFF5E8A55)),
+  _Dot(0.12, 0.75, 5.5, Color(0xFFB5707F)),
+  _Dot(0.70, 0.80, 4.5, Color(0xFF7A5C8A)),
 ];
 
 class _Dot {
@@ -173,7 +174,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
   bool _isCreating = false;
   bool _pwVisible = false;
   String _selIcon = '🎮';
-  String _selColor = '#2B9AA1';
+  String _selColor = '#26306B';
   String? _selCat;
   String _roomMood = 'casual';
   String _roomMode = 'regular';
@@ -236,7 +237,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
       content: Text(msg, style: const TextStyle(fontWeight: FontWeight.w600)),
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppTheme.primaryDark,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
     ),
   );
@@ -339,15 +340,16 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
             child: Container(
               height: sheetHeight,
               decoration: BoxDecoration(
-                color: const Color(0xFFFFFBF0),
+                color: AppTheme.background,
+                border: Border.all(color: WD.edge, width: 1.5),
                 borderRadius: isDesktop
-                    ? BorderRadius.circular(24)
-                    : const BorderRadius.vertical(top: Radius.circular(26)),
+                    ? BorderRadius.circular(6)
+                    : const BorderRadius.vertical(top: Radius.circular(10)),
               ),
               child: ClipRRect(
                 borderRadius: isDesktop
-                    ? BorderRadius.circular(24)
-                    : const BorderRadius.vertical(top: Radius.circular(26)),
+                    ? BorderRadius.circular(6)
+                    : const BorderRadius.vertical(top: Radius.circular(10)),
                 child: _step == 0
                     ? _buildTypeSelector(isDesktop)
                     : _buildDetailForm(isDesktop),
@@ -395,17 +397,13 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
                   children: [
                     Text(
                       'Pilih Tipe Arena',
-                      style: TextStyle(
-                        fontSize: isDesktop ? 22 : 18,
-                        fontWeight: FontWeight.w900,
-                        color: AppTheme.textPrimary,
-                        letterSpacing: -0.3,
-                      ),
+                      style: WD.heading(
+                          size: isDesktop ? 32 : 26, weight: FontWeight.w800),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
+                    Text(
                       'Tentukan jenis sesi yang ingin kamu buat',
-                      style: TextStyle(fontSize: 13, color: AppTheme.textHint),
+                      style: WD.typed(size: 12, color: AppTheme.textHint),
                     ),
                   ],
                 ),
@@ -434,8 +432,8 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
         '✅ Leaderboard room',
         '❌ Tidak bisa mulai turnamen',
       ],
-      gradientColors: const [Color(0xFF0EA5E9), Color(0xFF2B9AA1)],
-      shadowColor: const Color(0xFF0EA5E9),
+      gradientColors: const [WD.ink, WD.ink],
+      shadowColor: WD.ink,
       onTap: () => _selectType(false),
     );
 
@@ -449,8 +447,8 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
         '✅ Klasemen dinamis antar ronde',
         '✅ Podium & peringkat akhir',
       ],
-      gradientColors: const [Color(0xFFF59E0B), Color(0xFFEF4444)],
-      shadowColor: const Color(0xFFF59E0B),
+      gradientColors: const [WD.brickDark, WD.brickDark],
+      shadowColor: WD.brickDark,
       badge: 'KOMPETITIF',
       onTap: () => _selectType(true),
     );
@@ -895,6 +893,7 @@ class _TypeCardState extends State<_TypeCard>
 
   @override
   Widget build(BuildContext context) {
+    final accent = widget.gradientColors.first;
     return GestureDetector(
       onTapDown: (_) => _ctrl.forward(),
       onTapUp: (_) async {
@@ -907,139 +906,93 @@ class _TypeCardState extends State<_TypeCard>
         builder: (_, child) =>
             Transform.scale(scale: _scale.value, child: child),
         child: Container(
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: widget.gradientColors,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(20),
+            color: WD.paperLight,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: WD.edge, width: 1.5),
             boxShadow: [
               BoxShadow(
-                color: widget.shadowColor,
-                blurRadius: 0,
+                color: Colors.black.withValues(alpha: 0.30),
+                blurRadius: 8,
                 offset: const Offset(0, 4),
-              ),
-              BoxShadow(
-                color: widget.shadowColor.withValues(alpha: 0.28),
-                blurRadius: 16,
-                offset: const Offset(0, 8),
               ),
             ],
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(painter: _DotPatternPainter()),
-                ),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    height: 32,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 50,
+                    height: 50,
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.white.withValues(alpha: 0.22),
-                          Colors.white.withValues(alpha: 0.0),
-                        ],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
+                      color: Colors.white,
+                      border: Border.all(color: accent, width: 2),
+                    ),
+                    child: Text(widget.emoji,
+                        style: const TextStyle(fontSize: 26)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: WD.heading(
+                              size: 24, weight: FontWeight.w800),
+                        ),
+                        Text(
+                          widget.subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: WD.typed(
+                              size: 11, color: AppTheme.textHint),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                if (widget.badge != null)
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        widget.badge!,
-                        style: const TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          letterSpacing: 0.8,
+                  const SizedBox(width: 8),
+                  if (widget.badge != null)
+                    Transform.rotate(
+                      angle: -math.pi / 80,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          border:
+                          Border.all(color: WD.brickDark, width: 1.6),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        child: Text(
+                          widget.badge!,
+                          style: WD.heading(
+                              size: 13,
+                              color: WD.brickDark,
+                              weight: FontWeight.w800)
+                              .copyWith(letterSpacing: 1.1),
                         ),
                       ),
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            widget.emoji,
-                            style: const TextStyle(fontSize: 28),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  widget.title,
-                                  style: const TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w900,
-                                    color: Colors.white,
-                                    letterSpacing: -0.3,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  widget.subtitle,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.white.withValues(alpha: 0.80),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            color: Colors.white.withValues(alpha: 0.70),
-                            size: 16,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      ...widget.features.map(
-                            (f) => Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Text(
-                            f,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.white.withValues(alpha: 0.90),
-                              fontWeight: FontWeight.w500,
-                              height: 1.3,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    )
+                  else
+                    Icon(Icons.arrow_forward_rounded, color: accent),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const DottedDivider(),
+              const SizedBox(height: 10),
+              ...widget.features.map(
+                    (f) => Padding(
+                  padding: const EdgeInsets.only(bottom: 5),
+                  child: Text(f, style: WD.typed(size: 12)),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1069,8 +1022,8 @@ class _DetailHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: isDesktop
-            ? const BorderRadius.only(topLeft: Radius.circular(24))
-            : const BorderRadius.vertical(top: Radius.circular(26)),
+            ? const BorderRadius.only(topLeft: Radius.circular(6))
+            : const BorderRadius.vertical(top: Radius.circular(10)),
         border: const Border(bottom: BorderSide(color: AppTheme.border)),
       ),
       padding: EdgeInsets.fromLTRB(
@@ -1103,8 +1056,8 @@ class _DetailHeader extends StatelessWidget {
                   height: 36,
                   decoration: BoxDecoration(
                     color: AppTheme.surfaceSubtle,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppTheme.border),
+                    borderRadius: BorderRadius.circular(3),
+                    border: Border.all(color: WD.edge),
                   ),
                   child: const Icon(
                     Icons.arrow_back_ios_new_rounded,
@@ -1120,22 +1073,14 @@ class _DetailHeader extends StatelessWidget {
                   children: [
                     Text(
                       isTournament ? 'Arena Turnamen' : 'Arena Biasa',
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.textPrimary,
-                        letterSpacing: -0.3,
-                      ),
+                      style: WD.heading(size: 24, weight: FontWeight.w800),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       isTournament
                           ? 'Arena kompetisi multi-ronde'
                           : 'Obrolan & kuis santai',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppTheme.textHint,
-                      ),
+                      style: WD.typed(size: 11, color: AppTheme.textHint),
                     ),
                   ],
                 ),
@@ -1147,19 +1092,18 @@ class _DetailHeader extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: isTournament
-                          ? [const Color(0xFFF59E0B), const Color(0xFFEF4444)]
-                          : [accent, accent.withValues(alpha: 0.7)],
+                    border: Border.all(
+                      color: isTournament ? WD.brickDark : accent,
+                      width: 1.6,
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(3),
                   ),
                   child: Text(
                     isTournament ? '🏆 Turnamen' : '💬 Biasa',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                    style: WD.heading(
+                      size: 14,
+                      color: isTournament ? WD.brickDark : accent,
+                      weight: FontWeight.w800,
                     ),
                   ),
                 ),
@@ -1171,7 +1115,7 @@ class _DetailHeader extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(3),
                   border: Border.all(
                     color: accent.withValues(alpha: 0.25),
                     width: 1.5,
@@ -1237,115 +1181,76 @@ class _PreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final stamp = isTournament ? WD.brickDark : accent;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isTournament
-              ? [const Color(0xFFD97706), const Color(0xFFF59E0B)]
-              : [darkAccent, accent],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
+        color: WD.paperLight,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: WD.edge, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: isTournament ? const Color(0xFFD97706) : darkAccent,
-            blurRadius: 0,
+            color: Colors.black.withValues(alpha: 0.30),
+            blurRadius: 8,
             offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: (isTournament ? const Color(0xFFF59E0B) : accent).withValues(
-              alpha: 0.30,
-            ),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          children: [
-            Positioned.fill(child: CustomPaint(painter: _DotPatternPainter())),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                height: 36,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.white.withValues(alpha: 0.24),
-                      Colors.white.withValues(alpha: 0.0),
-                    ],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
+      child: Row(
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            width: 56,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: stamp, width: 2),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.25),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
                 ),
-              ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Center(
-                      child: Text(icon, style: const TextStyle(fontSize: 26)),
-                    ),
-                  ),
-                  const SizedBox(width: 13),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                            letterSpacing: -0.3,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 5,
-                          runSpacing: 5,
-                          children: [
-                            if (isTournament) const _MiniTag('🏆 Turnamen'),
-                            _MiniTag(_moodLabel(roomMood)),
-                            if (roomMode == 'duel') const _MiniTag('⚔️ Duel'),
-                            if (hasPassword) const _MiniTag('🔒 Berkunci'),
-                            if (category != null) _MiniTag(category!),
-                            if (!isTournament &&
-                                !hasPassword &&
-                                category == null)
-                              const _MiniTag('🌐 Arena Terbuka'),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+            child: Text(icon, style: const TextStyle(fontSize: 28)),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: WD.heading(size: 24, weight: FontWeight.w800)
+                      .copyWith(height: 1.1),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 5,
+                  runSpacing: 5,
+                  children: [
+                    if (isTournament) const _MiniTag('🏆 Turnamen'),
+                    _MiniTag(_moodLabel(roomMood)),
+                    if (roomMode == 'duel') const _MiniTag('⚔️ Duel'),
+                    if (hasPassword) const _MiniTag('🔒 Berkunci'),
+                    if (category != null) _MiniTag(category!),
+                    if (!isTournament && !hasPassword && category == null)
+                      const _MiniTag('🌐 Arena Terbuka'),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
-
 
 String _moodLabel(String mood) => switch (mood) {
   'competitive' => '🔥 Kompetitif',
@@ -1381,8 +1286,8 @@ class _FeatureChoiceGrid extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: active ? accent.withValues(alpha: 0.12) : Colors.white,
-              borderRadius: BorderRadius.circular(12),
+              color: active ? const Color(0xFFDCE6C8) : WD.paperLight,
+              borderRadius: BorderRadius.circular(3),
               border: Border.all(
                 color: active ? accent.withValues(alpha: 0.55) : AppTheme.border,
                 width: active ? 1.6 : 1.1,
@@ -1393,9 +1298,9 @@ class _FeatureChoiceGrid extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 item.$3,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                style: WD.heading(
+                  size: 16,
+                  weight: FontWeight.w700,
                   color: active ? accent : AppTheme.textSecondary,
                 ),
               ),
@@ -1414,16 +1319,12 @@ class _MiniTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.20),
-      borderRadius: BorderRadius.circular(6),
+      border: Border.all(color: WD.ink.withValues(alpha: 0.5), width: 1.2),
+      borderRadius: BorderRadius.circular(3),
     ),
     child: Text(
       label,
-      style: const TextStyle(
-        fontSize: 10,
-        color: Colors.white,
-        fontWeight: FontWeight.w600,
-      ),
+      style: WD.heading(size: 14, color: WD.ink, weight: FontWeight.w600),
     ),
   );
 }
@@ -1483,7 +1384,7 @@ class _IconGrid extends StatelessWidget {
               color: sel
                   ? accent.withValues(alpha: 0.12)
                   : AppTheme.surfaceSubtle,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(3),
               border: Border.all(
                 color: sel ? accent : Colors.transparent,
                 width: 2,
@@ -1560,21 +1461,13 @@ class _ColorGrid extends StatelessWidget {
               color: item.color,
               shape: BoxShape.circle,
               border: Border.all(
-                color: sel ? Colors.white : Colors.transparent,
-                width: 2.5,
+                color: sel ? WD.text : WD.edge.withValues(alpha: 0.5),
+                width: 2,
               ),
-              boxShadow: sel
-                  ? [
+              boxShadow: [
                 BoxShadow(
-                  color: item.color.withValues(alpha: 0.55),
-                  blurRadius: 10,
-                  spreadRadius: 1,
-                ),
-              ]
-                  : [
-                BoxShadow(
-                  color: item.color.withValues(alpha: 0.2),
-                  blurRadius: 4,
+                  color: Colors.black.withValues(alpha: sel ? 0.35 : 0.18),
+                  blurRadius: 3,
                   offset: const Offset(0, 2),
                 ),
               ],
@@ -1615,16 +1508,16 @@ class _CatGrid extends StatelessWidget {
               color: sel
                   ? accent.withValues(alpha: 0.10)
                   : AppTheme.surfaceSubtle,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(3),
               border: Border.all(
                 color: sel ? accent.withValues(alpha: 0.4) : Colors.transparent,
               ),
             ),
             child: Text(
               cat,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
+              style: WD.heading(
+                size: 15,
+                weight: sel ? FontWeight.w700 : FontWeight.w500,
                 color: sel ? accent : AppTheme.textSecondary,
               ),
             ),
@@ -1698,90 +1591,56 @@ class _CreateButtonState extends State<_CreateButton>
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           width: double.infinity,
-          height: 52,
+          height: 54,
           decoration: BoxDecoration(
-            gradient: enabled
-                ? LinearGradient(
-              colors: [widget.darkAccent, widget.accent],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            )
-                : null,
-            color: enabled ? null : AppTheme.border,
-            borderRadius: BorderRadius.circular(16),
+            color: enabled
+                ? (widget.isTournament ? WD.brick : WD.sage)
+                : AppTheme.disabled,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(
+              color: enabled
+                  ? (widget.isTournament ? WD.brickDark : WD.sageDark)
+                  : AppTheme.border,
+              width: 1.8,
+            ),
             boxShadow: enabled
                 ? [
               BoxShadow(
-                color: widget.darkAccent,
+                color: Colors.black.withValues(alpha: 0.30),
                 blurRadius: 0,
-                offset: const Offset(0, 4),
-              ),
-              BoxShadow(
-                color: widget.accent.withValues(alpha: 0.32),
-                blurRadius: 16,
-                offset: const Offset(0, 8),
+                offset: const Offset(0, 3),
               ),
             ]
                 : null,
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Stack(
+          child: Center(
+            child: widget.isCreating
+                ? const SizedBox(
+              width: 21,
+              height: 21,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: WD.ink,
+              ),
+            )
+                : Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                if (enabled)
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(
-                      height: 28,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.white.withValues(alpha: 0.24),
-                            Colors.white.withValues(alpha: 0.0),
-                          ],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                      ),
+                Text(widget.icon, style: const TextStyle(fontSize: 19)),
+                const SizedBox(width: 9),
+                Flexible(
+                  child: Text(
+                    widget.isTournament
+                        ? 'Buat Arena Turnamen'
+                        : 'Buat & Masuk Arena',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: WD.heading(
+                      size: 21,
+                      weight: FontWeight.w800,
+                      color: enabled ? WD.text : AppTheme.disabledText,
                     ),
-                  ),
-                Center(
-                  child: widget.isCreating
-                      ? const SizedBox(
-                    width: 21,
-                    height: 21,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: Colors.white,
-                    ),
-                  )
-                      : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        widget.icon,
-                        style: const TextStyle(fontSize: 19),
-                      ),
-                      const SizedBox(width: 9),
-                      Flexible(
-                        child: Text(
-                          widget.isTournament
-                              ? 'Buat Arena Turnamen'
-                              : 'Buat & Masuk Arena',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: enabled ? Colors.white : AppTheme.textHint,
-                            letterSpacing: -0.1,
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               ],
@@ -1804,12 +1663,9 @@ class _SectionLabel extends StatelessWidget {
       children: [
         Text(
           text.toUpperCase(),
-          style: const TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.7,
-            color: AppTheme.textHint,
-          ),
+          style: WD.heading(size: 14, color: AppTheme.textSecondary,
+              weight: FontWeight.w700)
+              .copyWith(letterSpacing: 1.2),
         ),
         if (trailing != null) ...[const Spacer(), trailing!],
       ],
@@ -1826,8 +1682,8 @@ class _SectionCard extends StatelessWidget {
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: AppTheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AppTheme.border),
+      borderRadius: BorderRadius.circular(3),
+      border: Border.all(color: WD.edge, width: 1.2),
     ),
     child: child,
   );
@@ -1857,8 +1713,8 @@ class _Field extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
       color: AppTheme.surface,
-      borderRadius: BorderRadius.circular(13),
-      border: Border.all(color: AppTheme.border),
+      borderRadius: BorderRadius.circular(3),
+      border: Border.all(color: WD.edge, width: 1.2),
     ),
     child: TextField(
       controller: ctrl,
@@ -1867,18 +1723,10 @@ class _Field extends StatelessWidget {
       maxLength: maxLen,
       maxLines: maxLines,
       onChanged: onChange,
-      style: const TextStyle(
-        fontSize: 14,
-        color: AppTheme.textPrimary,
-        fontWeight: FontWeight.w500,
-      ),
+      style: WD.typed(size: 14, color: AppTheme.textPrimary),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(
-          fontSize: 14,
-          color: AppTheme.textHint,
-          fontWeight: FontWeight.w400,
-        ),
+        hintStyle: WD.typed(size: 13, color: AppTheme.textHint),
         prefixIcon: Icon(icon, size: 17, color: AppTheme.textHint),
         suffixIcon: suffix,
         suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
@@ -1916,9 +1764,9 @@ class _Toggle extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+            style: WD.heading(
+              size: 17,
+              weight: FontWeight.w600,
               color: active ? accent : AppTheme.textPrimary,
             ),
           ),

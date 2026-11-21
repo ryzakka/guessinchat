@@ -1,13 +1,9 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../app_theme.dart';
+import 'package:guessinchat/theme/war_diary_theme.dart';
 import '../models/room.dart';
 import '../models/user_profile.dart';
 import 'game_art.dart';
-
-const _ink = Color(0xFF16343A);
-const _muted = Color(0xFF63777C);
-const _line = Color(0xFFE1E9E9);
-const _teal = Color(0xFF147D78);
 
 /// Shared scroll bounds use the space available after navigation, not the window.
 class LobbyScrollPage extends StatefulWidget {
@@ -39,9 +35,9 @@ class _LobbyScrollPageState extends State<LobbyScrollPage> {
             slivers: [
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
-                  box.maxWidth < 600 ? 18 : 32,
-                  24,
-                  box.maxWidth < 600 ? 18 : 32,
+                  box.maxWidth < 600 ? 16 : 32,
+                  20,
+                  box.maxWidth < 600 ? 16 : 32,
                   28,
                 ),
                 sliver: SliverMainAxisGroup(slivers: widget.slivers),
@@ -67,7 +63,7 @@ class LobbyPageHeader extends StatelessWidget {
   final VoidCallback onProfile;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 24),
+    padding: const EdgeInsets.only(bottom: 20),
     child: Row(
       children: [
         Expanded(
@@ -76,21 +72,17 @@ class LobbyPageHeader extends StatelessWidget {
             children: [
               Text(
                 eyebrow,
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  color: _teal,
-                  letterSpacing: 1.5,
-                ),
+                style: WD.typed(size: 11, color: WD.paperDark),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 2),
               Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 24,
-                  height: 1.25,
-                  fontWeight: FontWeight.w800,
-                  color: _ink,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: WD.heading(
+                  size: 34,
+                  color: WD.paperLight,
+                  weight: FontWeight.w800,
                 ),
               ),
             ],
@@ -99,30 +91,32 @@ class LobbyPageHeader extends StatelessWidget {
         const SizedBox(width: 12),
         Tooltip(
           message: 'Buka profil',
-          child: OutlinedButton(
-            key: const ValueKey('profile-action'),
-            onPressed: onProfile,
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.all(8),
-              minimumSize: const Size(48, 48),
+          child: Material(
+            color: WD.paperLight,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(3),
+              side: const BorderSide(color: WD.edge, width: 1.2),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircleAvatar(
-                  radius: 16,
-                  backgroundColor: const Color(0xFFE9F4F1),
-                  child: Text(
-                    profile?.avatarEmoji ?? '🙂',
-                    style: const TextStyle(fontSize: 18),
+            child: InkWell(
+              key: const ValueKey('profile-action'),
+              onTap: onProfile,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        profile?.avatarEmoji ?? '🙂',
+                        style: const TextStyle(fontSize: 22),
+                      ),
+                      const SizedBox(width: 8),
+                      Text('Profil', style: WD.heading(size: 17)),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                const Text(
-                  'Profil',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -147,91 +141,99 @@ class JoinByCodeCard extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final String error;
   final bool loading;
+
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => PaperPanel(
     key: const ValueKey('join-code-card'),
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: _line),
-    ),
+    padding: const EdgeInsets.all(16),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Row(
+        Row(
           children: [
-            FoxArt(FoxPose.pointing, size: 36),
-            SizedBox(width: 9),
+            const FoxArt(FoxPose.pointing, size: 36),
+            const SizedBox(width: 9),
             Expanded(
-              child: Text(
-                'Gabung dengan kode',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: _ink,
+              child: Text('Gabung dengan kode', style: WD.heading(size: 21)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Masuk langsung ke ruang temanmu.',
+          style: WD.typed(size: 12, color: WD.textMuted),
+        ),
+        const SizedBox(height: 10),
+        const DottedDivider(),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                key: const ValueKey('room-code-input'),
+                controller: controller,
+                focusNode: focusNode,
+                textCapitalization: TextCapitalization.characters,
+                textInputAction: TextInputAction.go,
+                autocorrect: false,
+                style: WD.typed(size: 15),
+                onSubmitted: (_) {
+                  if (!loading) onJoin();
+                },
+                onChanged: onChanged,
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: WD.paperLight,
+                  labelText: 'Kode ruang',
+                  hintText: 'Contoh: RM-ABC123',
+                  labelStyle: WD.typed(size: 13, color: WD.textMuted),
+                  hintStyle: WD.typed(size: 13, color: WD.textMuted),
+                  prefixIcon: const Icon(Icons.tag_rounded,
+                      size: 20, color: WD.ink),
+                  enabledBorder: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(3)),
+                    borderSide: BorderSide(color: WD.edge, width: 1.2),
+                  ),
+                  focusedBorder: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(3)),
+                    borderSide: BorderSide(color: WD.ink, width: 2),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (context, value, _) => Tooltip(
+                message: 'Gabung ruang',
+                child: IconButton.filled(
+                  key: const ValueKey('join-room-action'),
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(48, 52),
+                    backgroundColor: WD.ink,
+                    disabledBackgroundColor: WD.paperDark,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  onPressed: loading || value.text.trim().isEmpty
+                      ? null
+                      : onJoin,
+                  icon: loading
+                      ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                      : const Icon(Icons.arrow_forward_rounded, size: 20),
                 ),
               ),
             ),
           ],
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'Masuk langsung ke ruang temanmu.',
-          style: TextStyle(fontSize: 13, color: _muted),
-        ),
-        const SizedBox(height: 16),
-        LayoutBuilder(
-          builder: (context, box) => Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const ValueKey('room-code-input'),
-                  controller: controller,
-                  focusNode: focusNode,
-                  textCapitalization: TextCapitalization.characters,
-                  textInputAction: TextInputAction.go,
-                  autocorrect: false,
-                  onSubmitted: (_) {
-                    if (!loading) onJoin();
-                  },
-                  onChanged: onChanged,
-                  decoration: const InputDecoration(
-                    labelText: 'Kode ruang',
-                    hintText: 'Contoh: RM-ABC123',
-                    prefixIcon: Icon(Icons.tag_rounded, size: 20),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: controller,
-                builder: (context, value, _) => Tooltip(
-                  message: 'Gabung ruang',
-                  child: IconButton.filled(
-                    key: const ValueKey('join-room-action'),
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(48, 52),
-                    ),
-                    onPressed: loading || value.text.trim().isEmpty
-                        ? null
-                        : onJoin,
-                    icon: loading
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Icon(Icons.arrow_forward_rounded, size: 18),
-                  ),
-                ),
-              ),
-            ],
-          ),
         ),
         if (error.isNotEmpty)
           Padding(
@@ -240,7 +242,7 @@ class JoinByCodeCard extends StatelessWidget {
               liveRegion: true,
               child: Text(
                 error,
-                style: const TextStyle(color: AppTheme.error, fontSize: 12),
+                style: WD.typed(size: 12, color: WD.brickDark),
               ),
             ),
           ),
@@ -260,95 +262,91 @@ class HomeLobbyHero extends StatelessWidget {
   final Widget joinCard;
   final VoidCallback onCreate, onExplore;
   final String? displayName;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final wide = box.maxWidth >= 820;
-      final hero = Container(
-        padding: EdgeInsets.all(wide ? 28 : 20),
-        decoration: BoxDecoration(
-          color: const Color(0xFFEAF5F1),
-          borderRadius: BorderRadius.circular(24),
-          image: const DecorationImage(
-            image: AssetImage(GameAssets.paper),
-            fit: BoxFit.cover,
-            opacity: 0.16,
-          ),
-        ),
+      final greeting = displayName == null || displayName == 'Pemain Baru'
+          ? 'Selamat datang, prajurit.'
+          : 'Halo, $displayName.';
+      final hero = PaperPanel(
+        padding: EdgeInsets.all(wide ? 24 : 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (wide) ...[
-              Row(
-                children: [
-                  const Icon(
-                    Icons.auto_awesome_rounded,
-                    size: 16,
-                    color: _teal,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      displayName == null || displayName == 'Pemain Baru'
-                          ? 'Senang kamu di sini'
-                          : 'Halo, $displayName',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: _teal,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-            ],
             Row(
               children: [
-                Expanded(
+                Text('CATATAN HARIAN', style: WD.typed(size: 11, color: WD.textMuted)),
+                const Spacer(),
+                Flexible(
                   child: Text(
-                    'Kuis seru,\nbareng teman.',
-                    style: TextStyle(
-                      fontSize: wide ? 40 : 28,
-                      height: 1.12,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1.2,
-                      color: _ink,
-                    ),
+                    'Unit: GuessInChat',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: WD.hand(size: 17, color: WD.brickDark),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            const DottedDivider(),
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        greeting,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: WD.hand(size: wide ? 24 : 20),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Kuis seru,\nbareng teman.',
+                        style: WD.heading(
+                          size: wide ? 48 : 34,
+                          weight: FontWeight.w800,
+                        ).copyWith(height: 1.05),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 8),
-                FoxArt(FoxPose.greeting, size: wide ? 108 : 64),
+                FoxArt(FoxPose.greeting, size: wide ? 108 : 68),
               ],
             ),
             if (wide) ...[
-              const SizedBox(height: 14),
-              const Text(
+              const SizedBox(height: 12),
+              Text(
                 'Buat ruang, bagikan kode, dan adu pengetahuan bersama.',
-                style: TextStyle(
-                  fontSize: 14,
-                  height: 1.6,
-                  color: Color(0xFF4B6868),
-                ),
+                style: WD.typed(size: 13, color: WD.textMuted),
               ),
             ],
-            SizedBox(height: wide ? 22 : 14),
+            SizedBox(height: wide ? 20 : 14),
             Wrap(
-              spacing: 10,
+              spacing: 14,
               runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                FilledButton.icon(
+                BrushButton(
                   key: const ValueKey('create-room-action'),
+                  label: 'Buat ruang',
+                  icon: Icons.add_rounded,
                   onPressed: onCreate,
-                  icon: const Icon(Icons.add_rounded, size: 20),
-                  label: const Text('Buat ruang'),
                 ),
                 if (wide)
                   TextButton.icon(
                     onPressed: onExplore,
-                    label: const Text('Jelajahi ruang'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: WD.ink,
+                      minimumSize: const Size(48, 48),
+                    ),
+                    label: Text('Jelajahi ruang', style: WD.heading(size: 18)),
                     icon: const Icon(Icons.explore_outlined, size: 19),
                   ),
               ],
@@ -356,7 +354,7 @@ class HomeLobbyHero extends StatelessWidget {
           ],
         ),
       );
-      if (wide)
+      if (wide) {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -365,6 +363,7 @@ class HomeLobbyHero extends StatelessWidget {
             SizedBox(width: 340, child: joinCard),
           ],
         );
+      }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [hero, const SizedBox(height: 16), joinCard],
@@ -377,43 +376,64 @@ class LobbyStats extends StatelessWidget {
   const LobbyStats({super.key, required this.rooms, this.profile});
   final int rooms;
   final UserProfile? profile;
+
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 22),
-    child: Wrap(
-      spacing: 20,
-      runSpacing: 12,
-      children: [
-        _stat(Icons.meeting_room_outlined, '$rooms', 'ruang saya'),
-        _stat(
-          Icons.star_outline_rounded,
-          '${profile?.totalScore ?? 0}',
-          'total poin',
-        ),
-        _stat(
-          Icons.check_circle_outline_rounded,
-          profile?.accuracy == null ? '—' : '${profile!.accuracy!.round()}%',
-          'akurasi',
-        ),
-      ],
-    ),
-  );
-  Widget _stat(IconData icon, String value, String label) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, size: 18, color: _muted),
-      const SizedBox(width: 7),
-      Text(
-        value,
-        style: const TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w800,
-          color: _ink,
+    padding: const EdgeInsets.symmetric(vertical: 20),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: Container(
+          decoration: BoxDecoration(
+            color: WD.paper,
+            border: Border.all(color: WD.edge, width: 1.5),
+          ),
+          child: Row(
+            children: [
+              _cell('Ruang saya', '$rooms'),
+              _cell('Total poin', '${profile?.totalScore ?? 0}'),
+              _cell(
+                'Akurasi',
+                profile?.accuracy == null
+                    ? '—'
+                    : '${profile!.accuracy!.round()}%',
+                last: true,
+              ),
+            ],
+          ),
         ),
       ),
-      const SizedBox(width: 5),
-      Text(label, style: const TextStyle(fontSize: 12, color: _muted)),
-    ],
+    ),
+  );
+
+  Widget _cell(String label, String value, {bool last = false}) => Expanded(
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        border: Border(
+          right: last ? BorderSide.none : const BorderSide(color: WD.edge),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: WD.heading(size: 14, color: WD.ink),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: WD.typed(size: 20),
+          ),
+        ],
+      ),
+    ),
   );
 }
 
@@ -426,6 +446,7 @@ class LobbySectionHeading extends StatelessWidget {
   });
   final String title, subtitle;
   final int? count;
+
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 10, bottom: 18),
@@ -438,35 +459,27 @@ class LobbySectionHeading extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
-                fontSize: 21,
-                fontWeight: FontWeight.w800,
-                color: _ink,
+              style: WD.heading(
+                size: 28,
+                color: WD.paperLight,
+                weight: FontWeight.w800,
               ),
             ),
             if (count != null)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEAF2F0),
-                  borderRadius: BorderRadius.circular(8),
+                  color: WD.sage,
+                  borderRadius: BorderRadius.circular(3),
                 ),
-                child: Text(
-                  '$count',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: _teal,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                child: Text('$count', style: WD.heading(size: 15)),
               ),
           ],
         ),
-        const SizedBox(height: 5),
-        Text(
-          subtitle,
-          style: const TextStyle(fontSize: 13, height: 1.5, color: _muted),
-        ),
+        const SizedBox(height: 4),
+        Text(subtitle, style: WD.typed(size: 12, color: WD.paperDark)),
+        const SizedBox(height: 10),
+        const DottedDivider(color: WD.paperDark),
       ],
     ),
   );
@@ -487,49 +500,62 @@ class LobbyMessage extends StatelessWidget {
   final String? actionLabel;
   final IconData icon;
   final bool isError;
+
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    padding: const EdgeInsets.all(24),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: _line),
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            FoxArt(isError ? FoxPose.panic : FoxPose.thinking, size: 64),
-            const SizedBox(width: 12),
-            Icon(icon, size: 24, color: _teal),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: _ink,
+    child: PaperPanel(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              FoxArt(isError ? FoxPose.panic : FoxPose.thinking, size: 64),
+              const SizedBox(width: 12),
+              Icon(icon, size: 24, color: isError ? WD.brickDark : WD.ink),
+            ],
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          message,
-          style: const TextStyle(fontSize: 14, height: 1.5, color: _muted),
-        ),
-        if (action != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: OutlinedButton(
-              onPressed: action,
-              child: Text(actionLabel ?? 'Coba lagi'),
+          const SizedBox(height: 12),
+          Text(title, style: WD.heading(size: 24)),
+          const SizedBox(height: 6),
+          Text(message, style: WD.typed(size: 13, color: WD.textMuted)),
+          if (action != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: BrushButton(
+                label: actionLabel ?? 'Coba lagi',
+                color: isError ? WD.brick : WD.sage,
+                onPressed: action,
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
+    ),
+  );
+}
+
+/// Cap stempel miring, mis. TURNAMEN atau RUANG BIASA.
+class _Stamp extends StatelessWidget {
+  const _Stamp(this.label, this.color);
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+    angle: -math.pi / 80,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        border: Border.all(color: color, width: 1.6),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Text(
+        label,
+        style: WD.heading(size: 13, color: color, weight: FontWeight.w800)
+            .copyWith(letterSpacing: 1.2),
+      ),
     ),
   );
 }
@@ -546,30 +572,43 @@ class LobbyRoomTile extends StatelessWidget {
   final VoidCallback onOpen;
   final bool owned;
   final int? players;
+
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: owned ? const Color(0xFFE2E9CF) : WD.paperLight,
+    elevation: 3,
+    shadowColor: Colors.black,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: const BorderSide(color: _line),
+      borderRadius: BorderRadius.circular(4),
+      side: BorderSide(
+        color: owned ? WD.sageDark : WD.edge,
+        width: owned ? 1.8 : 1.3,
+      ),
     ),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: onOpen,
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Container(
-                  width: 42,
-                  height: 42,
+                  width: 46,
+                  height: 46,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F6F3),
-                    borderRadius: BorderRadius.circular(13),
+                    color: Colors.white,
+                    border: Border.all(color: WD.edge),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.25),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Text(
                     room.roomIcon,
@@ -578,15 +617,11 @@ class LobbyRoomTile extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    room.isTournamentRoom ? 'TURNAMEN' : 'RUANG BIASA',
-                    style: TextStyle(
-                      fontSize: 10,
-                      letterSpacing: 0.8,
-                      fontWeight: FontWeight.w800,
-                      color: room.isTournamentRoom
-                          ? const Color(0xFFA16C15)
-                          : _teal,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: _Stamp(
+                      room.isTournamentRoom ? 'TURNAMEN' : 'RUANG BIASA',
+                      room.isTournamentRoom ? WD.brickDark : WD.ink,
                     ),
                   ),
                 ),
@@ -595,61 +630,58 @@ class LobbyRoomTile extends StatelessWidget {
                     message: 'Memerlukan sandi',
                     child: Icon(
                       Icons.lock_outline_rounded,
-                      size: 17,
-                      color: _muted,
+                      size: 18,
+                      color: WD.textMuted,
                     ),
                   ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Text(
               room.name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 18,
-                height: 1.3,
-                fontWeight: FontWeight.w700,
-                color: _ink,
-              ),
+              style: WD.heading(size: 24, weight: FontWeight.w700)
+                  .copyWith(height: 1.1),
             ),
-            const SizedBox(height: 7),
+            const SizedBox(height: 6),
             Text(
               room.description.isNotEmpty
                   ? room.description
                   : (room.preferredCategory?.isNotEmpty == true
-                        ? room.preferredCategory!
-                        : 'Semua kategori'),
+                  ? room.preferredCategory!
+                  : 'Semua kategori'),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, height: 1.5, color: _muted),
+              style: WD.typed(size: 11.5, color: WD.textMuted),
             ),
-            const SizedBox(height: 15),
-            const Divider(height: 1, color: _line),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
+            const DottedDivider(),
+            const SizedBox(height: 6),
             Row(
               children: [
                 Expanded(
                   child: Text(
                     players == null
                         ? (room.hostName.isEmpty
-                              ? room.code
-                              : 'Host: ${room.hostName}')
+                        ? room.code
+                        : 'Host: ${room.hostName}')
                         : '$players pemain online',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: _muted),
+                    style: WD.typed(size: 11.5, color: WD.textMuted),
                   ),
                 ),
                 const SizedBox(width: 8),
                 TextButton(
                   onPressed: onOpen,
+                  style: TextButton.styleFrom(foregroundColor: WD.ink),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         owned ? 'Buka ruang' : 'Lihat ruang',
-                        style: const TextStyle(fontSize: 12),
+                        style: WD.heading(size: 16),
                       ),
                       const SizedBox(width: 5),
                       const Icon(Icons.arrow_forward_rounded, size: 16),
@@ -660,14 +692,10 @@ class LobbyRoomTile extends StatelessWidget {
             ),
             if (room.tournamentMode)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: 2),
                 child: Text(
                   'Berlangsung · ronde ${room.tournamentCurrent}/${room.tournamentTotal}',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: _teal,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: WD.hand(size: 17, color: WD.brickDark),
                 ),
               ),
           ],
@@ -695,7 +723,7 @@ class SliverLobbyRooms extends StatelessWidget {
           : 1;
       return SliverList(
         delegate: SliverChildBuilderDelegate(
-          (context, row) => Padding(
+              (context, row) => Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,

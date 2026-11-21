@@ -1,112 +1,105 @@
 // lib/app_theme.dart
 //
 // Satu sumber kebenaran untuk semua warna aplikasi GuessInChat.
-// Diekstrak langsung dari logo resmi (teal palette).
+// Palet "War Diary": kertas krem, tinta navy, kayu gelap, sage & bata.
+// Nama token SAMA dengan versi lama (teal), hanya nilainya yang diganti,
+// sehingga semua layar ikut berubah tanpa edit kode.
+//
+// Butuh dependency: google_fonts.
 //
 // Cara pakai:
 //   import 'package:guessinchat/app_theme.dart';
 //   color: AppTheme.primary
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 abstract class AppTheme {
-  // ── Teal Palette — Brand Colors ──────────────────────────
-  static const Color primary = Color(0xFF2B9AA1); // teal utama
-  static const Color primaryLight = Color(
-    0xFF37B1B6,
-  ); // highlight / gradient atas
-  static const Color primaryDark = Color(
-    0xFF1A7A80,
-  ); // gradient bawah / pressed
-  static const Color primaryDeep = Color(0xFF0F5F65); // text on light bg
+  // ── Brand: tinta navy (dulu teal) ────────────────────────
+  static const Color primary = Color(0xFF26306B); // tinta utama
+  static const Color primaryLight = Color(0xFF3A4690); // highlight / gradient atas
+  static const Color primaryDark = Color(0xFF1B2352); // gradient bawah / pressed
+  static const Color primaryDeep = Color(0xFF121842); // teks di atas kertas
 
-  // ── Surface & Background ─────────────────────────────────
-  static const Color background = Color(0xFFF8F9FB);
-  static const Color surface = Colors.white;
-  static const Color surfaceAlt = Color(0xFFF0FAFA);
-  static const Color surfaceSubtle = Color(0xFFF1F5F9);
+  // ── Surface & Background: kertas ─────────────────────────
+  static const Color background = Color(0xFFE9E2D0);
+  static const Color surface = Color(0xFFF3EEDF);
+  static const Color surfaceAlt = Color(0xFFEFE8D5);
+  static const Color surfaceSubtle = Color(0xFFE3DAC2);
 
   // ── Text ─────────────────────────────────────────────────
-  static const Color textPrimary = Color(0xFF1E2C2D);
-  static const Color textSecondary = Color(0xFF64748B);
-  static const Color textHint = Color(0xFF94A3B8);
-  static const Color textMuted = Color(0xFFCBD5E1);
-  static const Color textDark = Color(0xFF1E293B);
+  static const Color textPrimary = Color(0xFF2A2622);
+  static const Color textSecondary = Color(0xFF5E5547);
+  static const Color textHint = Color(0xFF6E6558);
+  static const Color textMuted = Color(0xFFA59B86);
+  static const Color textDark = Color(0xFF1F1B16);
 
   // ── Border & Divider ─────────────────────────────────────
-  static const Color border = Color(0xFFE2E8F0);
-  static const Color borderFocus = Color(0xFF2B9AA1);
+  static const Color border = Color(0xFFC9BDA3);
+  static const Color borderFocus = Color(0xFF26306B);
 
   // ── Semantic ─────────────────────────────────────────────
-  static const Color success = Color(0xFF16A34A);
-  static const Color successLight = Color(0xFFDCFCE7);
-  static const Color successMid = Color(0xFF15803D);
-  static const Color error = Color(0xFFE11D48);
-  static const Color errorLight = Color(0xFFFFF1F2);
-  static const Color errorDark = Color(0xFFBE123C);
-  static const Color warning = Color(0xFFD97706);
-  static const Color warningLight = Color(0xFFFFF7ED);
-  static const Color warningAmber = Color(0xFFF59E0B);
-  static const Color warningBrown = Color(0xFFB45309);
-  static const Color online = Color(0xFF22C55E);
-  static const Color onlineLight = Color(0xFF4ADE80);
+  static const Color success = Color(0xFF4F7A45);
+  static const Color successLight = Color(0xFFDCE6C8);
+  static const Color successMid = Color(0xFF3F6637);
+  static const Color error = Color(0xFF9E4B3E);
+  static const Color errorLight = Color(0xFFF2DDD6);
+  static const Color errorDark = Color(0xFF7A3328);
+  static const Color warning = Color(0xFFB8741A);
+  static const Color warningLight = Color(0xFFF3E3C4);
+  static const Color warningAmber = Color(0xFFC9962B);
+  static const Color warningBrown = Color(0xFF8A5A14);
+  static const Color online = Color(0xFF5E8A55);
+  static const Color onlineLight = Color(0xFF8FB584);
 
   // ── Avatar Palette ────────────────────────────────────────
   static const List<Color> avatarColors = [
-    Color(0xFF2B9AA1),
-    Color(0xFF1A7A80),
-    Color(0xFF0EA5E9),
-    Color(0xFF10B981),
-    Color(0xFFF59E0B),
-    Color(0xFFEF4444),
-    Color(0xFFEC4899),
-    Color(0xFF14B8A6),
-    Color(0xFFF97316),
-    Color(0xFF6366F1),
+    Color(0xFF26306B),
+    Color(0xFF5E8A55),
+    Color(0xFF9E4B3E),
+    Color(0xFFB8741A),
+    Color(0xFF4A6B7C),
+    Color(0xFF7A5C7A),
+    Color(0xFF8A7358),
+    Color(0xFF3F6637),
+    Color(0xFFC98A7E),
+    Color(0xFF5A5E8A),
   ];
 
   // ── Misc UI Colors ────────────────────────────────────────
-  static const Color orange = Color(0xFFEA580C);
-  static const Color orangeLight = Color(0xFFF97316);
-  static const Color sky = Color(0xFF0EA5E9);
-  static const Color emerald = Color(0xFF10B981);
-  static const Color tealGreen = Color(0xFF14B8A6);
-  static const Color cyan = Color(0xFF06B6D4);
-  static const Color pink = Color(0xFFEC4899);
-  static const Color slateIndigo = Color(0xFF6366F1);
-  static const Color indigoDeep = Color(0xFF4338CA);
-  static const Color purple = Color(0xFF8B5CF6);
+  static const Color orange = Color(0xFFB85C2A);
+  static const Color orangeLight = Color(0xFFD27A45);
+  static const Color sky = Color(0xFF4A7C99);
+  static const Color emerald = Color(0xFF5E8A55);
+  static const Color tealGreen = Color(0xFF4F8A7D);
+  static const Color cyan = Color(0xFF5B8FA0);
+  static const Color pink = Color(0xFFB5707F);
+  static const Color slateIndigo = Color(0xFF5A5E8A);
+  static const Color indigoDeep = Color(0xFF3A3F75);
+  static const Color purple = Color(0xFF7A5C8A);
 
   // ── Disabled / Inactive ───────────────────────────────────
-  static const Color disabled = Color(
-    0xFFE2E8F0,
-  ); // bg tombol nonaktif (≈ grey.shade200)
-  static const Color disabledText = Color(
-    0xFFB0BEC5,
-  ); // teks tombol nonaktif (≈ grey.shade400)
+  static const Color disabled = Color(0xFFD3C9AF);
+  static const Color disabledText = Color(0xFF8A806E);
 
   // ── Shadow helpers ────────────────────────────────────────
-  // Gunakan withValues(alpha: ...) pada konstanta ini untuk box shadow
-  static const Color shadow = Color(
-    0xFF000000,
-  ); // Colors.black — untuk boxShadow
+  static const Color shadow = Color(0xFF000000);
 
-  // ── Podium / Dark screen ──────────────────────────────────
-  static const Color podiumBg = Color(0xFF0F0A2E);
-  static const Color podiumBgMid = Color(0xFF1A0A3E);
-  static const Color podiumBgAlt = Color(0xFF0D1B4B);
+  // ── Podium / Dark screen: kayu gelap ──────────────────────
+  static const Color podiumBg = Color(0xFF1E1610);
+  static const Color podiumBgMid = Color(0xFF2B2118);
+  static const Color podiumBgAlt = Color(0xFF3A2D20);
 
-  // ── Quiz Arena Polish v8 ───────────────────────────────────
-  // Palet tambahan untuk nuansa game-show/kuis yang tetap lembut.
-  static const Color quizInk = Color(0xFF082F34);
-  static const Color quizInkMid = Color(0xFF0B4247);
-  static const Color quizGold = Color(0xFFFFC857);
-  static const Color quizGoldDeep = Color(0xFFF97316);
-  static const Color quizBlue = Color(0xFF2563EB);
-  static const Color quizViolet = Color(0xFF7C3AED);
-  static const Color quizBg = Color(0xFFF3F7FF);
-  static const Color quizPanel = Color(0xFFFFFFFF);
-  static const Color quizPanelAlt = Color(0xFFF8FCFF);
+  // ── Quiz Arena ─────────────────────────────────────────────
+  static const Color quizInk = Color(0xFF2B2118);
+  static const Color quizInkMid = Color(0xFF4A3828);
+  static const Color quizGold = Color(0xFFD9AA59);
+  static const Color quizGoldDeep = Color(0xFFB8741A);
+  static const Color quizBlue = Color(0xFF26306B);
+  static const Color quizViolet = Color(0xFF5A5E8A);
+  static const Color quizBg = Color(0xFFE9E2D0);
+  static const Color quizPanel = Color(0xFFF3EEDF);
+  static const Color quizPanelAlt = Color(0xFFEFE8D5);
 
   static const LinearGradient quizArenaGradient = LinearGradient(
     colors: [quizInk, quizInkMid, primaryDeep],
@@ -121,7 +114,7 @@ abstract class AppTheme {
   );
 
   static const LinearGradient quizSoftBackground = LinearGradient(
-    colors: [Color(0xFFF7FAFF), Color(0xFFF3F8FB), Color(0xFFEEF7F7)],
+    colors: [Color(0xFFEFE9D8), Color(0xFFE9E2D0), Color(0xFFE3DAC2)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -143,72 +136,196 @@ abstract class AppTheme {
   static const LinearGradient botBannerGradient = LinearGradient(
     colors: [primaryLight, primaryDark],
   );
-  static ThemeData createTheme(TextTheme typography) => ThemeData(
-    useMaterial3: true,
-    scaffoldBackgroundColor: const Color(0xFFF5F7F5),
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: const Color(0xFF147D78),
-      primary: const Color(0xFF147D78),
-      secondary: const Color(0xFFD9AA59),
-      surface: Colors.white,
-    ),
-    textTheme: typography.apply(
-      bodyColor: const Color(0xFF16343A),
-      displayColor: const Color(0xFF16343A),
-    ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.white,
-      foregroundColor: Color(0xFF16343A),
-      centerTitle: false,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-    ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(48, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-        textStyle: TextStyle(
-          fontFamily: typography.labelLarge?.fontFamily,
+
+  // ── ThemeData ─────────────────────────────────────────────
+  // Font: Barlow (isi), Barlow Condensed (judul & tombol).
+  // Parameter `typography` tetap diterima agar pemanggil lama tidak rusak.
+  static ThemeData createTheme(TextTheme typography) {
+    final body = GoogleFonts.barlowTextTheme(typography);
+    final cond = GoogleFonts.barlowCondensedTextTheme(typography);
+    TextStyle? c(TextStyle? s, [FontWeight w = FontWeight.w600]) =>
+        s?.copyWith(fontWeight: w);
+
+    final text = body
+        .copyWith(
+      displayLarge: c(cond.displayLarge, FontWeight.w800),
+      displayMedium: c(cond.displayMedium, FontWeight.w800),
+      displaySmall: c(cond.displaySmall, FontWeight.w800),
+      headlineLarge: c(cond.headlineLarge, FontWeight.w800),
+      headlineMedium: c(cond.headlineMedium, FontWeight.w700),
+      headlineSmall: c(cond.headlineSmall, FontWeight.w700),
+      titleLarge: c(cond.titleLarge, FontWeight.w700),
+      titleMedium: c(cond.titleMedium),
+      titleSmall: c(cond.titleSmall),
+      labelLarge: c(cond.labelLarge, FontWeight.w700),
+      labelMedium: c(cond.labelMedium),
+      labelSmall: c(cond.labelSmall),
+    )
+        .apply(bodyColor: textPrimary, displayColor: textPrimary);
+
+    final condLabel = GoogleFonts.barlowCondensed(
+      fontSize: 17,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0.3,
+    );
+    final typed = GoogleFonts.specialElite;
+
+    const radius3 = BorderRadius.all(Radius.circular(3));
+    OutlineInputBorder inputBorder(Color c, [double w = 1.2]) =>
+        OutlineInputBorder(
+          borderRadius: radius3,
+          borderSide: BorderSide(color: c, width: w),
+        );
+
+    return ThemeData(
+      useMaterial3: true,
+      scaffoldBackgroundColor: background,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: primary,
+        brightness: Brightness.light,
+      ).copyWith(
+        primary: primary,
+        onPrimary: surface,
+        secondary: quizGold,
+        onSecondary: textDark,
+        surface: surface,
+        onSurface: textPrimary,
+        error: error,
+        onError: surface,
+        outline: border,
+        outlineVariant: border,
+      ),
+      textTheme: text,
+      dividerTheme: DividerThemeData(
+        color: border.withValues(alpha: 0.8),
+        thickness: 1,
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: primary),
+      iconTheme: const IconThemeData(color: primary),
+      appBarTheme: AppBarTheme(
+        backgroundColor: quizInk,
+        foregroundColor: const Color(0xFFF3EEDF),
+        centerTitle: false,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        titleTextStyle: GoogleFonts.barlowCondensed(
+          fontSize: 24,
+          fontWeight: FontWeight.w800,
+          color: const Color(0xFFF3EEDF),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: surface,
+        elevation: 2,
+        shadowColor: shadow,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(4)),
+          side: BorderSide(color: Color(0xFF8A7358), width: 1.2),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 8,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(6)),
+          side: BorderSide(color: Color(0xFF8A7358), width: 1.5),
+        ),
+        titleTextStyle: GoogleFonts.barlowCondensed(
+          fontSize: 26,
+          fontWeight: FontWeight.w800,
+          color: textPrimary,
+        ),
+        contentTextStyle: typed(fontSize: 13, color: textSecondary, height: 1.5),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: background,
+        modalBackgroundColor: background,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: Color(0xFF8A7358),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
+          side: BorderSide(color: Color(0xFF8A7358), width: 1.5),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: quizInk,
+        contentTextStyle: GoogleFonts.barlow(
           fontSize: 14,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
+          color: const Color(0xFFF3EEDF),
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        behavior: SnackBarBehavior.floating,
+        shape: const RoundedRectangleBorder(borderRadius: radius3),
       ),
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(48, 48),
-        side: const BorderSide(color: Color(0xFFD9E4E2)),
-        foregroundColor: const Color(0xFF147D78),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      tooltipTheme: TooltipThemeData(
+        decoration: const BoxDecoration(
+          color: quizInk,
+          borderRadius: radius3,
+        ),
+        textStyle: typed(fontSize: 12, color: const Color(0xFFF3EEDF)),
       ),
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        minimumSize: const Size(48, 48),
-        foregroundColor: const Color(0xFF147D78),
-        textStyle: TextStyle(
-          fontFamily: typography.labelLarge?.fontFamily,
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+          backgroundColor: primary,
+          foregroundColor: surface,
+          disabledBackgroundColor: disabled,
+          disabledForegroundColor: disabledText,
+          textStyle: condLabel,
+          shape: const RoundedRectangleBorder(borderRadius: radius3),
         ),
       ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: const Color(0xFFF9FBFA),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-      labelStyle: const TextStyle(fontSize: 13, color: Color(0xFF63777C)),
-      hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF809293)),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFDCE6E3)),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          backgroundColor: primary,
+          foregroundColor: surface,
+          disabledBackgroundColor: disabled,
+          disabledForegroundColor: disabledText,
+          textStyle: condLabel,
+          shape: const RoundedRectangleBorder(borderRadius: radius3),
+        ),
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF147D78), width: 1.5),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          side: const BorderSide(color: Color(0xFF8A7358), width: 1.2),
+          foregroundColor: primary,
+          textStyle: condLabel,
+          shape: const RoundedRectangleBorder(borderRadius: radius3),
+        ),
       ),
-    ),
-  );
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          foregroundColor: primary,
+          textStyle: condLabel.copyWith(fontSize: 16),
+          shape: const RoundedRectangleBorder(borderRadius: radius3),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: surface,
+        selectedColor: successLight,
+        side: const BorderSide(color: Color(0xFF8A7358), width: 1.2),
+        labelStyle: condLabel.copyWith(fontSize: 15, color: textPrimary),
+        shape: const RoundedRectangleBorder(borderRadius: radius3),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: surface,
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+        labelStyle: typed(fontSize: 13, color: textSecondary),
+        hintStyle: typed(fontSize: 13, color: textHint),
+        errorStyle: typed(fontSize: 11.5, color: error),
+        border: inputBorder(const Color(0xFF8A7358)),
+        enabledBorder: inputBorder(const Color(0xFF8A7358)),
+        focusedBorder: inputBorder(primary, 2),
+        errorBorder: inputBorder(error),
+        focusedErrorBorder: inputBorder(error, 2),
+      ),
+    );
+  }
 }
