@@ -15,6 +15,7 @@ import 'basic_chat_screen.dart';
 import 'basic_chat_widgets.dart';
 import '../shared/quiz_constants.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/theme/war_diary_theme.dart';
 
 // Helpers
 Color _darken(Color c, [double amt = 0.18]) =>
@@ -47,28 +48,22 @@ extension BasicScreenBuilders on BasicChatScreenState {
       preferredSize: const Size.fromHeight(68),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: WD.paper,
+          border: const Border(
+            bottom: BorderSide(color: WD.edge, width: 1.5),
+          ),
           boxShadow: [
             BoxShadow(
-                color: accent.withValues(alpha: 0.10),
-                blurRadius: 0,
-                offset: const Offset(0, 3)),
-            BoxShadow(
-                color: AppTheme.shadow.withValues(alpha: 0.06),
-                blurRadius: 14,
-                offset: const Offset(0, 2)),
+                color: Colors.black.withValues(alpha: 0.35),
+                blurRadius: 10,
+                offset: const Offset(0, 4)),
           ],
         ),
         child: SafeArea(
           bottom: false,
           child: Column(children: [
-            // Thick gradient stripe
-            Container(
-              height: 4,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [light, accent, dark, accent, light]),
-              ),
-            ),
+            // Garis tinta tipis berwarna aksen ruangan (pengganti strip gradien)
+            Container(height: 3, color: accent.withValues(alpha: 0.75)),
             SizedBox(
               height: 64,
               child: Padding(
@@ -99,11 +94,7 @@ extension BasicScreenBuilders on BasicChatScreenState {
                           Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                             Flexible(
                               child: Text(roomName,
-                                  style: const TextStyle(
-                                      fontSize: 15.5,
-                                      fontWeight: FontWeight.w900,
-                                      color: AppTheme.textPrimary,
-                                      letterSpacing: -0.4),
+                                  style: WD.heading(size: 20),
                                   overflow: TextOverflow.ellipsis),
                             ),
                             if (hostName.isNotEmpty && !compact) ...[
@@ -456,15 +447,15 @@ extension BasicScreenBuilders on BasicChatScreenState {
       onAnswer: submitAnswer,
       answers: quizAnswers,
       details:
-          '$selectedCategoryLabel · $label · +${kDifficultyPoints[difficulty] ?? 1} poin',
+      '$selectedCategoryLabel · $label · +${kDifficultyPoints[difficulty] ?? 1} poin',
       extra: currentStreak >= 2
           ? Align(
-              alignment: Alignment.centerLeft,
-              child: StreakBadge(
-                streak: currentStreak,
-                multiplierText: streakMultiplierText(currentStreak),
-              ),
-            )
+        alignment: Alignment.centerLeft,
+        child: StreakBadge(
+          streak: currentStreak,
+          multiplierText: streakMultiplierText(currentStreak),
+        ),
+      )
           : null,
     );
   }

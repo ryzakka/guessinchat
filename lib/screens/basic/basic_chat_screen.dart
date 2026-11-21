@@ -27,6 +27,7 @@ import '../shared/quiz_setup_sheets.dart';
 import '../shared/room_panel.dart';
 import 'basic_screen_builders.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/theme/war_diary_theme.dart';
 import 'package:guessinchat/screens/main/main_shell.dart';
 
 const double _kDesktopBreakpoint = 960.0;
@@ -302,116 +303,60 @@ class BasicChatScreenState extends State<BasicChatScreen>
       showDialog(
         context: context,
         builder: (ctx) => Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
-          backgroundColor: Colors.white,
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppTheme.primary.withValues(alpha: 0.15),
-                        AppTheme.primary.withValues(alpha: 0.06),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: PaperPanel(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Request dari $requester',
+                      textAlign: TextAlign.center,
+                      style: WD.heading(size: 24)),
+                  const SizedBox(height: 4),
+                  Text('Pemain ini ingin mulai kuis:',
+                      style: WD.typed(size: 12.5, color: WD.textMuted)),
+                  const SizedBox(height: 10),
+                  const DottedDivider(),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 11),
+                    decoration: BoxDecoration(
+                      color: WD.paperLight,
+                      borderRadius: BorderRadius.circular(3),
+                      border: Border.all(color: WD.edge, width: 1.2),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.folder_open_rounded,
+                            size: 20, color: WD.ink),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text('$catLabel · $diffLabel',
+                              style: WD.typed(size: 13.5)),
+                        ),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: AppTheme.primary.withValues(alpha: 0.25),
-                      width: 1.5,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppTheme.primaryDark.withValues(alpha: 0.20),
-                        blurRadius: 0,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
                   ),
-                  child: const Center(
-                    child: Text('🎯', style: TextStyle(fontSize: 26)),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  'Request dari $requester',
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
-                    color: AppTheme.textPrimary,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Pemain ini ingin mulai kuis:',
-                  style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 11,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: const Color(0xFFE2E8F0),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Row(
+                  const SizedBox(height: 18),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 6,
                     children: [
-                      const Text('📚 ', style: TextStyle(fontSize: 14)),
-                      Expanded(
-                        child: Text(
-                          '$catLabel · $diffLabel',
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextButton(
+                      BrushButton(
+                        label: 'Tolak',
+                        color: WD.brick,
                         onPressed: () => Navigator.pop(ctx),
-                        style: TextButton.styleFrom(
-                          backgroundColor: const Color(0xFFF1F5F9),
-                          foregroundColor: AppTheme.textSecondary,
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: const Text(
-                          'Tolak',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                          ),
-                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _GradientButton(
-                        label: '✅ Setujui & Mulai',
-                        onTap: () {
+                      BrushButton(
+                        label: 'Setujui & Mulai',
+                        onPressed: () {
                           Navigator.pop(ctx);
                           setState(() {
                             selectedCategory = category;
@@ -423,10 +368,10 @@ class BasicChatScreenState extends State<BasicChatScreen>
                           getQuizQuestion();
                         },
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -550,10 +495,13 @@ class BasicChatScreenState extends State<BasicChatScreen>
   void _showSnack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(msg, style: const TextStyle(fontWeight: FontWeight.w600)),
+        content: Text(msg, style: WD.typed(size: 13, color: WD.paperLight)),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppTheme.textPrimary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: WD.wood,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(3),
+          side: const BorderSide(color: WD.edge, width: 1.2),
+        ),
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       ),
     );
@@ -826,32 +774,36 @@ class BasicChatScreenState extends State<BasicChatScreen>
           if (!desktop) return content;
           return Scaffold(
             resizeToAvoidBottomInset: false,
-            backgroundColor: AppTheme.quizBg,
-            body: SafeArea(
-              child: Stack(children: [
-                Positioned.fill(child: CustomPaint(painter: _DesktopBgPainter(accent))),
-                Center(
+            backgroundColor: WD.wood,
+            body: WoodBackground(
+              child: SafeArea(
+                child: Center(
                   child: Container(
-                    constraints: const BoxConstraints(maxWidth: 1040, maxHeight: 820),
+                    constraints:
+                    const BoxConstraints(maxWidth: 1040, maxHeight: 820),
                     margin: EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: constraints.maxHeight >= 600 ? 24 : 8,
                     ),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(28),
-                      boxShadow: [BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        blurRadius: 32,
-                        offset: const Offset(0, 16),
-                      )],
+                      color: WD.paper,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: WD.edge, width: 1.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.5),
+                          blurRadius: 24,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(5),
                       child: content,
                     ),
                   ),
                 ),
-              ]),
+              ),
             ),
           );
         }),
