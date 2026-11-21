@@ -1,6 +1,6 @@
 // lib/screens/profile/edit_profile_screen.dart
-// EditProfileScreen v4.0 — "Workshop" Redesign (Responsive Mobile & Windows)
-// Selaras dengan ProfileScreen v7: Responsive split-view pada Desktop, hard shadows, gamified
+// EditProfileScreen v5.0 — "Formulir Perubahan Berkas" bergaya War Diary
+// Logika simpan/dirty tidak berubah; hanya lapisan visual yang diganti.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/user_profile.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/theme/war_diary_theme.dart';
 
 const double _kDesktopBreakpoint = 850.0; // Titik batas layar Windows/Desktop
 
@@ -228,14 +229,14 @@ class _Frame {
   final double w;
   final bool dashed;
   const _Frame(
-    this.id,
-    this.label,
-    this.icon,
-    this.colors, {
-    this.gradient = false,
-    this.w = 3,
-    this.dashed = false,
-  });
+      this.id,
+      this.label,
+      this.icon,
+      this.colors, {
+        this.gradient = false,
+        this.w = 3,
+        this.dashed = false,
+      });
 }
 
 const kFrames = [
@@ -450,11 +451,11 @@ class _State extends State<EditProfileScreen>
     final p = widget.profile;
     final d =
         _name.text.trim() != p.displayName ||
-        _tagline.text.trim() != p.tagline ||
-        _emoji != p.avatarEmoji ||
-        _color != p.avatarColor ||
-        _frameId != p.avatarFrame ||
-        _badgeId != p.badgeId;
+            _tagline.text.trim() != p.tagline ||
+            _emoji != p.avatarEmoji ||
+            _color != p.avatarColor ||
+            _frameId != p.avatarFrame ||
+            _badgeId != p.badgeId;
     if (d != _dirty) setState(() => _dirty = d);
   }
 
@@ -472,20 +473,6 @@ class _State extends State<EditProfileScreen>
     } catch (_) {
       return AppTheme.primary;
     }
-  }
-
-  Color _darken(Color c, double amount) {
-    final hsl = HSLColor.fromColor(c);
-    return hsl
-        .withLightness((hsl.lightness - amount).clamp(0.0, 1.0))
-        .toColor();
-  }
-
-  Color _lighten(Color c, double amount) {
-    final hsl = HSLColor.fromColor(c);
-    return hsl
-        .withLightness((hsl.lightness + amount).clamp(0.0, 1.0))
-        .toColor();
   }
 
   Future<void> _save() async {
@@ -520,10 +507,10 @@ class _State extends State<EditProfileScreen>
         await _sb
             .from('profiles')
             .update({
-              'tagline': _tagline.text.trim(),
-              'avatar_frame': _frameId,
-              'badge_id': _badgeId,
-            })
+          'tagline': _tagline.text.trim(),
+          'avatar_frame': _frameId,
+          'badge_id': _badgeId,
+        })
             .eq('id', uid);
       } catch (_) {}
 
@@ -556,857 +543,467 @@ class _State extends State<EditProfileScreen>
   void _snack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(msg, style: const TextStyle(fontWeight: FontWeight.w600)),
+        content: Text(msg, style: WD.typed(size: 13, color: WD.paperLight)),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppTheme.textPrimary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        backgroundColor: WD.wood,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(3),
+          side: const BorderSide(color: WD.edge),
+        ),
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       ),
     );
   }
 
+
   // ══════════════════════════════════════════════════════════════
+  // BUILD — "Formulir Perubahan Berkas" bergaya War Diary
+  // ══════════════════════════════════════════════════════════════
+  static const _tabLabels = ['Avatar', 'Warna', 'Bingkai', 'Julukan', 'Nama'];
+  static const _tabIcons = [
+    Icons.emoji_emotions_rounded,
+    Icons.palette_rounded,
+    Icons.filter_frames_rounded,
+    Icons.military_tech_rounded,
+    Icons.edit_note_rounded,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final accent = _c(_color);
-    final accentDark = _darken(accent, 0.18);
     final fr = _frame(_frameId);
     final bd = _badge(_badgeId);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: const Color(0xFFFFF8E7),
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final isDesktop = constraints.maxWidth >= _kDesktopBreakpoint;
-
-            if (isDesktop) {
-              return _buildDesktopLayout(accent, accentDark, fr, bd);
-            }
-            return _buildMobileLayout(accent, accentDark, fr, bd);
-          },
+        backgroundColor: WD.wood,
+        resizeToAvoidBottomInset: true,
+        body: WoodBackground(
+          child: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final wide = box.maxWidth >= _kDesktopBreakpoint;
+                return wide
+                    ? _buildWide(accent, fr, bd)
+                    : _buildNarrow(accent, fr, bd);
+              },
+            ),
+          ),
         ),
       ),
     );
   }
 
-  // ══════════════════════════════════════════════════════════════
-  // LAYOUT: MOBILE / PONSEL
-  // ══════════════════════════════════════════════════════════════
-  Widget _buildMobileLayout(
-    Color accent,
-    Color accentDark,
-    _Frame fr,
-    _BadgeDef bd,
-  ) {
+  // ── Mobile: pratinjau → tab → isi → simpan ───────────────────
+  Widget _buildNarrow(Color accent, _Frame fr, _BadgeDef bd) {
     return Column(
       children: [
-        _buildHeaderMobile(accent, accentDark, fr, bd),
-        _buildTabBar(accent, accentDark),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+          child: _buildTopBar(),
+        ),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-            child: _buildActiveSection(
-              accent,
-              accentDark,
-              fr,
-              bd,
-              isDesktop: false,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 20),
+            child: Column(
+              children: [
+                _buildPreview(accent, fr, bd, compact: true),
+                const SizedBox(height: 18),
+                FolderTabBar(
+                  labels: _tabLabels,
+                  icons: _tabIcons,
+                  selectedIndex: _activeTab,
+                  onSelected: (i) => setState(() => _activeTab = i),
+                ),
+                _buildSheetBody(accent, isDesktop: false),
+              ],
             ),
           ),
         ),
-        _buildSaveBarMobile(accent, accentDark),
+        _buildSaveBar(),
       ],
     );
   }
 
-  // ══════════════════════════════════════════════════════════════
-  // LAYOUT: DESKTOP / WINDOWS
-  // ══════════════════════════════════════════════════════════════
-  Widget _buildDesktopLayout(
-    Color accent,
-    Color accentDark,
-    _Frame fr,
-    _BadgeDef bd,
-  ) {
-    final lighter = _lighten(accent, 0.15);
-
-    return Row(
-      children: [
-        // Panel Kiri: Live Preview & Hero Gradient (Sidebar)
-        Container(
-          width: 380,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [accentDark, accent, lighter],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: accentDark.withValues(alpha: 0.25),
-                blurRadius: 24,
-                offset: const Offset(4, 0),
-              ),
-            ],
-          ),
-          child: Stack(
-            children: [
-              Positioned.fill(child: CustomPaint(painter: _DotGridPainter())),
-              Positioned(top: -40, right: -30, child: _decCircle(160, 0.14)),
-              Positioned(bottom: -10, left: -40, child: _decCircle(130, 0.10)),
-              Positioned(top: 80, left: 24, child: _decCircle(40, 0.18)),
-              Positioned(bottom: 120, right: 20, child: _decCircle(32, 0.16)),
-
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // Header Sidebar (Back Button + Judul)
-                      Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () => Navigator.pop(context),
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.20),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.30),
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.arrow_back_ios_new_rounded,
-                                size: 18,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          const Expanded(
-                            child: Text(
-                              'Workshop Profil',
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                                letterSpacing: -0.5,
-                                shadows: [
-                                  Shadow(
-                                    color: Color(0x30000000),
-                                    blurRadius: 6,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Unsaved Changes Indicator
-                      AnimatedOpacity(
-                        opacity: _dirty ? 1.0 : 0.0,
-                        duration: const Duration(milliseconds: 200),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFFBBF24),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Belum disimpan',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.white.withValues(alpha: 0.9),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const Spacer(),
-
-                      // BIG Live Avatar Preview
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.22),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.40),
-                            width: 2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: accentDark.withValues(alpha: 0.4),
-                              blurRadius: 24,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
-                        ),
-                        child: ProfileFramedAvatar(
-                          emoji: _emoji,
-                          color: accent,
-                          frame: fr,
-                          size: 160,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Badge
-                      if (bd.id != 'none')
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.22),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            '${bd.emoji} ${bd.label}',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: 16),
-
-                      // Name
-                      Text(
-                        _name.text.isEmpty ? 'Pemain Baru' : _name.text,
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          letterSpacing: -0.5,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                      ),
-
-                      const Spacer(),
-
-                      // Save Button Desktop
-                      _buildSaveBarDesktop(accent, accentDark),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        // Panel Kanan: Editor Content
-        Expanded(
+  // ── Desktop: pratinjau di kiri, tab + isi di kanan ───────────
+  Widget _buildWide(Color accent, _Frame fr, _BadgeDef bd) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1180),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(32, 16, 32, 20),
           child: Column(
             children: [
-              SafeArea(
-                bottom: false,
-                child: Container(
-                  color: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 8,
-                  ),
-                  child: _buildTabBar(accent, accentDark),
-                ),
-              ),
+              _buildTopBar(),
+              const SizedBox(height: 16),
               Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 40,
-                    vertical: 32,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 800),
-                      child: _buildActiveSection(
-                        accent,
-                        accentDark,
-                        fr,
-                        bd,
-                        isDesktop: true,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ══════════════════════════════════════════════════════════════
-  // HEADER MOBILE
-  // ══════════════════════════════════════════════════════════════
-  Widget _buildHeaderMobile(
-    Color accent,
-    Color accentDark,
-    _Frame fr,
-    _BadgeDef bd,
-  ) {
-    final lighter = _lighten(accent, 0.15);
-
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [accentDark, accent, lighter],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(child: CustomPaint(painter: _DotGridPainter())),
-          Positioned(top: -40, right: -30, child: _decCircle(120, 0.14)),
-          Positioned(bottom: -10, left: -40, child: _decCircle(100, 0.10)),
-          Positioned(top: 20, left: 16, child: _decCircle(30, 0.18)),
-          Positioned(bottom: 20, right: 20, child: _decCircle(22, 0.16)),
-          const Positioned(
-            top: 52,
-            left: 18,
-            child: Text('✨', style: TextStyle(fontSize: 14)),
-          ),
-          const Positioned(
-            top: 38,
-            right: 18,
-            child: Text('⭐', style: TextStyle(fontSize: 11)),
-          ),
-
-          SafeArea(
-            bottom: false,
-            child: FadeTransition(
-              opacity: _headerAnim,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.20),
-                          borderRadius: BorderRadius.circular(13),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.30),
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 17,
-                          color: Colors.white,
-                        ),
+                    SizedBox(
+                      width: 340,
+                      child: SingleChildScrollView(
+                        child: _buildPreview(accent, fr, bd, compact: false),
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 28),
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Workshop Profil',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                              letterSpacing: -0.3,
-                              shadows: [
-                                Shadow(
-                                  color: Color(0x30000000),
-                                  blurRadius: 6,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
+                          FolderTabBar(
+                            labels: _tabLabels,
+                            icons: _tabIcons,
+                            selectedIndex: _activeTab,
+                            onSelected: (i) => setState(() => _activeTab = i),
                           ),
-                          AnimatedOpacity(
-                            opacity: _dirty ? 1.0 : 0.0,
-                            duration: const Duration(milliseconds: 200),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 6,
-                                  height: 6,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFFFBBF24),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  'Ada perubahan belum disimpan',
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    color: Colors.white.withValues(alpha: 0.85),
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
+                          Expanded(
+                            child: SingleChildScrollView(
+                              keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                              child: _buildSheetBody(accent, isDesktop: true),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.22),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.40),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: ProfileFramedAvatar(
-                            emoji: _emoji,
-                            color: accent,
-                            frame: fr,
-                            size: 62,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        if (bd.id != 'none')
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.22),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              '${bd.emoji} ${bd.label}',
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white.withValues(alpha: 0.9),
-                              ),
-                            ),
-                          ),
-                        if (bd.id == 'none')
-                          Text(
-                            _name.text.isEmpty ? 'Pemain Baru' : _name.text,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white.withValues(alpha: 0.9),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                      ],
                     ),
                   ],
                 ),
               ),
+              const SizedBox(height: 12),
+              _buildSaveBar(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── Bilah atas ───────────────────────────────────────────────
+  Widget _buildTopBar() => Row(
+    children: [
+      Semantics(
+        button: true,
+        label: 'Batal',
+        child: Material(
+          color: WD.paperLight,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(3),
+            side: const BorderSide(color: WD.edge, width: 1.2),
+          ),
+          child: InkWell(
+            onTap: _saving ? null : () => Navigator.maybePop(context),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.arrow_back_rounded,
+                        size: 20, color: WD.ink),
+                    const SizedBox(width: 8),
+                    Text('Batal', style: WD.heading(size: 17)),
+                  ],
+                ),
+              ),
             ),
+          ),
+        ),
+      ),
+      const Spacer(),
+      Text('FORMULIR PERUBAHAN', style: WD.typed(size: 12, color: WD.paperDark)),
+    ],
+  );
+
+  // ── Pratinjau langsung (foto + nama + stempel) ───────────────
+  Widget _buildPreview(
+      Color accent,
+      _Frame fr,
+      _BadgeDef bd, {
+        required bool compact,
+      }) {
+    final avatarSize = compact ? 84.0 : 112.0;
+
+    final photo = Transform.rotate(
+      angle: -0.03,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: WD.paperLight,
+          border: Border.all(color: WD.edge.withValues(alpha: 0.6)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.35),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          color: accent.withValues(alpha: 0.16),
+          child: ProfileFramedAvatar(
+            emoji: _emoji,
+            color: accent,
+            frame: fr,
+            size: avatarSize,
+          ),
+        ),
+      ),
+    );
+
+    final info = Column(
+      crossAxisAlignment:
+      compact ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+      children: [
+        Text('Pratinjau berkas', style: WD.typed(size: 11, color: WD.textMuted)),
+        ListenableBuilder(
+          listenable: Listenable.merge([_name, _tagline]),
+          builder: (_, __) => Column(
+            crossAxisAlignment:
+            compact ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+            children: [
+              Text(
+                _name.text.trim().isEmpty ? 'Pemain Baru' : _name.text.trim(),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: compact ? TextAlign.start : TextAlign.center,
+                style: WD.hand(size: compact ? 28 : 34),
+              ),
+              if (_tagline.text.trim().isNotEmpty)
+                Text(
+                  '“${_tagline.text.trim()}”',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: compact ? TextAlign.start : TextAlign.center,
+                  style: WD.typed(size: 12.5),
+                ),
+            ],
+          ),
+        ),
+        if (bd.id != 'none') ...[
+          const SizedBox(height: 10),
+          _Stamp(label: '${bd.emoji} ${bd.label}', color: WD.brickDark),
+        ],
+        if (_dirty) ...[
+          const SizedBox(height: 10),
+          Text(
+            'Ada perubahan belum disimpan',
+            style: WD.hand(size: 18, color: WD.brickDark),
+          ),
+        ],
+      ],
+    );
+    return PaperPanel(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+      child: compact
+          ? Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          photo,
+          const SizedBox(width: 18),
+          Expanded(child: info),
+        ],
+      )
+          : Column(children: [photo, const SizedBox(height: 20), info]),
+    );
+  }
+
+  // ── Badan lembar: kertas di bawah tab ────────────────────────
+  Widget _buildSheetBody(Color accent, {required bool isDesktop}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 22),
+      decoration: BoxDecoration(
+        color: WD.paper,
+        border: Border.all(color: WD.edge, width: 1.5),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(6)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.4),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _decCircle(double size, double opacity) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: Colors.white.withValues(alpha: opacity),
-    ),
-  );
-
-  // ══════════════════════════════════════════════════════════════
-  // TAB BAR
-  // ══════════════════════════════════════════════════════════════
-  Widget _buildTabBar(Color accent, Color accentDark) {
-    final tabs = [
-      ('😊', 'Emoji'),
-      ('🎨', 'Warna'),
-      ('🖼️', 'Bingkai'),
-      ('🏅', 'Julukan'),
-      ('✏️', 'Identitas'),
-    ];
-
-    return Container(
-      color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      child: Row(
-        children: tabs.asMap().entries.map((entry) {
-          final i = entry.key;
-          final tab = entry.value;
-          final isActive = i == _activeTab;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => setState(() => _activeTab = i),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  gradient: isActive
-                      ? LinearGradient(
-                          colors: [accent, accentDark],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        )
-                      : null,
-                  color: isActive ? null : AppTheme.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: isActive
-                      ? [
-                          BoxShadow(
-                            color: accentDark.withValues(alpha: 0.45),
-                            blurRadius: 0,
-                            offset: const Offset(0, 3),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(tab.$1, style: const TextStyle(fontSize: 16)),
-                    const SizedBox(height: 2),
-                    Text(
-                      tab.$2,
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        color: isActive ? Colors.white : AppTheme.textHint,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }).toList(),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 160),
+        child: KeyedSubtree(
+          key: ValueKey(_activeTab),
+          child: _buildActiveSection(accent, isDesktop: isDesktop),
+        ),
       ),
     );
   }
 
-  // ══════════════════════════════════════════════════════════════
-  // ACTIVE SECTION CONTENT
-  // ══════════════════════════════════════════════════════════════
-  Widget _buildActiveSection(
-    Color accent,
-    Color accentDark,
-    _Frame fr,
-    _BadgeDef bd, {
-    required bool isDesktop,
-  }) {
+  Widget _buildActiveSection(Color accent, {required bool isDesktop}) {
     switch (_activeTab) {
       case 0:
-        return _emojiSection(accent, accentDark, isDesktop);
+        return _emojiSection(isDesktop);
       case 1:
-        return _colorSection(accent, accentDark, isDesktop);
+        return _colorSection(isDesktop);
       case 2:
-        return _frameSection(accent, accentDark, isDesktop);
+        return _frameSection(accent, isDesktop);
       case 3:
-        return _badgeSection(accent, accentDark, isDesktop);
+        return _badgeSection(isDesktop);
       case 4:
-        return _identitySection(accent, accentDark, isDesktop);
+        return _identitySection();
       default:
         return const SizedBox.shrink();
     }
   }
 
-  // ── Emoji section ─────────────────────────────────────────
-  Widget _emojiSection(Color accent, Color accentDark, bool isDesktop) {
+  Widget _sectionHeader(String title, String subtitle) => Column(
+    children: [
+      SectionHeading(title),
+      const SizedBox(height: 6),
+      Text(
+        subtitle,
+        textAlign: TextAlign.center,
+        style: WD.typed(size: 12, color: WD.textMuted),
+      ),
+      const SizedBox(height: 16),
+    ],
+  );
+
+  /// Tile pilihan: strip kertas; terpilih → tint hijau + garis sageDark.
+  BoxDecoration _tileDecoration(bool selected) => BoxDecoration(
+    color: selected ? const Color(0xFFDCE6C8) : WD.paperLight,
+    borderRadius: BorderRadius.circular(3),
+    border: Border.all(
+      color: selected ? WD.sageDark : WD.edge,
+      width: selected ? 2 : 1.2,
+    ),
+  );
+
+  // ── Emoji ────────────────────────────────────────────────────
+  Widget _emojiSection(bool isDesktop) {
     final emojis = _kEmojiCategories[_emojiCat] ?? [];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader(
-          '😊',
-          'Pilih Avatar Emoji',
-          'Emoji yang mewakilimu',
-          accent,
-          accentDark,
-        ),
-        const SizedBox(height: 14),
-
+        _sectionHeader('Pilih Avatar', 'Emoji yang mewakilimu'),
         SizedBox(
-          height: 38,
+          height: 42,
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: _kEmojiCategories.keys.map((cat) {
               final sel = cat == _emojiCat;
-              final dark = _darken(accent, 0.18);
               return GestureDetector(
                 onTap: () => setState(() => _emojiCat = cat),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
                   margin: const EdgeInsets.only(right: 8),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: sel
-                        ? LinearGradient(colors: [accent, dark])
-                        : null,
-                    color: sel ? null : Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: sel ? accentDark : AppTheme.border,
-                    ),
-                    boxShadow: sel
-                        ? [
-                            BoxShadow(
-                              color: dark.withValues(alpha: 0.40),
-                              blurRadius: 0,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Center(
-                    child: Text(
-                      cat,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: sel ? Colors.white : AppTheme.textSecondary,
-                      ),
-                    ),
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: _tileDecoration(sel),
+                  alignment: Alignment.center,
+                  child: Text(cat, style: WD.heading(size: 15)),
                 ),
               );
             }).toList(),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
+        const DottedDivider(),
+        const SizedBox(height: 12),
+        GridView.count(
+          crossAxisCount: isDesktop ? 12 : 7,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisSpacing: 6,
+          mainAxisSpacing: 6,
+          children: emojis.map((em) {
+            final sel = em == _emoji;
+            return GestureDetector(
+              onTap: () {
+                setState(() => _emoji = em);
+                _check();
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 120),
+                decoration: BoxDecoration(
+                  color: sel ? WD.paperLight : Colors.transparent,
+                  borderRadius: BorderRadius.circular(3),
+                  border: Border.all(
+                    color: sel ? WD.ink : Colors.transparent,
+                    width: 2,
+                  ),
+                ),
+                child: Center(
+                  child: Text(em, style: TextStyle(fontSize: sel ? 26 : 22)),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
 
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: _darken(accent, 0.18).withValues(alpha: 0.12),
-                blurRadius: 0,
-                offset: const Offset(0, 3),
-              ),
-              BoxShadow(
-                color: accent.withValues(alpha: 0.06),
-                blurRadius: 14,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: GridView.count(
-            crossAxisCount: isDesktop ? 12 : 8,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 6,
-            mainAxisSpacing: 6,
-            children: emojis.map((em) {
-              final sel = em == _emoji;
+  // ── Warna ────────────────────────────────────────────────────
+  Widget _colorSection(bool isDesktop) {
+    final size = isDesktop ? 48.0 : 42.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionHeader('Warna Avatar', 'Warna identitas karaktermu'),
+        for (final entry in _kColorGroups.entries) ...[
+          Text(entry.key.toUpperCase(),
+              style: WD.typed(size: 11, color: WD.textMuted)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: entry.value.map((hex) {
+              final sel = hex == _color;
               return GestureDetector(
                 onTap: () {
-                  setState(() => _emoji = em);
+                  setState(() => _color = hex);
                   _check();
                 },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 120),
+                  width: size,
+                  height: size,
                   decoration: BoxDecoration(
-                    color: sel
-                        ? accent.withValues(alpha: 0.12)
-                        : Colors.transparent,
+                    color: _c(hex),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: sel ? accent : Colors.transparent,
-                      width: 2,
+                      color: sel ? WD.text : WD.edge.withValues(alpha: 0.6),
+                      width: sel ? 3 : 1,
                     ),
                   ),
-                  child: Center(
-                    child: Text(em, style: TextStyle(fontSize: sel ? 26 : 22)),
-                  ),
+                  child: sel
+                      ? const Icon(Icons.check_rounded,
+                      color: Colors.white, size: 20)
+                      : null,
                 ),
               );
             }).toList(),
           ),
-        ),
+          const SizedBox(height: 18),
+          const DottedDivider(),
+          const SizedBox(height: 14),
+        ],
       ],
     );
   }
 
-  // ── Color section ─────────────────────────────────────────
-  Widget _colorSection(Color accent, Color accentDark, bool isDesktop) {
+  // ── Bingkai ──────────────────────────────────────────────────
+  Widget _frameSection(Color accent, bool isDesktop) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader(
-          '🎨',
-          'Pilih Warna Avatar',
-          'Warna identitas karaktermu',
-          accent,
-          accentDark,
-        ),
-        const SizedBox(height: 16),
-
-        ..._kColorGroups.entries.map((entry) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.shadow.withValues(alpha: 0.05),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 3,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [accent, accentDark],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      entry.key.toUpperCase(),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.textSecondary,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: entry.value.map((hex) {
-                  final sel = hex == _color;
-                  final col = _c(hex);
-                  final colDark = _darken(col, 0.18);
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() => _color = hex);
-                      _check();
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 120),
-                      width: isDesktop ? 52 : 44,
-                      height: isDesktop ? 52 : 44,
-                      decoration: BoxDecoration(
-                        color: col,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: sel ? Colors.white : Colors.transparent,
-                          width: 3,
-                        ),
-                        boxShadow: sel
-                            ? [
-                                BoxShadow(
-                                  color: colDark.withValues(alpha: 0.55),
-                                  blurRadius: 0,
-                                  offset: const Offset(0, 3),
-                                ),
-                                BoxShadow(
-                                  color: col.withValues(alpha: 0.35),
-                                  blurRadius: 8,
-                                ),
-                              ]
-                            : [
-                                BoxShadow(
-                                  color: colDark.withValues(alpha: 0.25),
-                                  blurRadius: 4,
-                                ),
-                              ],
-                      ),
-                      child: sel
-                          ? Icon(
-                              Icons.check_rounded,
-                              color: Colors.white,
-                              size: isDesktop ? 22 : 18,
-                            )
-                          : null,
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 24),
-            ],
-          );
-        }),
-      ],
-    );
-  }
-
-  // ── Frame section ─────────────────────────────────────────
-  Widget _frameSection(Color accent, Color accentDark, bool isDesktop) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionHeader(
-          '🖼️',
-          'Bingkai Avatar',
-          'Gaya border foto profilmu',
-          accent,
-          accentDark,
-        ),
-        const SizedBox(height: 16),
-
+        _sectionHeader('Bingkai Foto', 'Gaya tepi foto profilmu'),
         GridView.count(
-          crossAxisCount: isDesktop ? 6 : 4,
+          crossAxisCount: isDesktop ? 6 : 3,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
           childAspectRatio: 0.85,
           children: kFrames.map((fr) {
             final sel = fr.id == _frameId;
@@ -1417,29 +1014,7 @@ class _State extends State<EditProfileScreen>
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 130),
-                decoration: BoxDecoration(
-                  color: sel ? accent.withValues(alpha: 0.08) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: sel ? accent : AppTheme.border,
-                    width: sel ? 2 : 1,
-                  ),
-                  boxShadow: sel
-                      ? [
-                          BoxShadow(
-                            color: accentDark.withValues(alpha: 0.35),
-                            blurRadius: 0,
-                            offset: const Offset(0, 3),
-                          ),
-                        ]
-                      : [
-                          BoxShadow(
-                            color: AppTheme.shadow.withValues(alpha: 0.05),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                ),
+                decoration: _tileDecoration(sel),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -1449,17 +1024,16 @@ class _State extends State<EditProfileScreen>
                       frame: fr,
                       size: isDesktop ? 54 : 46,
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     Text(
                       fr.label,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: sel ? accent : AppTheme.textHint,
-                      ),
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
+                      style: WD.heading(
+                        size: 14,
+                        color: sel ? WD.ink : WD.textMuted,
+                      ),
                     ),
                   ],
                 ),
@@ -1471,30 +1045,21 @@ class _State extends State<EditProfileScreen>
     );
   }
 
-  // ── Badge section ─────────────────────────────────────────
-  Widget _badgeSection(Color accent, Color accentDark, bool isDesktop) {
+  // ── Julukan ──────────────────────────────────────────────────
+  Widget _badgeSection(bool isDesktop) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader(
-          '🏅',
-          'Julukan',
-          'Gelar yang kamu tampilkan ke orang lain',
-          accent,
-          accentDark,
-        ),
-        const SizedBox(height: 16),
-
+        _sectionHeader('Julukan', 'Gelar yang tampil di berkasmu'),
         GridView.count(
           crossAxisCount: isDesktop ? 3 : 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: 2.8,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
+          childAspectRatio: 2.9,
           children: kBadges.map((bd) {
             final sel = bd.id == _badgeId;
-            final bdDark = _darken(bd.color, 0.18);
             return GestureDetector(
               onTap: () {
                 setState(() => _badgeId = bd.id);
@@ -1502,63 +1067,23 @@ class _State extends State<EditProfileScreen>
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 120),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: sel ? bd.color.withValues(alpha: 0.08) : Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: sel ? bd.color : AppTheme.border,
-                    width: sel ? 1.5 : 1,
-                  ),
-                  boxShadow: sel
-                      ? [
-                          BoxShadow(
-                            color: bdDark.withValues(alpha: 0.35),
-                            blurRadius: 0,
-                            offset: const Offset(0, 3),
-                          ),
-                        ]
-                      : [
-                          BoxShadow(
-                            color: AppTheme.shadow.withValues(alpha: 0.04),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: _tileDecoration(sel),
                 child: Row(
                   children: [
-                    Text(bd.emoji, style: const TextStyle(fontSize: 18)),
+                    Text(bd.emoji, style: const TextStyle(fontSize: 20)),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         bd.label,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: sel ? bd.color : AppTheme.textSecondary,
-                        ),
-                        overflow: TextOverflow.ellipsis,
                         maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: WD.heading(size: 16),
                       ),
                     ),
                     if (sel)
-                      Container(
-                        width: 20,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          color: bd.color,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.check_rounded,
-                          size: 12,
-                          color: Colors.white,
-                        ),
-                      ),
+                      const Icon(Icons.check_rounded,
+                          size: 18, color: WD.sageDark),
                   ],
                 ),
               ),
@@ -1569,177 +1094,59 @@ class _State extends State<EditProfileScreen>
     );
   }
 
-  // ── Identity section ──────────────────────────────────────
-  Widget _identitySection(Color accent, Color accentDark, bool isDesktop) {
+  // ── Nama & tagline ───────────────────────────────────────────
+  Widget _identitySection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader(
-          '✏️',
-          'Identitas',
-          'Nama dan tagline profilmu',
-          accent,
-          accentDark,
-        ),
-        const SizedBox(height: 16),
-
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: accentDark.withValues(alpha: 0.12),
-                blurRadius: 0,
-                offset: const Offset(0, 3),
-              ),
-              BoxShadow(
-                color: accent.withValues(alpha: 0.06),
-                blurRadius: 14,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _fieldLabel('NAMA TAMPILAN'),
-              _field(
-                ctrl: _name,
-                hint: 'Nama kamu...',
-                max: 24,
-                accent: accent,
-                accentDark: accentDark,
-              ),
-              const SizedBox(height: 20),
-              _fieldLabel('TAGLINE'),
-              _field(
-                ctrl: _tagline,
-                hint: 'Kata-kata andalanmu... (opsional)',
-                max: 40,
-                accent: accent,
-                accentDark: accentDark,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ── Section header widget ─────────────────────────────────
-  Widget _sectionHeader(
-    String icon,
-    String title,
-    String subtitle,
-    Color accent,
-    Color accentDark,
-  ) {
-    return Row(
-      children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [accent, accentDark],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: accentDark.withValues(alpha: 0.45),
-                blurRadius: 0,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Center(
-            child: Text(icon, style: const TextStyle(fontSize: 24)),
-          ),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  color: AppTheme.textHint,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
+        _sectionHeader('Nama & Moto', 'Isi seperti mengisi formulir'),
+        _fieldLabel('Nama tampilan'),
+        _field(ctrl: _name, hint: 'Nama kamu…', max: 24),
+        const SizedBox(height: 22),
+        _fieldLabel('Moto (opsional)'),
+        _field(ctrl: _tagline, hint: 'Kata-kata andalanmu…', max: 40),
       ],
     );
   }
 
   Widget _fieldLabel(String text) => Padding(
-    padding: const EdgeInsets.only(left: 4, bottom: 8),
-    child: Text(
-      text,
-      style: const TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 1.1,
-        color: AppTheme.textHint,
-      ),
-    ),
+    padding: const EdgeInsets.only(left: 2, bottom: 6),
+    child: Text(text.toUpperCase(),
+        style: WD.typed(size: 11, color: WD.textMuted)),
   );
 
   Widget _field({
     required TextEditingController ctrl,
     required String hint,
     required int max,
-    required Color accent,
-    required Color accentDark,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E7),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: ListenableBuilder(
-        listenable: ctrl,
-        builder: (_, __) => TextField(
-          controller: ctrl,
-          maxLength: max,
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 16,
-            color: AppTheme.textPrimary,
+    return ListenableBuilder(
+      listenable: ctrl,
+      builder: (_, __) => TextField(
+        controller: ctrl,
+        maxLength: max,
+        style: WD.hand(size: 26),
+        cursorColor: WD.ink,
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: WD.hand(size: 24, color: WD.textMuted.withValues(alpha: 0.6)),
+          counterText: '${ctrl.text.length}/$max',
+          counterStyle: WD.typed(size: 11, color: WD.textMuted),
+          filled: true,
+          fillColor: WD.paperLight,
+          contentPadding:
+          const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(3),
+            borderSide: const BorderSide(color: WD.edge, width: 1.2),
           ),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: const TextStyle(
-              color: AppTheme.textMuted,
-              fontWeight: FontWeight.w400,
-            ),
-            counterText: '${ctrl.text.length}/$max',
-            counterStyle: const TextStyle(
-              fontSize: 11,
-              color: AppTheme.textMuted,
-            ),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 16,
-            ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(3),
+            borderSide: const BorderSide(color: WD.edge, width: 1.2),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(3),
+            borderSide: const BorderSide(color: WD.ink, width: 2),
           ),
         ),
       ),
@@ -1747,158 +1154,48 @@ class _State extends State<EditProfileScreen>
   }
 
   // ══════════════════════════════════════════════════════════════
-  // SAVE BARS
+  // BILAH SIMPAN — tombol sapuan kuas
   // ══════════════════════════════════════════════════════════════
-
-  Widget _buildSaveBarMobile(Color accent, Color accentDark) {
-    final lighter = _lighten(accent, 0.08);
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        12,
-        16,
-        MediaQuery.of(context).padding.bottom + 12,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.shadow.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        width: double.infinity,
-        decoration: BoxDecoration(
-          gradient: _dirty
-              ? LinearGradient(
-                  colors: [lighter, accent, accentDark],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : null,
-          color: _dirty ? null : AppTheme.disabled,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: _dirty
-              ? [
-                  BoxShadow(
-                    color: accentDark.withValues(alpha: 0.55),
-                    blurRadius: 0,
-                    offset: const Offset(0, 5),
-                  ),
-                  BoxShadow(
-                    color: accent.withValues(alpha: 0.22),
-                    blurRadius: 14,
-                    offset: const Offset(0, 8),
-                  ),
-                ]
-              : null,
-        ),
-        child: TextButton(
+  Widget _buildSaveBar() => Padding(
+    padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        BrushButton(
+          label: _saving ? 'Menyimpan…' : 'Simpan Berkas',
+          icon: _saving ? null : Icons.check_rounded,
           onPressed: (_dirty && !_saving) ? _save : null,
-          style: TextButton.styleFrom(
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-            ),
-          ),
-          child: _saving
-              ? const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: Colors.white,
-                  ),
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      _dirty ? Icons.check_circle_rounded : Icons.block_rounded,
-                      size: 18,
-                      color: _dirty ? Colors.white : AppTheme.disabledText,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      _dirty ? 'Simpan Perubahan 🎉' : 'Tidak ada perubahan',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 15,
-                        color: _dirty ? Colors.white : AppTheme.disabledText,
-                      ),
-                    ),
-                  ],
-                ),
         ),
-      ),
-    );
-  }
+      ],
+    ),
+  );
+}
 
-  Widget _buildSaveBarDesktop(Color accent, Color accentDark) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      width: double.infinity,
+/// Stempel karet miring untuk pratinjau julukan.
+class _Stamp extends StatelessWidget {
+  const _Stamp({required this.label, required this.color});
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+    angle: -0.04,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: _dirty ? Colors.white : Colors.white.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: _dirty
-            ? [
-                BoxShadow(
-                  color: accentDark.withValues(alpha: 0.4),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
-                ),
-              ]
-            : null,
+        border: Border.all(color: color.withValues(alpha: 0.85), width: 2),
+        borderRadius: BorderRadius.circular(3),
       ),
-      child: TextButton(
-        onPressed: (_dirty && !_saving) ? _save : null,
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 18),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-        child: _saving
-            ? SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 3.0,
-                  color: accentDark,
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    _dirty ? Icons.check_circle_rounded : Icons.block_rounded,
-                    size: 20,
-                    color: _dirty
-                        ? accentDark
-                        : Colors.white.withValues(alpha: 0.6),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    _dirty ? 'Simpan Perubahan' : 'Belum Ada Perubahan',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 16,
-                      color: _dirty
-                          ? accentDark
-                          : Colors.white.withValues(alpha: 0.6),
-                    ),
-                  ),
-                ],
-              ),
+      child: Text(
+        label.toUpperCase(),
+        style: WD.heading(
+          size: 14,
+          color: color.withValues(alpha: 0.9),
+          weight: FontWeight.w800,
+        ).copyWith(letterSpacing: 1.3),
       ),
-    );
-  }
+    ),
+  );
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -2054,20 +1351,4 @@ class _DashedPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DashedPainter o) => o.color != color || o.w != w;
-}
-
-class _DotGridPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()..color = Colors.white.withValues(alpha: 0.07);
-    const gap = 18.0;
-    for (double x = 0; x < size.width + gap; x += gap) {
-      for (double y = 0; y < size.height + gap; y += gap) {
-        canvas.drawCircle(Offset(x, y), 1.4, p);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_) => false;
 }

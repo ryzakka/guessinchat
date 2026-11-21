@@ -1,7 +1,10 @@
 // lib/screens/profile/profile_screen.dart
-// ProfileScreen v8.0 — Responsive Mobile & Windows (Modern Dashboard)
+// ProfileScreen v9.0 — "Berkas Pemain" bergaya War Diary
+//
+// Logika (Supabase realtime, level, insight) tidak berubah dari v8.0.
+// Yang berubah hanya lapisan visual: meja kayu, formulir kertas,
+// foto berbingkai, stempel pangkat, buku catatan, dan tombol sapuan kuas.
 
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -12,31 +15,9 @@ import '../../widgets/score_chart_widget.dart';
 import '../../widgets/auto_badge_system.dart';
 import '../../widgets/game_art.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/theme/war_diary_theme.dart';
 
-const double _kDesktopBreakpoint = 960.0; // Titik batas layar Windows/Desktop
-
-const _kConfetti = [
-  _Dot(0.04, 0.10, 7.0, Color(0xFFFBBF24)),
-  _Dot(0.93, 0.07, 5.5, Color(0xFFF472B6)),
-  _Dot(0.76, 0.16, 4.5, Color(0xFF34D399)),
-  _Dot(0.17, 0.25, 6.5, Color(0xFF60A5FA)),
-  _Dot(0.95, 0.28, 4.5, Color(0xFFFBBF24)),
-  _Dot(0.02, 0.42, 5.5, Color(0xFFA78BFA)),
-  _Dot(0.88, 0.44, 7.5, Color(0xFFF472B6)),
-  _Dot(0.48, 0.07, 4.5, Color(0xFF34D399)),
-  _Dot(0.36, 0.34, 5.5, Color(0xFFFB923C)),
-  _Dot(0.63, 0.52, 3.5, Color(0xFF60A5FA)),
-  _Dot(0.27, 0.66, 4.5, Color(0xFFFBBF24)),
-  _Dot(0.91, 0.62, 6.5, Color(0xFF34D399)),
-  _Dot(0.11, 0.79, 5.5, Color(0xFFF472B6)),
-  _Dot(0.71, 0.83, 4.5, Color(0xFFA78BFA)),
-];
-
-class _Dot {
-  final double x, y, r;
-  final Color c;
-  const _Dot(this.x, this.y, this.r, this.c);
-}
+const double _kDesktopBreakpoint = 960.0;
 
 // ═══════════════════════════════════════════════════════════════
 class ProfileScreen extends StatefulWidget {
@@ -56,56 +37,21 @@ class _ProfileScreenState extends State<ProfileScreen>
   RealtimeChannel? _realtimeChannel;
 
   late final AnimationController _entryAnim;
-  late final AnimationController _headerAnim;
   late final AnimationController _barAnim;
   late final Animation<double> _barValue;
-  late final AnimationController _pulseAnim;
-  late final Animation<double> _pulse;
-  late final AnimationController _shimmerAnim;
-  late final AnimationController _floatAnim;
-  late final Animation<double> _float;
-  late final AnimationController _bgAnim;
 
   @override
   void initState() {
     super.initState();
     _entryAnim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
-    );
-    _headerAnim = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: const Duration(milliseconds: 800),
     );
     _barAnim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1600),
+      duration: const Duration(milliseconds: 1400),
     );
     _barValue = CurvedAnimation(parent: _barAnim, curve: Curves.easeOutCubic);
-    _pulseAnim = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2600),
-    )..repeat(reverse: true);
-    _pulse = Tween<double>(
-      begin: 0.94,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _pulseAnim, curve: Curves.easeInOut));
-    _shimmerAnim = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2200),
-    )..repeat();
-    _floatAnim = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3200),
-    )..repeat(reverse: true);
-    _float = Tween<double>(
-      begin: -5.0,
-      end: 5.0,
-    ).animate(CurvedAnimation(parent: _floatAnim, curve: Curves.easeInOut));
-    _bgAnim = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 6000),
-    )..repeat(reverse: true);
 
     _loadProfile();
     _subscribeRealtime();
@@ -145,12 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   void dispose() {
     _realtimeChannel?.unsubscribe();
     _entryAnim.dispose();
-    _headerAnim.dispose();
     _barAnim.dispose();
-    _pulseAnim.dispose();
-    _shimmerAnim.dispose();
-    _floatAnim.dispose();
-    _bgAnim.dispose();
     super.dispose();
   }
 
@@ -165,7 +106,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   Animation<Offset> _slide(int i) {
     final s = (i * 0.12).clamp(0.0, 0.7);
     return Tween<Offset>(
-      begin: const Offset(0, 0.22),
+      begin: const Offset(0, 0.12),
       end: Offset.zero,
     ).animate(
       CurvedAnimation(
@@ -206,9 +147,8 @@ class _ProfileScreenState extends State<ProfileScreen>
           _isLoading = false;
         });
         if (!isRefresh) {
-          _headerAnim.forward();
           Future.delayed(
-            const Duration(milliseconds: 250),
+            const Duration(milliseconds: 200),
                 () => _entryAnim.forward(),
           );
         }
@@ -229,20 +169,6 @@ class _ProfileScreenState extends State<ProfileScreen>
     } catch (_) {
       return AppTheme.primary;
     }
-  }
-
-  Color _darken(Color c, double amount) {
-    final hsl = HSLColor.fromColor(c);
-    return hsl
-        .withLightness((hsl.lightness - amount).clamp(0.0, 1.0))
-        .toColor();
-  }
-
-  Color _lighten(Color c, double amount) {
-    final hsl = HSLColor.fromColor(c);
-    return hsl
-        .withLightness((hsl.lightness + amount).clamp(0.0, 1.0))
-        .toColor();
   }
 
   void _openEditProfile() async {
@@ -271,1485 +197,6 @@ class _ProfileScreenState extends State<ProfileScreen>
     }
   }
 
-  // ══════════════════════════════════════════════════════════════
-  // BUILD UTAMA (ADAPTIVE)
-  // ══════════════════════════════════════════════════════════════
-  @override
-  Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFFFF8E7),
-        body: _isLoading ? _buildLoader() : _buildAdaptiveBody(),
-      ),
-    );
-  }
-
-  Widget _buildLoader() {
-    final avatarColor = _profile != null
-        ? _parseColor(_profile!.avatarColor)
-        : AppTheme.primary;
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [_darken(avatarColor, 0.2), avatarColor],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: const Center(
-        child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
-      ),
-    );
-  }
-
-  Widget _buildAdaptiveBody() {
-    final p = _profile;
-    final avatarColor = p != null
-        ? _parseColor(p.avatarColor)
-        : AppTheme.primary;
-    final frame = kFrames.firstWhere(
-          (f) => f.id == (p?.avatarFrame ?? 'none'),
-      orElse: () => kFrames[0],
-    );
-    final level = _getLevel(p?.totalCorrect ?? 0);
-    final scoreLevel = _getScoreLevel(p?.totalScore ?? 0);
-    final bd = (p?.badgeId != null && p!.badgeId != 'none')
-        ? kBadges.firstWhere((b) => b.id == p.badgeId, orElse: () => kBadges[0])
-        : null;
-
-    return Stack(
-      children: [
-        // Latar Belakang Konfeti Animasi
-        Positioned.fill(
-          child: AnimatedBuilder(
-            animation: _bgAnim,
-            builder: (_, __) => CustomPaint(painter: _BgPainter(_bgAnim.value)),
-          ),
-        ),
-
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final isDesktop = constraints.maxWidth >= _kDesktopBreakpoint;
-
-            if (isDesktop) {
-              // ── LAYOUT WINDOWS / DESKTOP (DASHBOARD) ──
-              return SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1100),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 32,
-                        vertical: 40,
-                      ),
-                      child: Column(
-                        children: [
-                          // 1. Hero Banner Dashboard
-                          _stagger(
-                            0,
-                            _buildDesktopHeroHeader(
-                              p,
-                              avatarColor,
-                              frame,
-                              level,
-                              scoreLevel,
-                              bd,
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-
-                          // 2. Row Kartu Statistik Dasar
-                          _stagger(1, _buildDesktopStatShowcase(p)),
-                          const SizedBox(height: 24),
-
-                          // 3. Grid Konten Utama (Akurasi & Insight Kiri, XP & Chart Kanan)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                flex: 4,
-                                child: Column(
-                                  children: [
-                                    _stagger(2, _buildAccuracyCard(p)),
-                                    const SizedBox(height: 20),
-                                    _stagger(
-                                      4,
-                                      _buildInsightCard(p, avatarColor),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 24),
-                              Expanded(
-                                flex: 7,
-                                child: Column(
-                                  children: [
-                                    _stagger(
-                                      3,
-                                      _buildXpCard(p, level, isDesktop: true),
-                                    ),
-                                    const SizedBox(height: 20),
-                                    if (p != null)
-                                      _stagger(
-                                        5,
-                                        ScoreChartWidget(
-                                          userId: p.userId,
-                                          accentColor: avatarColor,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 24),
-
-                          // 4. Badge Showcase
-                          if (p != null) ...[
-                            PlayMedalCollection(totalGames: p.totalGames),
-                            const SizedBox(height: 20),
-                          ],
-                          if (p != null)
-                            _stagger(
-                              6,
-                              BadgeShowcaseCard(
-                                profile: p,
-                                accentColor: avatarColor,
-                              ),
-                            ),
-
-                          const SizedBox(height: 60),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }
-
-            // ── LAYOUT MOBILE / PONSEL ──
-            return CustomScrollView(
-              physics: const BouncingScrollPhysics(),
-              slivers: [
-                _buildSliverHeaderMobile(p, avatarColor, frame),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      0,
-                      16,
-                      MediaQuery.of(context).padding.bottom + 32,
-                    ),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 20),
-                        _stagger(
-                          0,
-                          _buildBadgeRowMobile(
-                            level,
-                            scoreLevel,
-                            bd,
-                            avatarColor,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        _stagger(1, _buildMobileStatShowcase(p)),
-                        const SizedBox(height: 14),
-                        _stagger(2, _buildAccuracyCard(p)),
-                        const SizedBox(height: 14),
-                        _stagger(3, _buildXpCard(p, level)),
-                        const SizedBox(height: 14),
-                        _stagger(4, _buildInsightCard(p, avatarColor)),
-                        const SizedBox(height: 14),
-                        if (p != null) ...[
-                          PlayMedalCollection(totalGames: p.totalGames),
-                          const SizedBox(height: 14),
-                          _stagger(
-                            5,
-                            ScoreChartWidget(
-                              userId: p.userId,
-                              accentColor: avatarColor,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          _stagger(
-                            6,
-                            BadgeShowcaseCard(
-                              profile: p,
-                              accentColor: avatarColor,
-                            ),
-                          ),
-                          const SizedBox(height: 22),
-                          _stagger(7, _buildEditButton(avatarColor)),
-                        ] else ...[
-                          const SizedBox(height: 22),
-                          _stagger(5, _buildEditButton(avatarColor)),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  // ══════════════════════════════════════════════════════════════
-  // KOMPONEN DESKTOP (WINDOWS)
-  // ══════════════════════════════════════════════════════════════
-
-  Widget _buildDesktopHeroHeader(
-      UserProfile? p,
-      Color avatarColor,
-      dynamic frame,
-      Map<String, dynamic> level,
-      Map<String, dynamic> scoreLevel,
-      dynamic bd,
-      ) {
-    final darker = _darken(avatarColor, 0.25);
-    final lighter = _lighten(avatarColor, 0.15);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 32),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [darker, avatarColor, lighter],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(32),
-        boxShadow: [
-          BoxShadow(
-            color: darker.withValues(alpha: 0.3),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(child: CustomPaint(painter: _DotGridPainter())),
-          ..._buildBgDecor(),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Kolom 1: Avatar Interaktif & Info
-              Expanded(
-                child: Row(
-                  children: [
-                    AnimatedBuilder(
-                      animation: Listenable.merge([_pulse, _float]),
-                      builder: (_, child) => Transform.translate(
-                        offset: Offset(0, _float.value),
-                        child: Transform.scale(
-                          scale: _pulse.value,
-                          child: child,
-                        ),
-                      ),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Container(
-                            width: 140,
-                            height: 140,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: RadialGradient(
-                                colors: [
-                                  avatarColor.withValues(alpha: 0.3),
-                                  Colors.transparent,
-                                ],
-                              ),
-                            ),
-                          ),
-                          Container(
-                            width: 120,
-                            height: 120,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white,
-                            ),
-                          ),
-                          ProfileFramedAvatar(
-                            emoji: p?.avatarEmoji ?? '🌟',
-                            color: avatarColor,
-                            frame: frame,
-                            size: 110,
-                          ),
-                          Positioned(
-                            bottom: 5,
-                            right: 5,
-                            child: Container(
-                              width: 24,
-                              height: 24,
-                              decoration: BoxDecoration(
-                                color: AppTheme.online,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 3,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 32),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            p?.displayName ?? 'Pemain Baru',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 38,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -1.0,
-                              height: 1.1,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (p?.tagline.isNotEmpty == true) ...[
-                            const SizedBox(height: 6),
-                            Text(
-                              '"${p!.tagline}"',
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.85),
-                                fontSize: 16,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 20),
-                          Row(
-                            children: [
-                              _BadgeChipDesktop(
-                                emoji: level['emoji'] as String,
-                                label: level['badge'] as String,
-                                color: level['color'] as Color,
-                                sublabel: level['title'] as String,
-                              ),
-                              const SizedBox(width: 12),
-                              _BadgeChipDesktop(
-                                emoji: scoreLevel['emoji'] as String,
-                                label: scoreLevel['badge'] as String,
-                                color: scoreLevel['color'] as Color,
-                                sublabel: 'Skor',
-                              ),
-                              if (bd != null && bd.id != 'none') ...[
-                                const SizedBox(width: 12),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: (bd.color as Color).withValues(
-                                      alpha: 0.15,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: (bd.color as Color).withValues(
-                                        alpha: 0.40,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        bd.emoji as String,
-                                        style: const TextStyle(fontSize: 16),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        bd.label as String,
-                                        style: const TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Kolom Kanan: Aksi Navigasi
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      color: Colors.white,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(height: 40),
-                  ElevatedButton.icon(
-                    onPressed: _openEditProfile,
-                    icon: Icon(Icons.edit_rounded, size: 18, color: darker),
-                    label: Text(
-                      'Ubah Profil',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: darker,
-                        fontSize: 15,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 18,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      elevation: 4,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDesktopStatShowcase(UserProfile? p) {
-    if (p == null) return const SizedBox.shrink();
-    final ratio = p.totalAnswered > 0 ? p.totalCorrect / p.totalAnswered : 0.0;
-    final perfLabel = ratio >= 0.8
-        ? 'Panas 🔥'
-        : ratio >= 0.5
-        ? 'Stabil ✨'
-        : p.totalAnswered == 0
-        ? '—'
-        : 'Naik 💪';
-
-    return Row(
-      children: [
-        Expanded(
-          child: _StatCard(
-            emoji: '🎮',
-            value: '${p.totalGames}',
-            label: 'Total Main',
-            color: AppTheme.primary,
-            gradColors: const [AppTheme.primaryLight, AppTheme.primary],
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: _StatCard(
-            emoji: '✅',
-            value: '${p.totalCorrect}',
-            label: 'Jawaban Benar',
-            color: AppTheme.success,
-            gradColors: const [Color(0xFF22C55E), AppTheme.success],
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: _StatCard(
-            emoji: '⭐',
-            value: '${p.totalScore}',
-            label: 'Total Poin',
-            color: AppTheme.warningAmber,
-            gradColors: const [Color(0xFFFBBF24), AppTheme.warningAmber],
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: _StatCard(
-            emoji: '📊',
-            value: perfLabel,
-            label: 'Performa',
-            color: AppTheme.sky,
-            gradColors: const [Color(0xFF38BDF8), AppTheme.sky],
-            isText: true,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ══════════════════════════════════════════════════════════════
-  // KOMPONEN MOBILE (PONSEL)
-  // ══════════════════════════════════════════════════════════════
-
-  Widget _buildSliverHeaderMobile(
-      UserProfile? p,
-      Color avatarColor,
-      dynamic frame,
-      ) {
-    final darker = _darken(avatarColor, 0.25);
-    final lighter = _lighten(avatarColor, 0.15);
-
-    return SliverAppBar(
-      expandedHeight: 300,
-      pinned: true,
-      stretch: true,
-      backgroundColor: darker,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      leading: Padding(
-        padding: const EdgeInsets.all(8),
-        child: GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.20),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
-            ),
-            child: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 18,
-              color: Colors.white,
-            ),
-          ),
-        ),
-      ),
-      actions: [
-        if (p != null)
-          Padding(
-            padding: const EdgeInsets.only(right: 12, top: 8, bottom: 8),
-            child: GestureDetector(
-              onTap: _openEditProfile,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.35),
-                  ),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.edit_rounded, size: 14, color: Colors.white),
-                    SizedBox(width: 5),
-                    Text(
-                      'Edit',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-      ],
-      flexibleSpace: FlexibleSpaceBar(
-        stretchModes: const [StretchMode.zoomBackground],
-        centerTitle: true,
-        background: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [darker, avatarColor, lighter],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: Stack(
-            children: [
-              Positioned.fill(child: CustomPaint(painter: _DotGridPainter())),
-              ..._buildBgDecor(),
-              AnimatedBuilder(
-                animation: _shimmerAnim,
-                builder: (_, __) => Positioned.fill(
-                  child: ShaderMask(
-                    shaderCallback: (bounds) => LinearGradient(
-                      colors: [
-                        Colors.transparent,
-                        Colors.white.withValues(alpha: 0.07),
-                        Colors.transparent,
-                      ],
-                      stops: const [0.0, 0.5, 1.0],
-                      begin: Alignment(-2 + _shimmerAnim.value * 4, -1),
-                      end: Alignment(-1 + _shimmerAnim.value * 4, 1),
-                    ).createShader(bounds),
-                    blendMode: BlendMode.srcOver,
-                    child: Container(
-                      color: Colors.white.withValues(alpha: 0.05),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned.fill(
-                child: SafeArea(
-                  child: FadeTransition(
-                    opacity: _headerAnim,
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const SizedBox(height: 10),
-                          AnimatedBuilder(
-                            animation: Listenable.merge([_pulse, _float]),
-                            builder: (_, child) => Transform.translate(
-                              offset: Offset(0, _float.value),
-                              child: Transform.scale(
-                                scale: _pulse.value,
-                                child: child,
-                              ),
-                            ),
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Container(
-                                  width: 140,
-                                  height: 140,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: RadialGradient(
-                                      colors: [
-                                        avatarColor.withValues(alpha: 0.35),
-                                        Colors.transparent,
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  width: 124,
-                                  height: 124,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.35,
-                                      ),
-                                      width: 2,
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  width: 110,
-                                  height: 110,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                ProfileFramedAvatar(
-                                  emoji: p?.avatarEmoji ?? '🌟',
-                                  color: avatarColor,
-                                  frame: frame,
-                                  size: 100,
-                                ),
-                                Positioned(
-                                  bottom: 8,
-                                  right: 8,
-                                  child: Container(
-                                    width: 20,
-                                    height: 20,
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.online,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: Colors.white,
-                                        width: 2.5,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: AppTheme.online.withValues(
-                                            alpha: 0.5,
-                                          ),
-                                          blurRadius: 6,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 56),
-                            child: Text(
-                              p?.displayName ?? 'Pemain Baru',
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.5,
-                                shadows: [
-                                  Shadow(
-                                    color: Color(0x30000000),
-                                    blurRadius: 8,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          if (p?.tagline.isNotEmpty == true) ...[
-                            const SizedBox(height: 6),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 48,
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.18),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.28),
-                                  ),
-                                ),
-                                child: Text(
-                                  '"${p!.tagline}"',
-                                  textAlign: TextAlign.center,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                    fontSize: 12,
-                                    fontStyle: FontStyle.italic,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBadgeRowMobile(
-      Map<String, dynamic> level,
-      Map<String, dynamic> scoreLevel,
-      dynamic bd,
-      Color avatarColor,
-      ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.shadow.withValues(alpha: 0.08),
-            blurRadius: 0,
-            offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: AppTheme.shadow.withValues(alpha: 0.05),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          _BadgeChip(
-            emoji: level['emoji'] as String,
-            label: level['badge'] as String,
-            color: level['color'] as Color,
-            sublabel: level['title'] as String,
-          ),
-          const SizedBox(width: 6),
-          _BadgeChip(
-            emoji: scoreLevel['emoji'] as String,
-            label: scoreLevel['badge'] as String,
-            color: scoreLevel['color'] as Color,
-            sublabel: 'Skor',
-          ),
-          const Spacer(),
-          if (bd != null && bd.id != 'none') ...[
-            Flexible(
-              child: Container(
-                constraints: const BoxConstraints(maxWidth: 110),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                decoration: BoxDecoration(
-                  color: (bd.color as Color).withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: (bd.color as Color).withValues(alpha: 0.30),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      bd.emoji as String,
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                    const SizedBox(width: 3),
-                    Flexible(
-                      child: Text(
-                        bd.label as String,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: bd.color as Color,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-          ],
-          GestureDetector(
-            onTap: _showLevelSheet,
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppTheme.primary, AppTheme.primaryDark],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(11),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.primaryDark.withValues(alpha: 0.45),
-                    blurRadius: 0,
-                    offset: const Offset(0, 2.5),
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.leaderboard_rounded,
-                size: 16,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMobileStatShowcase(UserProfile? p) {
-    if (p == null) return const SizedBox.shrink();
-    final ratio = p.totalAnswered > 0 ? p.totalCorrect / p.totalAnswered : 0.0;
-    final perfLabel = ratio >= 0.8
-        ? 'Panas 🔥'
-        : ratio >= 0.5
-        ? 'Stabil ✨'
-        : p.totalAnswered == 0
-        ? '—'
-        : 'Naik 💪';
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _StatCard(
-                emoji: '🎮',
-                value: '${p.totalGames}',
-                label: 'Main',
-                color: AppTheme.primary,
-                gradColors: const [AppTheme.primaryLight, AppTheme.primary],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _StatCard(
-                emoji: '✅',
-                value: '${p.totalCorrect}',
-                label: 'Benar',
-                color: AppTheme.success,
-                gradColors: const [Color(0xFF22C55E), AppTheme.success],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _StatCard(
-                emoji: '⭐',
-                value: '${p.totalScore}',
-                label: 'Skor',
-                color: AppTheme.warningAmber,
-                gradColors: const [Color(0xFFFBBF24), AppTheme.warningAmber],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _StatCard(
-                emoji: '📊',
-                value: perfLabel,
-                label: 'Performa',
-                color: AppTheme.sky,
-                gradColors: const [Color(0xFF38BDF8), AppTheme.sky],
-                isText: true,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  // ══════════════════════════════════════════════════════════════
-  // SHARED WIDGETS (DESKTOP & MOBILE)
-  // ══════════════════════════════════════════════════════════════
-
-  Widget _buildAccuracyCard(UserProfile? p) {
-    if (p == null) return const SizedBox.shrink();
-    final accuracy = p.accuracy;
-    final Color barColor;
-    final String label, emoji;
-    if (accuracy == null) {
-      barColor = AppTheme.textMuted;
-      label = 'Belum ada jawaban';
-      emoji = '💤';
-    } else if (accuracy >= 75) {
-      barColor = AppTheme.success;
-      label = 'Luar biasa! Sangat andal.';
-      emoji = '🏆';
-    } else if (accuracy >= 45) {
-      barColor = AppTheme.warningAmber;
-      label = 'Lumayan, terus tingkatkan!';
-      emoji = '📈';
-    } else {
-      barColor = AppTheme.error;
-      label = 'Jangan menyerah, berlatih!';
-      emoji = '💪';
-    }
-    final dark = _darken(barColor, 0.18);
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: barColor.withValues(alpha: 0.15)),
-        boxShadow: [
-          BoxShadow(
-            color: dark.withValues(alpha: 0.15),
-            blurRadius: 0,
-            offset: const Offset(0, 5),
-          ),
-          BoxShadow(
-            color: barColor.withValues(alpha: 0.10),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              SizedBox(
-                width: 80,
-                height: 80,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    AnimatedBuilder(
-                      animation: _barValue,
-                      builder: (_, __) => CustomPaint(
-                        painter: _DonutPainter(
-                          progress: accuracy != null
-                              ? (accuracy / 100 * _barValue.value)
-                              : 0,
-                          color: barColor,
-                          bgColor: barColor.withValues(alpha: 0.10),
-                          strokeWidth: 9.0,
-                        ),
-                        size: const Size(80, 80),
-                      ),
-                    ),
-                    Text(emoji, style: const TextStyle(fontSize: 24)),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: barColor.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'AKURASI',
-                        style: TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w900,
-                          color: barColor,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      accuracy != null
-                          ? '${accuracy.toStringAsFixed(1)}%'
-                          : '—',
-                      style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w900,
-                        color: barColor,
-                        letterSpacing: -1.5,
-                        height: 1,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: barColor.withValues(alpha: 0.75),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Container(
-            height: 12,
-            decoration: BoxDecoration(
-              color: barColor.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: AnimatedBuilder(
-              animation: _barValue,
-              builder: (_, __) => FractionallySizedBox(
-                widthFactor: accuracy != null
-                    ? (accuracy / 100 * _barValue.value).clamp(0.0, 1.0)
-                    : 0,
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [barColor.withValues(alpha: 0.6), barColor],
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: [
-                      BoxShadow(
-                        color: barColor.withValues(alpha: 0.4),
-                        blurRadius: 6,
-                        offset: const Offset(2, 0),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Text(
-                '${p.totalCorrect} benar',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: barColor,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                'dari ${p.totalAnswered} soal',
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppTheme.textHint,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildXpCard(
-      UserProfile? p,
-      Map<String, dynamic> level, {
-        bool isDesktop = false,
-      }) {
-    if (p == null) return const SizedBox.shrink();
-
-    final lvlColor = level['color'] as Color;
-    final lvlDark = _darken(lvlColor, 0.18);
-    final nextIdx = _kLevels.indexOf(level) + 1;
-    final hasNext = nextIdx < _kLevels.length;
-    final nextLevel = hasNext ? _kLevels[nextIdx] : null;
-    final int curMin = level['min'] as int;
-    final int curNext = level['next'] as int;
-    final double progress = hasNext
-        ? ((p.totalCorrect - curMin) / (curNext - curMin)).clamp(0.0, 1.0)
-        : 1.0;
-    final int remaining = hasNext
-        ? (curNext - p.totalCorrect).clamp(0, 9999)
-        : 0;
-
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          colors: [lvlDark, lvlColor, _lighten(lvlColor, 0.10)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: lvlDark.withValues(alpha: 0.55),
-            blurRadius: 0,
-            offset: const Offset(0, 6),
-          ),
-          BoxShadow(
-            color: lvlColor.withValues(alpha: 0.22),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
-          children: [
-            Positioned.fill(child: CustomPaint(painter: _DotGridPainter())),
-            Positioned(top: -30, right: -30, child: _circle(110, 0.15)),
-            Positioned(bottom: -20, left: -20, child: _circle(75, 0.12)),
-
-            Padding(
-              padding: EdgeInsets.all(isDesktop ? 32 : 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.30),
-                          ),
-                        ),
-                        child: Center(
-                          child: Text(
-                            level['emoji'] as String,
-                            style: const TextStyle(fontSize: 28),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    level['title'] as String,
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w900,
-                                      color: Colors.white,
-                                      letterSpacing: -0.3,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                    maxLines: 1,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.25),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    level['badge'] as String,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              hasNext
-                                  ? '$remaining lagi naik level 🚀'
-                                  : '🌌 Level puncak!',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.white.withValues(alpha: 0.85),
-                                fontWeight: FontWeight.w600,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                              maxLines: 1,
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (hasNext && nextLevel != null) ...[
-                        const SizedBox(width: 12),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 14,
-                              color: Colors.white.withValues(alpha: 0.7),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              nextLevel['emoji'] as String,
-                              style: const TextStyle(fontSize: 22),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                  SizedBox(height: isDesktop ? 24 : 16),
-                  Container(
-                    height: 14,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.20),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: AnimatedBuilder(
-                      animation: _barValue,
-                      builder: (_, __) => FractionallySizedBox(
-                        widthFactor: (progress * _barValue.value).clamp(
-                          0.0,
-                          1.0,
-                        ),
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.white.withValues(alpha: 0.40),
-                                blurRadius: 8,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Text(
-                        '${p.totalCorrect} XP',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        hasNext ? 'Target: $curNext XP' : '∞ MAX',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white.withValues(alpha: 0.75),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInsightCard(UserProfile? p, Color avatarColor) {
-    if (p == null) return const SizedBox.shrink();
-    final insight = _getInsight(p);
-    final dark = _darken(avatarColor, 0.15);
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: avatarColor.withValues(alpha: 0.15)),
-        boxShadow: [
-          BoxShadow(
-            color: _darken(avatarColor, 0.10).withValues(alpha: 0.10),
-            blurRadius: 0,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [avatarColor, _darken(avatarColor, 0.15)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: dark.withValues(alpha: 0.45),
-                  blurRadius: 0,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Center(
-              child: Text(
-                insight['emoji']!,
-                style: const TextStyle(fontSize: 26),
-              ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: avatarColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    'INSIGHT COACH',
-                    style: TextStyle(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w900,
-                      color: avatarColor,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  insight['title']!,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  insight['body']!,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppTheme.textSecondary,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEditButton(Color avatarColor) => _PressableButton(
-    onTap: _openEditProfile,
-    color: avatarColor,
-    dark: _darken(avatarColor, 0.18),
-    child: const Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(Icons.edit_rounded, size: 18, color: Colors.white),
-        SizedBox(width: 10),
-        Text(
-          'Ubah Profil',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w900,
-            color: Colors.white,
-            letterSpacing: 0.2,
-          ),
-        ),
-      ],
-    ),
-  );
-
   void _showLevelSheet() {
     showModalBottomSheet(
       context: context,
@@ -1765,35 +212,515 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  // Helper Background Decor
-  List<Widget> _buildBgDecor() => [
-    Positioned(top: -80, right: -60, child: _circle(230, 0.15)),
-    Positioned(bottom: -20, left: -80, child: _circle(200, 0.10)),
-    Positioned(top: 50, left: 30, child: _circle(60, 0.20)),
-    Positioned(bottom: 60, right: 40, child: _circle(44, 0.16)),
-    Positioned(top: 100, right: 80, child: _square(28, 0.13)),
-    Positioned(bottom: 100, left: 60, child: _square(20, 0.10)),
-  ];
-
-  Widget _circle(double size, double opacity) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: Colors.white.withValues(alpha: opacity),
-    ),
-  );
-  Widget _square(double size, double opacity) => Transform.rotate(
-    angle: 0.8,
-    child: Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
-        color: Colors.white.withValues(alpha: opacity),
+  // ══════════════════════════════════════════════════════════════
+  // BUILD UTAMA
+  // ══════════════════════════════════════════════════════════════
+  @override
+  Widget build(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: WD.wood,
+        body: WoodBackground(
+          child: SafeArea(
+            child: _isLoading ? _buildLoader() : _buildBody(),
+          ),
+        ),
       ),
+    );
+  }
+
+  Widget _buildLoader() => Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(
+          width: 28,
+          height: 28,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            color: WD.paperLight,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Membuka berkas…',
+          style: WD.hand(size: 26, color: WD.paperLight),
+        ),
+      ],
     ),
   );
+
+  Widget _buildBody() {
+    final p = _profile;
+    final avatarColor =
+    p != null ? _parseColor(p.avatarColor) : AppTheme.primary;
+    final frame = kFrames.firstWhere(
+          (f) => f.id == (p?.avatarFrame ?? 'none'),
+      orElse: () => kFrames[0],
+    );
+    final level = _getLevel(p?.totalCorrect ?? 0);
+    final scoreLevel = _getScoreLevel(p?.totalScore ?? 0);
+    final bd = (p?.badgeId != null && p!.badgeId != 'none')
+        ? kBadges.firstWhere((b) => b.id == p.badgeId, orElse: () => kBadges[0])
+        : null;
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = box.maxWidth >= _kDesktopBreakpoint;
+        final pad = box.maxWidth < 600 ? 14.0 : 32.0;
+
+        final identity = _stagger(
+          0,
+          _buildIdentityCard(p, avatarColor, frame, level, scoreLevel, bd,
+              compact: !wide),
+        );
+        final ledger = _stagger(1, _buildLedgerCard(p));
+        final ranks = _stagger(2, _buildRankCard(p, level, scoreLevel));
+        final note = p == null ? null : _stagger(3, _buildNoteCard(p));
+        final chart = p == null
+            ? null
+            : _stagger(
+          4,
+          _onWood(
+            'Grafik Skor',
+            ScoreChartWidget(userId: p.userId, accentColor: avatarColor),
+          ),
+        );
+        final lower = <Widget>[
+          if (p != null)
+            _stagger(
+              5,
+              _onWood(
+                'Medali Permainan',
+                PlayMedalCollection(totalGames: p.totalGames),
+              ),
+            ),
+          if (p != null)
+            _stagger(
+              6,
+              _onWood(
+                'Lencana',
+                BadgeShowcaseCard(profile: p, accentColor: avatarColor),
+              ),
+            ),
+        ];
+
+        const gap = SizedBox(height: 20);
+        final Widget content = wide
+            ? Column(
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: Column(
+                    children: [
+                      identity,
+                      gap,
+                      ledger,
+                      if (note != null) ...[gap, note],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 24),
+                Expanded(
+                  flex: 6,
+                  child: Column(
+                    children: [
+                      ranks,
+                      if (chart != null) ...[gap, chart],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            for (final w in lower) ...[gap, w],
+          ],
+        )
+            : Column(
+          children: [
+            identity,
+            gap,
+            ranks,
+            gap,
+            ledger,
+            if (note != null) ...[gap, note],
+            if (chart != null) ...[gap, chart],
+            for (final w in lower) ...[gap, w],
+          ],
+        );
+
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1100),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(pad, 12, pad, 32),
+              child: Column(
+                children: [
+                  _buildTopBar(),
+                  const SizedBox(height: 16),
+                  content,
+                  const SizedBox(height: 28),
+                  BrushButton(
+                    label: 'Ubah Berkas',
+                    icon: Icons.edit_rounded,
+                    onPressed: _openEditProfile,
+                  ),
+                  const SizedBox(height: 14),
+                  const KeyHint('B', 'Kembali', color: WD.brick),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // ── Bilah atas: kembali + ubah ───────────────────────────────
+  Widget _buildTopBar() => Row(
+    children: [
+      _PaperAction(
+        icon: Icons.arrow_back_rounded,
+        label: 'Kembali',
+        onTap: () => Navigator.maybePop(context),
+      ),
+      const Spacer(),
+      if (_profile != null)
+        _PaperAction(
+          icon: Icons.edit_rounded,
+          label: 'Ubah',
+          onTap: _openEditProfile,
+        ),
+    ],
+  );
+
+  // ── Judul bagian di atas kayu ────────────────────────────────
+  Widget _onWood(String title, Widget child) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(left: 4, bottom: 8),
+        child: Text(
+          title.toUpperCase(),
+          style: WD.typed(size: 12, color: WD.paperDark),
+        ),
+      ),
+      child,
+    ],
+  );
+
+  // ══════════════════════════════════════════════════════════════
+  // KARTU IDENTITAS — kepala formulir + foto + stempel
+  // ══════════════════════════════════════════════════════════════
+  Widget _buildIdentityCard(
+      UserProfile? p,
+      Color avatarColor,
+      dynamic frame,
+      Map<String, dynamic> level,
+      Map<String, dynamic> scoreLevel,
+      dynamic bd, {
+        required bool compact,
+      }) {
+    final rawId = (p?.userId ?? '').replaceAll('-', '');
+    final code = rawId.length >= 4 ? rawId.substring(0, 4).toUpperCase() : '----';
+    final name = p?.displayName ?? 'Pemain Baru';
+    final tagline = p?.tagline ?? '';
+
+    final photo = Transform.rotate(
+      angle: -0.03,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: WD.paperLight,
+          border: Border.all(color: WD.edge.withValues(alpha: 0.6)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.35),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          color: avatarColor.withValues(alpha: 0.16),
+          child: ProfileFramedAvatar(
+            emoji: p?.avatarEmoji ?? '🌟',
+            color: avatarColor,
+            frame: frame,
+            size: 104,
+          ),
+        ),
+      ),
+    );
+
+    final stamps = Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      alignment: compact ? WrapAlignment.center : WrapAlignment.start,
+      children: [
+        if (bd != null && bd.id != 'none')
+          _Stamp(
+            label: '${bd.emoji} ${bd.label}',
+            color: WD.brickDark,
+            angle: -0.05,
+          ),
+        GestureDetector(
+          onTap: _showLevelSheet,
+          child: _Stamp(
+            label: '${level['emoji']} ${level['title']}',
+            color: WD.ink,
+            angle: 0.03,
+          ),
+        ),
+        GestureDetector(
+          onTap: _showLevelSheet,
+          child: _Stamp(
+            label: '${scoreLevel['emoji']} ${scoreLevel['title']}',
+            color: WD.sageDark,
+            angle: -0.02,
+          ),
+        ),
+      ],
+    );
+
+    final info = Column(
+      crossAxisAlignment:
+      compact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      children: [
+        Text('Nama pemain', style: WD.typed(size: 11, color: WD.textMuted)),
+        Text(
+          name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: compact ? TextAlign.center : TextAlign.start,
+          style: WD.hand(size: 36),
+        ),
+        if (tagline.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            '“$tagline”',
+            textAlign: compact ? TextAlign.center : TextAlign.start,
+            style: WD.typed(size: 13),
+          ),
+        ],
+        const SizedBox(height: 14),
+        stamps,
+      ],
+    );
+
+    return PaperPanel(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+      child: Column(
+        children: [
+          // Kepala formulir
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    Text('BERKAS PEMAIN', style: WD.heading(size: 22)),
+                    Text(
+                      'atau',
+                      style: WD.typed(size: 10, color: WD.textMuted),
+                    ),
+                    Text(
+                      'RINGKASAN INTEL',
+                      style: WD.heading(
+                        size: 18,
+                        color: WD.textMuted,
+                        weight: FontWeight.w500,
+                      ).copyWith(
+                        decoration: TextDecoration.lineThrough,
+                        decorationColor: WD.brickDark,
+                        decorationThickness: 2,
+                      ),
+                    ),
+                    Text(
+                      '(Coret judul yang tidak perlu)',
+                      style: WD.typed(size: 10, color: WD.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+              Text('C. $code', style: WD.typed(size: 14)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(height: 2, color: WD.text.withValues(alpha: 0.75)),
+          const SizedBox(height: 18),
+          if (compact) ...[
+            photo,
+            const SizedBox(height: 18),
+            info,
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                photo,
+                const SizedBox(width: 24),
+                Expanded(child: info),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  // BUKU CATATAN — statistik dalam kolom formulir
+  // ══════════════════════════════════════════════════════════════
+  Widget _buildLedgerCard(UserProfile? p) {
+    final acc = p?.accuracy;
+    final rows = <(String, String)>[
+      ('Ruang dimasuki', '${p?.totalGames ?? 0}'),
+      ('Soal dijawab', '${p?.totalAnswered ?? 0}'),
+      ('Jawaban benar', '${p?.totalCorrect ?? 0}'),
+      ('Total skor', '${p?.totalScore ?? 0}'),
+    ];
+
+    return PaperPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionHeading('Ringkasan Peristiwa'),
+          const SizedBox(height: 10),
+          for (final r in rows) ...[
+            _LedgerRow(label: r.$1, value: r.$2),
+            const DottedDivider(),
+          ],
+          _LedgerRow(
+            label: 'Akurasi',
+            value: acc == null ? '—' : '${acc.toStringAsFixed(0)}%',
+          ),
+          const SizedBox(height: 8),
+          _InkBar(
+            progress: _barValue,
+            value: ((acc ?? 0) / 100).clamp(0.0, 1.0),
+            color: (acc ?? 0) >= 50 ? WD.sageDark : WD.brickDark,
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  // PANGKAT — dua jalur kemajuan
+  // ══════════════════════════════════════════════════════════════
+  Widget _buildRankCard(
+      UserProfile? p,
+      Map<String, dynamic> level,
+      Map<String, dynamic> scoreLevel,
+      ) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _showLevelSheet,
+      child: PaperPanel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SectionHeading('Pangkat'),
+            const SizedBox(height: 14),
+            _rankRow('Kecerdasan', level, p?.totalCorrect ?? 0, 'benar'),
+            const SizedBox(height: 12),
+            const DottedDivider(),
+            const SizedBox(height: 12),
+            _rankRow('Skor', scoreLevel, p?.totalScore ?? 0, 'poin'),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                'Ketuk untuk melihat semua pangkat ▸',
+                style: WD.typed(size: 11, color: WD.textMuted),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _rankRow(
+      String track,
+      Map<String, dynamic> lv,
+      int value,
+      String unit,
+      ) {
+    final min = lv['min'] as int;
+    final next = lv['next'] as int;
+    final span = (next - min).clamp(1, 1 << 30);
+    final progress = ((value - min) / span).clamp(0.0, 1.0);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(lv['emoji'] as String, style: const TextStyle(fontSize: 30)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(track.toUpperCase(),
+                  style: WD.typed(size: 10.5, color: WD.textMuted)),
+              Text(lv['title'] as String, style: WD.heading(size: 22)),
+              const SizedBox(height: 6),
+              _InkBar(
+                progress: _barValue,
+                value: progress,
+                color: WD.ink,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                next >= 9999
+                    ? '$value $unit · pangkat tertinggi'
+                    : '$value / $next $unit',
+                style: WD.hand(size: 18),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  // CATATAN KOMANDAN — insight
+  // ══════════════════════════════════════════════════════════════
+  Widget _buildNoteCard(UserProfile p) {
+    final ins = _getInsight(p);
+    return PaperPanel(
+      color: WD.paperLight,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionHeading('Catatan Komandan'),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(ins['emoji']!, style: const TextStyle(fontSize: 30)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(ins['title']!, style: WD.hand(size: 28)),
+                    const SizedBox(height: 2),
+                    Text(ins['body']!, style: WD.typed(size: 13)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
   // Helper Data
   static final List<Map<String, dynamic>> _kLevels = [
@@ -2051,337 +978,155 @@ class _ProfileScreenState extends State<ProfileScreen>
 }
 
 // ══════════════════════════════════════════════════════════════
-// KOMPONEN PELENGKAP WIDGET
+// KOMPONEN PELENGKAP
 // ══════════════════════════════════════════════════════════════
 
-class _PressableButton extends StatefulWidget {
-  final VoidCallback onTap;
-  final Color color, dark;
-  final Widget child;
-  const _PressableButton({
+/// Tombol kecil berbentuk strip kertas (Kembali / Ubah).
+class _PaperAction extends StatelessWidget {
+  const _PaperAction({
+    required this.icon,
+    required this.label,
     required this.onTap,
-    required this.color,
-    required this.dark,
-    required this.child,
   });
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 
   @override
-  State<_PressableButton> createState() => _PressableButtonState();
-}
-
-class _PressableButtonState extends State<_PressableButton> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = HSLColor.fromColor(widget.color);
-    final light = c
-        .withLightness((c.lightness + 0.08).clamp(0.0, 1.0))
-        .toColor();
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) => setState(() => _pressed = false),
-      onTapCancel: () => setState(() => _pressed = false),
-      onTap: widget.onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 80),
-        transform: Matrix4.translationValues(0, _pressed ? 4 : 0, 0),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 17),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [light, widget.color],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    child: Material(
+      color: WD.paperLight,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(3),
+        side: const BorderSide(color: WD.edge, width: 1.2),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 20, color: WD.ink),
+                const SizedBox(width: 8),
+                Text(label, style: WD.heading(size: 17)),
+              ],
+            ),
           ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: _pressed
-              ? []
-              : [
-            BoxShadow(
-              color: widget.dark.withValues(alpha: 0.60),
-              blurRadius: 0,
-              offset: const Offset(0, 5),
-            ),
-            BoxShadow(
-              color: widget.color.withValues(alpha: 0.22),
-              blurRadius: 16,
-              offset: const Offset(0, 8),
-            ),
-          ],
         ),
-        child: widget.child,
       ),
-    );
-  }
+    ),
+  );
 }
 
-// Badge Chip Standard untuk Mobile
-class _BadgeChip extends StatelessWidget {
-  final String emoji, label, sublabel;
+/// Stempel karet miring — dipakai untuk lencana dan pangkat.
+class _Stamp extends StatelessWidget {
+  const _Stamp({required this.label, required this.color, this.angle = 0});
+  final String label;
   final Color color;
-  const _BadgeChip({
-    required this.emoji,
-    required this.label,
-    required this.sublabel,
-    required this.color,
-  });
+  final double angle;
 
   @override
-  Widget build(BuildContext context) {
-    final dark = HSLColor.fromColor(color)
-        .withLightness(
-      (HSLColor.fromColor(color).lightness - 0.18).clamp(0.0, 1.0),
-    )
-        .toColor();
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+  Widget build(BuildContext context) => Transform.rotate(
+    angle: angle,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.28)),
-        boxShadow: [
-          BoxShadow(
-            color: dark.withValues(alpha: 0.25),
-            blurRadius: 0,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: color.withValues(alpha: 0.85), width: 2),
+        borderRadius: BorderRadius.circular(3),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 13)),
-          const SizedBox(width: 5),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w900,
-                  color: color,
-                  letterSpacing: 0.4,
-                ),
-              ),
-              Text(
-                sublabel,
-                style: const TextStyle(
-                  fontSize: 8.5,
-                  fontWeight: FontWeight.w500,
-                  color: AppTheme.textHint,
-                ),
-              ),
-            ],
-          ),
-        ],
+      child: Text(
+        label.toUpperCase(),
+        style: WD.heading(
+          size: 15,
+          color: color.withValues(alpha: 0.9),
+          weight: FontWeight.w800,
+        ).copyWith(letterSpacing: 1.4),
       ),
-    );
-  }
+    ),
+  );
 }
 
-// Badge Chip khusus Desktop (putih text)
-class _BadgeChipDesktop extends StatelessWidget {
-  final String emoji, label, sublabel;
-  final Color color;
-  const _BadgeChipDesktop({
-    required this.emoji,
-    required this.label,
-    required this.sublabel,
-    required this.color,
-  });
+/// Satu baris buku catatan: keterangan (mesin ketik) | catatan (tulisan tangan).
+class _LedgerRow extends StatelessWidget {
+  const _LedgerRow({required this.label, required this.value});
+  final String label, value;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 16)),
-          const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  letterSpacing: 0.5,
-                ),
-              ),
-              Text(
-                sublabel,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white.withValues(alpha: 0.8),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final String emoji, value, label;
-  final Color color;
-  final List<Color> gradColors;
-  final bool isText;
-
-  const _StatCard({
-    required this.emoji,
-    required this.value,
-    required this.label,
-    required this.color,
-    required this.gradColors,
-    this.isText = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = HSLColor.fromColor(color)
-        .withLightness(
-      (HSLColor.fromColor(color).lightness - 0.18).clamp(0.0, 1.0),
-    )
-        .toColor();
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.16)),
-        boxShadow: [
-          BoxShadow(
-            color: dark.withValues(alpha: 0.15),
-            blurRadius: 0,
-            offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: color.withValues(alpha: 0.08),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: gradColors,
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: dark.withValues(alpha: 0.40),
-                      blurRadius: 0,
-                      offset: const Offset(0, 2.5),
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Text(emoji, style: const TextStyle(fontSize: 18)),
-                ),
-              ),
-              const Spacer(),
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.45),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: isText ? 15 : 28,
-              fontWeight: FontWeight.w900,
-              color: AppTheme.textPrimary,
-              letterSpacing: isText ? 0 : -0.5,
-              height: 1,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textHint,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          flex: 5,
+          child: Text(label, style: WD.typed(size: 13.5)),
+        ),
+        Container(
+          width: 1,
+          height: 28,
+          color: WD.edge.withValues(alpha: 0.7),
+        ),
+        Expanded(
+          flex: 4,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 14),
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: WD.hand(size: 26),
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
 }
 
-class _DonutPainter extends CustomPainter {
-  final double progress;
-  final Color color, bgColor;
-  final double strokeWidth;
-  const _DonutPainter({
+/// Bilah kemajuan: alur kertas gelap, isian warna tinta.
+class _InkBar extends StatelessWidget {
+  const _InkBar({
     required this.progress,
+    required this.value,
     required this.color,
-    required this.bgColor,
-    this.strokeWidth = 7.0,
   });
+  final Animation<double> progress;
+  final double value;
+  final Color color;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2 - strokeWidth / 2;
-    final bg = Paint()
-      ..color = bgColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
-    final fg = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
-    canvas.drawCircle(center, radius, bg);
-    if (progress > 0)
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        -math.pi / 2,
-        2 * math.pi * progress,
-        false,
-        fg,
-      );
-  }
-
-  @override
-  bool shouldRepaint(_DonutPainter old) =>
-      old.progress != progress || old.color != color;
+  Widget build(BuildContext context) => Container(
+    height: 14,
+    decoration: BoxDecoration(
+      color: WD.paperDark,
+      borderRadius: BorderRadius.circular(2),
+      border: Border.all(color: WD.edge, width: 1.2),
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(1),
+      child: AnimatedBuilder(
+        animation: progress,
+        builder: (_, __) => Align(
+          alignment: Alignment.centerLeft,
+          child: FractionallySizedBox(
+            widthFactor: (value * progress.value).clamp(0.0, 1.0),
+            heightFactor: 1,
+            child: ColoredBox(color: color.withValues(alpha: 0.85)),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
+// ══════════════════════════════════════════════════════════════
+// LEVEL SHEET — map arsip dengan dua tab
+// ══════════════════════════════════════════════════════════════
 class _LevelSheet extends StatefulWidget {
   final UserProfile? profile;
   final List<Map<String, dynamic>> kLevels, kScoreLevels;
@@ -2399,176 +1144,82 @@ class _LevelSheet extends StatefulWidget {
   State<_LevelSheet> createState() => _LevelSheetState();
 }
 
-class _LevelSheetState extends State<_LevelSheet>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tab;
-  @override
-  void initState() {
-    super.initState();
-    _tab = TabController(length: 2, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tab.dispose();
-    super.dispose();
-  }
+class _LevelSheetState extends State<_LevelSheet> {
+  int _tab = 0;
 
   @override
   Widget build(BuildContext context) {
     final p = widget.profile;
+    final levels = _tab == 0 ? widget.kLevels : widget.kScoreLevels;
+    final value = _tab == 0 ? (p?.totalCorrect ?? 0) : (p?.totalScore ?? 0);
+    final unit = _tab == 0 ? 'benar' : 'poin';
+    final current =
+    (_tab == 0 ? widget.getLevelFn : widget.getScoreLevelFn)(value);
+
     return DraggableScrollableSheet(
       initialChildSize: 0.82,
       maxChildSize: 0.95,
       minChildSize: 0.5,
-      builder: (_, scrollCtrl) => Container(
+      builder: (_, scroll) => Container(
         decoration: const BoxDecoration(
-          color: Color(0xFFFFF8E7),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          color: WD.woodLight,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
         ),
+        padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 12, bottom: 6),
-              child: Container(
-                width: 40,
-                height: 4.5,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppTheme.primaryLight, AppTheme.primaryDark],
-                  ),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ),
             Container(
-              margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              width: 44,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppTheme.primaryDeep, AppTheme.primary],
-                ),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.primaryDark.withValues(alpha: 0.5),
-                    blurRadius: 0,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  const Text('🏅', style: TextStyle(fontSize: 24)),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Sistem Tingkatan',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        Text(
-                          'Dua jalur: jawaban benar & total poin',
-                          style: TextStyle(
-                            color: Color(0xB3FFFFFF),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.20),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.close_rounded,
-                        size: 16,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ],
+                color: WD.paperDark.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: AppTheme.surfaceSubtle,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: TabBar(
-                controller: _tab,
-                indicator: BoxDecoration(
-                  color: AppTheme.surface,
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.shadow.withValues(alpha: 0.06),
-                      blurRadius: 4,
-                    ),
-                  ],
-                ),
-                indicatorSize: TabBarIndicatorSize.tab,
-                dividerColor: Colors.transparent,
-                labelColor: AppTheme.primaryDark,
-                unselectedLabelColor: AppTheme.textHint,
-                labelStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-                unselectedLabelStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
-                tabs: const [
-                  Tab(text: '⭐  Jawaban Benar'),
-                  Tab(text: '💰  Total Poin'),
-                ],
-              ),
+            FolderTabBar(
+              labels: const ['Kecerdasan', 'Skor'],
+              icons: const [Icons.psychology_rounded, Icons.military_tech_rounded],
+              selectedIndex: _tab,
+              onSelected: (i) => setState(() => _tab = i),
             ),
-            const SizedBox(height: 8),
             Expanded(
-              child: TabBarView(
-                controller: _tab,
-                children: [
-                  _levelList(
-                    scrollCtrl: scrollCtrl,
-                    levels: widget.kLevels,
-                    currentBadge: p != null
-                        ? widget.getLevelFn(p.totalCorrect)['badge'] as String
-                        : '',
-                    isUnlocked: (l) =>
-                    p != null && p.totalCorrect >= (l['min'] as int),
-                    unit: 'jawaban benar',
-                    currentVal: p?.totalCorrect ?? 0,
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: WD.paper,
+                  border: Border(
+                    left: BorderSide(color: WD.edge, width: 1.5),
+                    right: BorderSide(color: WD.edge, width: 1.5),
                   ),
-                  _levelList(
-                    scrollCtrl: scrollCtrl,
-                    levels: widget.kScoreLevels,
-                    currentBadge: p != null
-                        ? widget.getScoreLevelFn(p.totalScore)['badge']
-                    as String
-                        : '',
-                    isUnlocked: (l) =>
-                    p != null && p.totalScore >= (l['min'] as int),
-                    unit: 'poin',
-                    currentVal: p?.totalScore ?? 0,
-                  ),
-                ],
+                ),
+                child: ListView.builder(
+                  controller: scroll,
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+                  itemCount: levels.length + 1,
+                  itemBuilder: (_, i) {
+                    if (i == 0) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Column(
+                          children: [
+                            const SectionHeading('Daftar Pangkat'),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Capaian saat ini: $value $unit',
+                              style: WD.hand(size: 22),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    final l = levels[i - 1];
+                    final isCurrent = identical(l, current) ||
+                        l['badge'] == current['badge'];
+                    final passed = value >= (l['next'] as int);
+                    return _levelTile(l, isCurrent, passed);
+                  },
+                ),
               ),
             ),
           ],
@@ -2577,256 +1228,45 @@ class _LevelSheetState extends State<_LevelSheet>
     );
   }
 
-  Widget _levelList({
-    required ScrollController scrollCtrl,
-    required List<Map<String, dynamic>> levels,
-    required String currentBadge,
-    required bool Function(Map<String, dynamic>) isUnlocked,
-    required String unit,
-    required int currentVal,
-  }) {
-    return ListView.builder(
-      controller: scrollCtrl,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-      itemCount: levels.length,
-      itemBuilder: (_, i) {
-        final lvl = levels[i];
-        final color = lvl['color'] as Color;
-        final dark = HSLColor.fromColor(color)
-            .withLightness(
-          (HSLColor.fromColor(color).lightness - 0.18).clamp(0.0, 1.0),
-        )
-            .toColor();
-        final isCurrent = lvl['badge'] == currentBadge;
-        final unlocked = isUnlocked(lvl);
-        final int minVal = lvl['min'] as int;
-        final int nextVal = lvl['next'] as int;
-        double progress = 0;
-        if (isCurrent && nextVal < 9999)
-          progress = ((currentVal - minVal) / (nextVal - minVal)).clamp(
-            0.0,
-            1.0,
-          );
-        else if (unlocked)
-          progress = 1.0;
-
-        return Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(14),
+  Widget _levelTile(Map<String, dynamic> l, bool isCurrent, bool passed) {
+    final next = l['next'] as int;
+    final range =
+    next >= 9999 ? '${l['min']}+' : '${l['min']} – ${next - 1}';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Opacity(
+        opacity: (!isCurrent && !passed) ? 0.6 : 1,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: isCurrent ? color.withValues(alpha: 0.06) : Colors.white,
-            borderRadius: BorderRadius.circular(18),
+            color: isCurrent ? const Color(0xFFDCE6C8) : WD.paperLight,
+            borderRadius: BorderRadius.circular(3),
             border: Border.all(
-              color: isCurrent
-                  ? color.withValues(alpha: 0.35)
-                  : AppTheme.border,
-              width: isCurrent ? 1.5 : 1,
+              color: isCurrent ? WD.sageDark : WD.edge,
+              width: isCurrent ? 2 : 1.2,
             ),
-            boxShadow: isCurrent
-                ? [
-              BoxShadow(
-                color: dark.withValues(alpha: 0.25),
-                blurRadius: 0,
-                offset: const Offset(0, 3),
-              ),
-              BoxShadow(
-                color: color.withValues(alpha: 0.10),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ]
-                : null,
           ),
-          child: Column(
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: unlocked
-                          ? color.withValues(alpha: 0.12)
-                          : AppTheme.surfaceSubtle,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Text(
-                        unlocked ? lvl['emoji'] as String : '🔒',
-                        style: const TextStyle(fontSize: 22),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                lvl['title'] as String,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: unlocked
-                                      ? AppTheme.textPrimary
-                                      : AppTheme.textHint,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            if (isCurrent) ...[
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [color, dark],
-                                  ),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: const Text(
-                                  'SEKARANG',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 8,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          minVal == 0
-                              ? 'Mulai · target $nextVal $unit'
-                              : '$minVal – ${nextVal == 9999 ? "∞" : nextVal} $unit',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppTheme.textHint,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: unlocked
-                          ? color.withValues(alpha: 0.10)
-                          : AppTheme.surfaceSubtle,
-                      borderRadius: BorderRadius.circular(10),
-                      border: unlocked
-                          ? Border.all(color: color.withValues(alpha: 0.25))
-                          : null,
-                    ),
-                    child: Text(
-                      lvl['badge'] as String,
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        color: unlocked ? color : AppTheme.textHint,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              if (isCurrent && nextVal < 9999) ...[
-                const SizedBox(height: 10),
-                Container(
-                  height: 7,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: FractionallySizedBox(
-                    widthFactor: progress,
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [color, dark]),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Row(
+              Text(l['emoji'] as String, style: const TextStyle(fontSize: 26)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '$currentVal',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: color,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      'target $nextVal',
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: AppTheme.textHint,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                    Text(l['title'] as String, style: WD.heading(size: 19)),
+                    Text(range, style: WD.typed(size: 11.5, color: WD.textMuted)),
                   ],
                 ),
-              ],
+              ),
+              if (isCurrent)
+                Text('◀ SAAT INI', style: WD.hand(size: 19, color: WD.sageDark))
+              else if (passed)
+                const Icon(Icons.check_rounded, color: WD.sageDark, size: 22),
             ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
-}
-
-class _BgPainter extends CustomPainter {
-  final double t;
-  _BgPainter(this.t);
-  @override
-  void paint(Canvas canvas, Size size) {
-    for (int i = 0; i < _kConfetti.length; i++) {
-      final d = _kConfetti[i];
-      final wave = math.sin(t * math.pi * 2 + i * 0.9) * 5.0;
-      final opacity = (0.08 + 0.07 * math.sin(t * math.pi + i)).clamp(
-        0.04,
-        0.20,
-      );
-      canvas.drawCircle(
-        Offset(d.x * size.width, d.y * size.height + wave),
-        d.r,
-        Paint()..color = d.c.withValues(alpha: opacity),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BgPainter old) => old.t != t;
-}
-
-class _DotGridPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()..color = Colors.white.withValues(alpha: 0.07);
-    const gap = 18.0;
-    for (double x = 0; x < size.width + gap; x += gap) {
-      for (double y = 0; y < size.height + gap; y += gap)
-        canvas.drawCircle(Offset(x, y), 1.4, p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_) => false;
 }
