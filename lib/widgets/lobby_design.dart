@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../app_theme.dart';
 import '../models/room.dart';
 import '../models/user_profile.dart';
+import 'game_art.dart';
 
 const _ink = Color(0xFF16343A);
 const _muted = Color(0xFF63777C);
@@ -161,7 +162,7 @@ class JoinByCodeCard extends StatelessWidget {
       children: [
         const Row(
           children: [
-            Icon(Icons.login_rounded, size: 20, color: _teal),
+            FoxArt(FoxPose.pointing, size: 36),
             SizedBox(width: 9),
             Expanded(
               child: Text(
@@ -268,6 +269,11 @@ class HomeLobbyHero extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFFEAF5F1),
           borderRadius: BorderRadius.circular(24),
+          image: const DecorationImage(
+            image: AssetImage(GameAssets.paper),
+            fit: BoxFit.cover,
+            opacity: 0.16,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -299,15 +305,23 @@ class HomeLobbyHero extends StatelessWidget {
               ),
               const SizedBox(height: 18),
             ],
-            Text(
-              'Kuis seru,\nbareng teman.',
-              style: TextStyle(
-                fontSize: wide ? 40 : 28,
-                height: 1.12,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -1.2,
-                color: _ink,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Kuis seru,\nbareng teman.',
+                    style: TextStyle(
+                      fontSize: wide ? 40 : 28,
+                      height: 1.12,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -1.2,
+                      color: _ink,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FoxArt(FoxPose.greeting, size: wide ? 108 : 64),
+              ],
             ),
             if (wide) ...[
               const SizedBox(height: 14),
@@ -466,11 +480,13 @@ class LobbyMessage extends StatelessWidget {
     this.action,
     this.actionLabel,
     this.icon = Icons.meeting_room_outlined,
+    this.isError = false,
   });
   final String title, message;
   final VoidCallback? action;
   final String? actionLabel;
   final IconData icon;
+  final bool isError;
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
@@ -484,7 +500,13 @@ class LobbyMessage extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 28, color: _teal),
+        Row(
+          children: [
+            FoxArt(isError ? FoxPose.panic : FoxPose.thinking, size: 64),
+            const SizedBox(width: 12),
+            Icon(icon, size: 24, color: _teal),
+          ],
+        ),
         const SizedBox(height: 14),
         Text(
           title,

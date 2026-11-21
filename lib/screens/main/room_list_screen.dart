@@ -9,6 +9,7 @@ import '../../models/user_profile.dart';
 import '../../widgets/lobby_design.dart';
 import '../../widgets/live_lobby_room_tile.dart';
 import '../../widgets/explore_room_filters.dart';
+import '../../widgets/game_art.dart';
 import '../../widgets/room_detail_sheet.dart';
 import '../basic/basic_chat_screen.dart';
 import '../tournament/tournament_screen.dart';
@@ -645,6 +646,25 @@ class _RoomListScreenState extends State<RoomListScreen> {
                   title: 'Jelajah ruang',
                   profile: _profile,
                   onProfile: _openProfile,
+                ),
+              ),
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: 18),
+                  child: ArtPanel(
+                    asset: GameAssets.dimWeave,
+                    opacity: 0.09,
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Row(children: [
+                        FoxArt(FoxPose.pointing, size: 52),
+                        SizedBox(width: 12),
+                        Expanded(child: Text('Cari teman, pilih tantanganmu.',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700,
+                            color: Color(0xFF16343A)))),
+                      ]),
+                    ),
+                  ),
                 ),
               ),
               SliverToBoxAdapter(

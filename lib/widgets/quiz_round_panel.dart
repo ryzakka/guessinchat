@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'game_art.dart';
 
 List<String> quizOptionTexts(dynamic input) {
   final raw = input is String ? jsonDecode(input) : input;
@@ -78,179 +79,204 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: line),
       ),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.heading,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: ink,
-                        ),
-                      ),
-                      if (widget.details.isNotEmpty) ...[
-                        const SizedBox(height: 4),
+      child: ArtPanel(
+        asset: widget.dark ? GameAssets.darkWeave : GameAssets.paper,
+        opacity: widget.dark ? 0.20 : 0.06,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          widget.details,
-                          maxLines: 2,
+                          widget.heading,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11,
-                            height: 1.4,
-                            color: muted,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: ink,
                           ),
                         ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Semantics(
-                  label: widget.closed
-                      ? 'Ronde selesai'
-                      : 'Waktu tersisa ${widget.secondsLeft} detik',
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 9,
-                    ),
-                    decoration: BoxDecoration(
-                      color:
-                          (widget.secondsLeft <= 5 && !widget.closed
-                                  ? const Color(0xFFD34154)
-                                  : accent)
-                              .withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      widget.closed ? 'Selesai' : '${widget.secondsLeft} dtk',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: widget.secondsLeft <= 5 && !widget.closed
-                            ? const Color(0xFFD34154)
-                            : accent,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Divider(height: 1, color: line),
-          Expanded(
-            child: ListView(
-              key: const ValueKey('quiz-content-scroll'),
-              controller: _scroll,
-              padding: const EdgeInsets.all(18),
-              children: [
-                Text(
-                  widget.question,
-                  style: TextStyle(
-                    fontSize: 20,
-                    height: 1.45,
-                    fontWeight: FontWeight.w700,
-                    color: ink,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                const SizedBox(height: 22),
-                for (int index = 0; index < widget.options.length; index++)
-                  _choice(context, index, ink, muted, line),
-                if (widget.hasAnswered || widget.closed)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6, bottom: 12),
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            widget.closed
-                                ? Icons.fact_check_outlined
-                                : Icons.check_circle_outline_rounded,
-                            size: 19,
-                            color: accent,
-                          ),
-                          const SizedBox(width: 9),
-                          Expanded(
-                            child: Text(
-                              widget.closed
-                                  ? 'Kunci jawaban: ${widget.correctKey}'
-                                  : 'Jawaban ${widget.selectedKey ?? ''} tersimpan. Tunggu pemain lain.',
-                              style: TextStyle(
-                                fontSize: 13,
-                                height: 1.5,
-                                color: muted,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                if (widget.extra != null) widget.extra!,
-                if (widget.closed && widget.answers.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    'Hasil pemain',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: ink,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  for (final answer in widget.answers)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 7),
-                      child: Row(
-                        children: [
-                          Icon(
-                            answer['is_correct'] == true
-                                ? Icons.check_circle_outline_rounded
-                                : Icons.cancel_outlined,
-                            size: 20,
-                            color: answer['is_correct'] == true
-                                ? const Color(0xFF229967)
-                                : const Color(0xFFD34154),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              '${answer['player_name'] ?? ''}',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 13, color: ink),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
+                        if (widget.details.isNotEmpty) ...[
+                          const SizedBox(height: 4),
                           Text(
-                            '${answer['chosen_key'] ?? '—'}',
+                            widget.details,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                              height: 1.4,
                               color: muted,
                             ),
                           ),
                         ],
+                      ],
+                    ),
+                  ),
+                  FoxArt(
+                    widget.closed
+                        ? FoxPose.cheering
+                        : widget.hasAnswered
+                        ? FoxPose.happy
+                        : widget.secondsLeft <= 5
+                        ? FoxPose.focused
+                        : FoxPose.thinking,
+                    size: 34,
+                  ),
+                  const SizedBox(width: 12),
+                  Semantics(
+                    label: widget.closed
+                        ? 'Ronde selesai'
+                        : 'Waktu tersisa ${widget.secondsLeft} detik',
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 9,
+                      ),
+                      decoration: BoxDecoration(
+                        color:
+                            (widget.secondsLeft <= 5 && !widget.closed
+                                    ? const Color(0xFFD34154)
+                                    : accent)
+                                .withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        widget.closed ? 'Selesai' : '${widget.secondsLeft} dtk',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: widget.secondsLeft <= 5 && !widget.closed
+                              ? const Color(0xFFD34154)
+                              : accent,
+                        ),
                       ),
                     ),
+                  ),
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+            Divider(height: 1, color: line),
+            Expanded(
+              child: ListView(
+                key: const ValueKey('quiz-content-scroll'),
+                controller: _scroll,
+                padding: const EdgeInsets.all(18),
+                children: [
+                  Text(
+                    widget.question,
+                    style: TextStyle(
+                      fontSize: 20,
+                      height: 1.45,
+                      fontWeight: FontWeight.w700,
+                      color: ink,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  for (int index = 0; index < widget.options.length; index++)
+                    _choice(context, index, ink, muted, line),
+                  if (widget.closed &&
+                      !widget.hasAnswered &&
+                      widget.secondsLeft <= 0)
+                    const Center(
+                      child: GameArt(
+                        GameAssets.timeout,
+                        width: 130,
+                        height: 60,
+                        label: 'Waktu habis',
+                      ),
+                    ),
+                  if (widget.hasAnswered || widget.closed)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6, bottom: 12),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              widget.closed
+                                  ? Icons.fact_check_outlined
+                                  : Icons.check_circle_outline_rounded,
+                              size: 19,
+                              color: accent,
+                            ),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Text(
+                                widget.closed
+                                    ? 'Kunci jawaban: ${widget.correctKey}'
+                                    : 'Jawaban ${widget.selectedKey ?? ''} tersimpan. Tunggu pemain lain.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  height: 1.5,
+                                  color: muted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  if (widget.extra != null) widget.extra!,
+                  if (widget.closed && widget.answers.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      'Hasil pemain',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: ink,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    for (final answer in widget.answers)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 7),
+                        child: Row(
+                          children: [
+                            Icon(
+                              answer['is_correct'] == true
+                                  ? Icons.check_circle_outline_rounded
+                                  : Icons.cancel_outlined,
+                              size: 20,
+                              color: answer['is_correct'] == true
+                                  ? const Color(0xFF229967)
+                                  : const Color(0xFFD34154),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                '${answer['player_name'] ?? ''}',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 13, color: ink),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              '${answer['chosen_key'] ?? '—'}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -281,7 +307,10 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
     final enabled = !widget.hasAnswered && !widget.closed;
     final keySize = MediaQuery.textScalerOf(
       context,
-    ).scale(16).clamp(36.0, 56.0);
+    ).scale(30).clamp(38.0, 64.0);
+    final badgeSize = MediaQuery.textScalerOf(
+      context,
+    ).scale(16).clamp(22.0, 34.0);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Semantics(
@@ -312,26 +341,40 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                 padding: const EdgeInsets.all(13),
                 child: Row(
                   children: [
-                    Container(
-                      width: keySize,
-                      height: keySize,
+                    Stack(
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: highlighted
-                            ? selectedColor.withValues(alpha: 0.12)
-                            : widget.dark
-                            ? Colors.white10
-                            : const Color(0xFFEDF2F0),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        key,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: highlighted ? selectedColor : muted,
+                      children: [
+                        GameArt(
+                          GameAssets.answerOrbs[index % 4],
+                          width: keySize,
+                          height: keySize,
                         ),
-                      ),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: Container(
+                            width: badgeSize,
+                            height: badgeSize,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: widget.dark
+                                  ? const Color(0xFF15292E)
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: line),
+                            ),
+                            child: Text(
+                              key,
+                              style: TextStyle(
+                                fontSize: 12,
+                                height: 1.1,
+                                fontWeight: FontWeight.w700,
+                                color: highlighted ? selectedColor : muted,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(width: 12),
                     Expanded(

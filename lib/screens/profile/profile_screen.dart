@@ -10,6 +10,7 @@ import '../../models/user_profile.dart';
 import 'edit_profile_screen.dart';
 import '../../widgets/score_chart_widget.dart';
 import '../../widgets/auto_badge_system.dart';
+import '../../widgets/game_art.dart';
 import 'package:guessinchat/app_theme.dart';
 
 const double _kDesktopBreakpoint = 960.0; // Titik batas layar Windows/Desktop
@@ -406,6 +407,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                           const SizedBox(height: 24),
 
                           // 4. Badge Showcase
+                          if (p != null) ...[
+                            PlayMedalCollection(totalGames: p.totalGames),
+                            const SizedBox(height: 20),
+                          ],
                           if (p != null)
                             _stagger(
                               6,
@@ -459,6 +464,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                         _stagger(4, _buildInsightCard(p, avatarColor)),
                         const SizedBox(height: 14),
                         if (p != null) ...[
+                          PlayMedalCollection(totalGames: p.totalGames),
+                          const SizedBox(height: 14),
                           _stagger(
                             5,
                             ScoreChartWidget(

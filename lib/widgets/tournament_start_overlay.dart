@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
+import 'game_art.dart';
 
 class TournamentStartOverlay extends StatefulWidget {
   final int totalQuestions;
@@ -157,6 +158,7 @@ class _TournamentStartOverlayState extends State<TournamentStartOverlay>
   @override
   Widget build(BuildContext context) {
     final diffColor = _difficultyColor(widget.difficultyKey);
+    final compact = MediaQuery.sizeOf(context).height < 650;
     final exitOpacity = 1.0 - _exitCtrl.value;
     final exitScale = 1.0 + _exitCtrl.value * 0.05;
 
@@ -211,16 +213,19 @@ class _TournamentStartOverlayState extends State<TournamentStartOverlay>
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 620),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 22),
-                        child: Column(
+                        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                        child: SingleChildScrollView(
+                          child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            _HeroEmblem(
-                              progress: _heroCtrl.value,
-                              ambient: _bgCtrl.value,
-                              accent: diffColor,
-                            ),
-                            const SizedBox(height: 22),
+                            if (!compact) ...[
+                              _HeroEmblem(
+                                progress: _heroCtrl.value,
+                                ambient: _bgCtrl.value,
+                                accent: diffColor,
+                              ),
+                              const SizedBox(height: 22),
+                            ],
                             _TitleBlock(
                               progress: _heroCtrl.value,
                               ambient: _bgCtrl.value,
@@ -233,7 +238,7 @@ class _TournamentStartOverlayState extends State<TournamentStartOverlay>
                               difficultyLabel: widget.difficultyLabel,
                               accent: diffColor,
                             ),
-                            const SizedBox(height: 38),
+                            SizedBox(height: compact ? 14 : 38),
                             _CountdownSeal(
                               progress: _countCtrl.value,
                               value: _countValue,
@@ -254,6 +259,7 @@ class _TournamentStartOverlayState extends State<TournamentStartOverlay>
                               ),
                             ),
                           ],
+                        ),
                         ),
                       ),
                     ),
@@ -345,7 +351,7 @@ class _HeroEmblem extends StatelessWidget {
                   ],
                 ),
                 child: const Center(
-                  child: Text('🏆', style: TextStyle(fontSize: 62)),
+                  child: FoxArt(FoxPose.focused, size: 108),
                 ),
               ),
             ],
@@ -364,6 +370,7 @@ class _TitleBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).height < 650;
     final enter = _easeOutCubic(((progress - 0.20) / 0.42).clamp(0.0, 1.0));
     return Opacity(
       opacity: enter,
@@ -374,6 +381,8 @@ class _TitleBlock extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const GameArt(GameAssets.ready, width: 145, height: 46),
+              const SizedBox(height: 8),
               ShaderMask(
                 shaderCallback: (rect) => LinearGradient(
                   colors: [
@@ -382,18 +391,19 @@ class _TitleBlock extends StatelessWidget {
                     Color.lerp(const Color(0xFF7DD3FC), const Color(0xFFFFFFFF), ambient)!,
                   ],
                 ).createShader(rect),
-                child: const Text(
+                child: Text(
                   'TURNAMEN DIMULAI',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 34,
+                    fontSize: compact ? 20 : 34,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.4,
                     height: 1.02,
                   ),
                 ),
               ),
+              if (!compact) ...[
               const SizedBox(height: 8),
               Text(
                 'Semua pemain masuk arena. Jangan berkedip.',
@@ -404,6 +414,7 @@ class _TitleBlock extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+              ],
             ],
           ),
         ),
@@ -496,76 +507,27 @@ class _CountdownSeal extends StatelessWidget {
   final int value;
   final bool showGo;
   final Color accent;
-
-  const _CountdownSeal({
-    required this.progress,
-    required this.value,
-    required this.showGo,
-    required this.accent,
-  });
+  const _CountdownSeal({required this.progress, required this.value,
+    required this.showGo, required this.accent});
 
   @override
   Widget build(BuildContext context) {
     final enter = _easeOutBack((progress / 0.46).clamp(0.0, 1.0));
     final fade = progress < 0.72 ? 1.0 : 1.0 - ((progress - 0.72) / 0.28).clamp(0.0, 1.0);
-    final scale = showGo
-        ? 0.72 + 0.52 * enter
-        : 0.70 + 0.42 * enter - 0.08 * (1.0 - fade);
-    final text = showGo ? 'GO!' : '$value';
-
-    return Opacity(
-      opacity: fade.clamp(0.0, 1.0),
-      child: Transform.scale(
-        scale: scale,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: showGo ? 188 : 148,
-              height: showGo ? 188 : 148,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    accent.withValues(alpha: 0.48),
-                    accent.withValues(alpha: 0.16),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-            Container(
-              width: showGo ? 128 : 108,
-              height: showGo ? 128 : 108,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [Colors.white, accent.withValues(alpha: 0.28)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: accent.withValues(alpha: 0.48),
-                    blurRadius: 34,
-                    offset: const Offset(0, 15),
-                  ),
-                ],
-              ),
-              child: Center(
-                child: Text(
-                  text,
-                  style: TextStyle(
-                    color: showGo ? const Color(0xFF063D36) : const Color(0xFF1F2937),
-                    fontSize: showGo ? 38 : 56,
-                    height: 1,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: showGo ? 1.8 : 0,
-                  ),
-                ),
-              ),
-            ),
-          ],
+    final asset = showGo ? GameAssets.go : GameAssets.countdown[(value.clamp(1, 3) - 1).toInt()];
+    return Semantics(
+      liveRegion: true,
+      label: showGo ? 'Mulai!' : '$value',
+      child: Opacity(
+        opacity: fade.clamp(0.0, 1.0),
+        child: Transform.scale(
+          scale: 0.70 + 0.30 * enter,
+          child: Container(
+            width: 150, height: 150,
+            decoration: BoxDecoration(shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [accent.withValues(alpha: 0.25), Colors.transparent])),
+            child: GameArt(asset, width: 140, height: 140),
+          ),
         ),
       ),
     );

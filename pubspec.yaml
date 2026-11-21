@@ -36,3 +36,14 @@ flutter:
   # Pastikan folder assets terdaftar jika belum
   assets:
     - assets/icon/
+    - assets/char/fox-berpikir.png
+    - assets/char/fox-hore.png
+    - assets/char/fox-menyapa.png
+    - assets/char/fox-panik.png
+    - assets/char/fox-senang.png
+    - assets/char/fox-terbangjatuhfokus.png
+    - assets/char/fox-terbangjatuhsenang.png
+    - assets/char/fox-tunjuk.png
+    - assets/indikator/
+    - assets/latar/
+    - assets/medals/

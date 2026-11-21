@@ -678,6 +678,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 SliverToBoxAdapter(
                   child: LobbyMessage(
                     title: 'Ruang belum bisa dimuat',
+                    isError: true,
                     message: 'Periksa koneksi, lalu coba lagi.',
                     action: _reloadRooms,
                   ),

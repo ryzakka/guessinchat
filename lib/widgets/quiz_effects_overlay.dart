@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
+import 'game_art.dart';
 
 class QuizEffectEvent {
   final bool isCorrect;
@@ -301,10 +302,13 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
             Center(
               child: AnimatedBuilder(
                 animation: _cardCtrl,
-                builder: (_, __) => _CinematicResultCard(
-                  event: event,
-                  progress: _cardCtrl.value,
-                  ambient: _ambientCtrl.value,
+                builder: (_, __) => FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _CinematicResultCard(
+                    event: event,
+                    progress: _cardCtrl.value,
+                    ambient: _ambientCtrl.value,
+                  ),
                 ),
               ),
             ),
@@ -384,6 +388,10 @@ class _CinematicResultCard extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(34),
+                  image: DecorationImage(
+                    image: AssetImage(correct ? GameAssets.dimWeave : GameAssets.wornWeave),
+                    fit: BoxFit.cover, opacity: 0.08,
+                  ),
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -414,35 +422,12 @@ class _CinematicResultCard extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 78,
-                      height: 78,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: [primary, secondary],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: primary.withValues(alpha: 0.42),
-                            blurRadius: 24,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Text(
-                          correct ? '✓' : '×',
-                          style: const TextStyle(
-                            fontSize: 48,
-                            height: 1.0,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                    FoxArt(correct ? FoxPose.cheering : FoxPose.panic, size: 78),
+                    GameArt(
+                      !correct ? GameAssets.broken
+                          : event.streak >= 5 ? GameAssets.best
+                          : event.streak >= 3 ? GameAssets.perfect : GameAssets.good,
+                      width: 160, height: 50,
                     ),
                     const SizedBox(height: 16),
                     Text(
@@ -630,7 +615,8 @@ class _StreakBanner extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('🔥', style: TextStyle(fontSize: 24)),
+                const FoxArt(FoxPose.flying, size: 40),
+                const GameArt(GameAssets.combo, width: 74, height: 28),
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(

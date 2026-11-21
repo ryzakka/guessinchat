@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'game_art.dart';
 
 class AppNavigationFrame extends StatelessWidget {
   const AppNavigationFrame({
@@ -58,10 +59,11 @@ class AppNavigationFrame extends StatelessWidget {
                                   color: const Color(0xFF147D78),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: const Icon(
-                                  Icons.question_answer_rounded,
-                                  color: Colors.white,
-                                  size: 21,
+                                child: const GameArt(
+                                  GameAssets.logo,
+                                  width: 38,
+                                  height: 38,
+                                  label: 'GuessInChat',
                                 ),
                               ),
                               if (extended) ...[
