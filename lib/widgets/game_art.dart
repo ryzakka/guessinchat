@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guessinchat/theme/war_diary_theme.dart';
 
 enum FoxPose {
   greeting,
@@ -87,12 +88,12 @@ abstract class GameAssets {
 /// Decode at display size rather than at the original artwork resolution.
 class GameArt extends StatelessWidget {
   const GameArt(
-    this.asset, {
-    super.key,
-    required this.width,
-    required this.height,
-    this.label,
-  });
+      this.asset, {
+        super.key,
+        required this.width,
+        required this.height,
+        this.label,
+      });
   final String asset;
   final double width, height;
   final String? label;
@@ -113,9 +114,9 @@ class GameArt extends StatelessWidget {
       child: label == null
           ? null
           : Tooltip(
-              message: label!,
-              child: const Icon(Icons.auto_awesome_outlined),
-            ),
+        message: label!,
+        child: const Icon(Icons.auto_awesome_outlined),
+      ),
     ),
   );
 }
@@ -170,36 +171,22 @@ class PlayMedalCollection extends StatelessWidget {
   const PlayMedalCollection({super.key, required this.totalGames});
   final int totalGames;
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      border: Border.all(color: const Color(0xFFE1E9E9)),
-      borderRadius: BorderRadius.circular(20),
-    ),
+  Widget build(BuildContext context) => PaperPanel(
+    padding: const EdgeInsets.fromLTRB(14, 12, 14, 18),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Medali Main Terus',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF16343A),
-          ),
-        ),
-        const SizedBox(height: 6),
+        const SectionHeading('Medali Main Terus'),
+        const SizedBox(height: 8),
         Text(
           '$totalGames permainan tercatat. Buka medali dengan terus bermain.',
-          style: const TextStyle(
-            fontSize: 13,
-            height: 1.5,
-            color: Color(0xFF63777C),
-          ),
+          style: WD.typed(size: 12.5, color: WD.textMuted),
         ),
+        const SizedBox(height: 4),
         const GameArt(GameAssets.melody, width: 200, height: 28),
-        const SizedBox(height: 18),
+        const SizedBox(height: 14),
+        const DottedDivider(),
+        const SizedBox(height: 16),
         Wrap(
           spacing: 8,
           runSpacing: 16,
@@ -209,11 +196,11 @@ class PlayMedalCollection extends StatelessWidget {
             final level = index == 9 ? 'Maksimal' : 'Tingkat ${index + 1}';
             return Semantics(
               label:
-                  '$level, $target permainan, ${unlocked ? 'terbuka' : 'terkunci'}',
+              '$level, $target permainan, ${unlocked ? 'terbuka' : 'terkunci'}',
               child: ExcludeSemantics(
                 child: Tooltip(
                   message:
-                      '$level · $target permainan${unlocked ? ' · Terbuka' : ''}',
+                  '$level · $target permainan${unlocked ? ' · Terbuka' : ''}',
                   child: SizedBox(
                     width: 76,
                     child: Column(
@@ -230,16 +217,13 @@ class PlayMedalCollection extends StatelessWidget {
                         Text(
                           '$target game',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF63777C),
-                          ),
+                          style: WD.typed(size: 11, color: WD.textMuted),
                         ),
                         if (!unlocked)
                           const Icon(
                             Icons.lock_outline,
                             size: 12,
-                            color: Color(0xFF63777C),
+                            color: WD.textMuted,
                           ),
                       ],
                     ),

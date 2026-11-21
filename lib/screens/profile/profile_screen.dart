@@ -282,27 +282,15 @@ class _ProfileScreenState extends State<ProfileScreen>
             ? null
             : _stagger(
           4,
-          _onWood(
-            'Grafik Skor',
-            ScoreChartWidget(userId: p.userId, accentColor: avatarColor),
-          ),
+          ScoreChartWidget(userId: p.userId, accentColor: WD.ink),
         );
         final lower = <Widget>[
           if (p != null)
-            _stagger(
-              5,
-              _onWood(
-                'Medali Permainan',
-                PlayMedalCollection(totalGames: p.totalGames),
-              ),
-            ),
+            _stagger(5, PlayMedalCollection(totalGames: p.totalGames)),
           if (p != null)
             _stagger(
               6,
-              _onWood(
-                'Lencana',
-                BadgeShowcaseCard(profile: p, accentColor: avatarColor),
-              ),
+              BadgeShowcaseCard(profile: p, accentColor: WD.sageDark),
             ),
         ];
 
@@ -396,21 +384,6 @@ class _ProfileScreenState extends State<ProfileScreen>
           label: 'Ubah',
           onTap: _openEditProfile,
         ),
-    ],
-  );
-
-  // ── Judul bagian di atas kayu ────────────────────────────────
-  Widget _onWood(String title, Widget child) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 8),
-        child: Text(
-          title.toUpperCase(),
-          style: WD.typed(size: 12, color: WD.paperDark),
-        ),
-      ),
-      child,
     ],
   );
 

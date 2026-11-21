@@ -16,6 +16,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/user_profile.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/theme/war_diary_theme.dart';
 
 // ─────────────────────────────────────────────────────────────
 // BADGE DEFINITION
@@ -302,149 +303,82 @@ class _BadgeShowcaseCardState extends State<BadgeShowcaseCard> {
   @override
   Widget build(BuildContext context) {
     final color = widget.accentColor;
-    final dark = _darken(color, 0.18);
     final earned = AutoBadgeEvaluator.unlocked(widget.profile);
-    final locked =
-    kAutoBadges.where((b) => !earned.contains(b)).toList();
-    final displayEarned =
-    _showAll ? earned : earned.take(6).toList();
+    final locked = kAutoBadges.where((b) => !earned.contains(b)).toList();
+    final displayEarned = _showAll ? earned : earned.take(6).toList();
     final displayLocked =
     _showAll ? locked.take(4).toList() : <AutoBadgeDef>[];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: color.withValues(alpha: 0.18)),
-        boxShadow: [
-          BoxShadow(
-              color: dark.withValues(alpha: 0.30),
-              blurRadius: 0,
-              offset: const Offset(0, 5)),
-          BoxShadow(
-              color: color.withValues(alpha: 0.10),
-              blurRadius: 18,
-              offset: const Offset(0, 8)),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // Header
-          Row(children: [
-            Container(
-              padding:
-              const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                'PENCAPAIAN',
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w900,
-                  color: color,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              padding:
-              const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: AppTheme.success.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                '${earned.length}/${kAutoBadges.length} terbuka',
-                style: const TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.success,
-                ),
-              ),
-            ),
-            const Spacer(),
-            GestureDetector(
-              onTap: () => setState(() => _showAll = !_showAll),
-              child: Text(
-                _showAll ? 'Tutup' : 'Lihat semua',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ]),
-
-          const SizedBox(height: 14),
-
-          // Progress bar total
-          _ProgressBar(
-            progress: earned.length / kAutoBadges.length,
-            color: color,
+    return PaperPanel(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SectionHeading('Pencapaian'),
+        const SizedBox(height: 8),
+        Row(children: [
+          Text(
+            '${earned.length}/${kAutoBadges.length} terbuka',
+            style: WD.hand(size: 20, color: WD.sageDark),
           ),
-
-          const SizedBox(height: 16),
-
-          if (earned.isEmpty)
-            _EmptyBadge(color: color)
-          else ...[
-            // Earned badges grid
+          const Spacer(),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _showAll = !_showAll),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                _showAll ? 'Tutup ▴' : 'Lihat semua ▾',
+                style: WD.heading(size: 15, color: WD.ink),
+              ),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 4),
+        _ProgressBar(
+          progress: kAutoBadges.isEmpty ? 0 : earned.length / kAutoBadges.length,
+          color: color,
+        ),
+        const SizedBox(height: 16),
+        if (earned.isEmpty)
+          _EmptyBadge(color: color)
+        else ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: displayEarned
+                .map((b) => _BadgeTile(badge: b, unlocked: true))
+                .toList(),
+          ),
+          if (displayLocked.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Row(children: [
+              const Expanded(child: Divider(color: WD.edge, height: 1)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Text('Selanjutnya',
+                    style: WD.typed(size: 11, color: WD.textMuted)),
+              ),
+              const Expanded(child: Divider(color: WD.edge, height: 1)),
+            ]),
+            const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: displayEarned
-                  .map((b) => _BadgeTile(badge: b, unlocked: true))
+              children: displayLocked
+                  .map((b) => _BadgeTile(badge: b, unlocked: false))
                   .toList(),
             ),
-
-            // Locked preview
-            if (displayLocked.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Row(children: [
-                Expanded(
-                    child: Divider(color: AppTheme.border, height: 1)),
-                const SizedBox(width: 8),
-                Text('Selanjutnya',
-                    style: TextStyle(
-                        fontSize: 10,
-                        color: AppTheme.textHint,
-                        fontWeight: FontWeight.w600)),
-                const SizedBox(width: 8),
-                Expanded(
-                    child: Divider(color: AppTheme.border, height: 1)),
-              ]),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: displayLocked
-                    .map((b) => _BadgeTile(badge: b, unlocked: false))
-                    .toList(),
-              ),
-            ],
           ],
-
-          // Show hint if not all shown
-          if (!_showAll && earned.length > 6) ...[
-            const SizedBox(height: 10),
-            Center(
-              child: Text(
-                '+${earned.length - 6} badge lagi',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: color.withValues(alpha: 0.7),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+        ],
+        if (!_showAll && earned.length > 6) ...[
+          const SizedBox(height: 10),
+          Center(
+            child: Text(
+              '+${earned.length - 6} lencana lagi',
+              style: WD.hand(size: 18, color: WD.textMuted),
             ),
-          ],
-        ]),
-      ),
+          ),
+        ],
+      ]),
     );
   }
 }
@@ -457,37 +391,26 @@ class _ProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Text(
-          '${(progress * 100).toStringAsFixed(0)}% koleksi terbuka',
-          style: const TextStyle(
-            fontSize: 11,
-            color: AppTheme.textHint,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ]),
+      Text(
+        '${(progress * 100).toStringAsFixed(0)}% koleksi terbuka',
+        style: WD.typed(size: 11, color: WD.textMuted),
+      ),
       const SizedBox(height: 6),
       Container(
-        height: 8,
+        height: 14,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(6),
+          color: WD.paperDark,
+          borderRadius: BorderRadius.circular(2),
+          border: Border.all(color: WD.edge, width: 1.2),
         ),
-        child: FractionallySizedBox(
-          widthFactor: progress.clamp(0.0, 1.0),
-          alignment: Alignment.centerLeft,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                  colors: [color.withValues(alpha: 0.7), color]),
-              borderRadius: BorderRadius.circular(6),
-              boxShadow: [
-                BoxShadow(
-                    color: color.withValues(alpha: 0.4),
-                    blurRadius: 4,
-                    offset: const Offset(2, 0))
-              ],
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(1),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: progress.clamp(0.0, 1.0),
+              heightFactor: 1,
+              child: ColoredBox(color: color.withValues(alpha: 0.85)),
             ),
           ),
         ),
@@ -533,8 +456,9 @@ class _BadgeTileState extends State<_BadgeTile>
             padding:
             const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.textDark,
-              borderRadius: BorderRadius.circular(10),
+              color: WD.wood,
+              borderRadius: BorderRadius.circular(3),
+              border: Border.all(color: WD.edge),
               boxShadow: [
                 BoxShadow(
                     color: Colors.black.withValues(alpha: 0.25),
@@ -547,18 +471,11 @@ class _BadgeTileState extends State<_BadgeTile>
                 children: [
                   Text(
                     widget.badge.name,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: WD.heading(size: 16, color: WD.paperLight),
                   ),
                   Text(
                     widget.badge.description,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.7),
-                      fontSize: 10,
-                    ),
+                    style: WD.typed(size: 10.5, color: WD.paperDark),
                   ),
                 ]),
           ),
@@ -576,8 +493,6 @@ class _BadgeTileState extends State<_BadgeTile>
   Widget build(BuildContext context) {
     final badge = widget.badge;
     final isUnlocked = widget.unlocked;
-    final c = isUnlocked ? badge.color : AppTheme.textMuted;
-
     return GestureDetector(
       onTapDown: (_) {
         setState(() => _pressed = true);
@@ -589,45 +504,42 @@ class _BadgeTileState extends State<_BadgeTile>
       },
       onTapCancel: () => setState(() => _pressed = false),
       child: AnimatedScale(
-        scale: _pressed ? 0.88 : 1.0,
+        scale: _pressed ? 0.92 : 1.0,
         duration: const Duration(milliseconds: 100),
         child: Container(
-          width: 64,
-          height: 72,
+          width: 68,
+          height: 78,
           decoration: BoxDecoration(
-            color: isUnlocked ? c.withValues(alpha: 0.08) : AppTheme.background,
-            borderRadius: BorderRadius.circular(16),
+            color: isUnlocked ? const Color(0xFFDCE6C8) : WD.paperDark.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(3),
             border: Border.all(
-              color: isUnlocked
-                  ? c.withValues(alpha: 0.30)
-                  : AppTheme.border,
-              width: 1.5,
+              color: isUnlocked ? WD.sageDark : WD.edge,
+              width: isUnlocked ? 1.8 : 1.2,
             ),
           ),
           child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 isUnlocked
-                    ? Text(badge.emoji,
-                    style: const TextStyle(fontSize: 24))
-                    : Text('🔒',
-                    style: TextStyle(
-                        fontSize: 20,
-                        color: AppTheme.textMuted
-                            .withValues(alpha: 0.5))),
-                const SizedBox(height: 4),
-                Text(
-                  badge.name,
-                  style: TextStyle(
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w700,
-                    color: isUnlocked ? c : AppTheme.textMuted,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                    ? Text(badge.emoji, style: const TextStyle(fontSize: 24))
+                    : Opacity(
+                  opacity: 0.5,
+                  child: const Text('🔒', style: TextStyle(fontSize: 20)),
                 ),
-                // Tier dot
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: Text(
+                    badge.name,
+                    style: WD.typed(
+                      size: 9,
+                      color: isUnlocked ? WD.text : WD.textMuted,
+                    ).copyWith(height: 1.15),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 const SizedBox(height: 3),
                 _TierDot(tier: badge.tier, unlocked: isUnlocked),
               ]),
@@ -676,15 +588,14 @@ class _EmptyBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 80,
+      height: 90,
       alignment: Alignment.center,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('🎖️', style: TextStyle(fontSize: 28, color: AppTheme.textMuted)),
+        const Text('🎖️', style: TextStyle(fontSize: 28)),
         const SizedBox(height: 6),
-        const Text(
-          'Mulai bermain untuk dapat badge pertamamu!',
-          style: TextStyle(
-              fontSize: 11, color: AppTheme.textHint, fontWeight: FontWeight.w600),
+        Text(
+          'Mulai bermain untuk meraih lencana pertamamu.',
+          style: WD.hand(size: 20, color: WD.textMuted),
           textAlign: TextAlign.center,
         ),
       ]),
@@ -768,8 +679,8 @@ class _NewBadgeToastState extends State<NewBadgeToast>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: AppTheme.textDark,
-                borderRadius: BorderRadius.circular(18),
+                color: WD.wood,
+                borderRadius: BorderRadius.circular(3),
                 border: Border.all(
                     color: widget.badge.color.withValues(alpha: 0.5),
                     width: 1.5),
@@ -793,7 +704,7 @@ class _NewBadgeToastState extends State<NewBadgeToast>
                   decoration: BoxDecoration(
                     color:
                     widget.badge.color.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(3),
                     border: Border.all(
                         color: widget.badge.color.withValues(alpha: 0.4)),
                   ),
@@ -816,7 +727,7 @@ class _NewBadgeToastState extends State<NewBadgeToast>
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            '🏅 BADGE BARU!',
+                            '🏅 LENCANA BARU!',
                             style: TextStyle(
                               fontSize: 8,
                               fontWeight: FontWeight.w900,
@@ -828,25 +739,18 @@ class _NewBadgeToastState extends State<NewBadgeToast>
                         const SizedBox(height: 3),
                         Text(
                           widget.badge.name,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: WD.heading(size: 18, color: WD.paperLight),
                         ),
                         Text(
                           widget.badge.description,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.6),
-                            fontSize: 11,
-                          ),
+                          style: WD.typed(size: 11, color: WD.paperDark),
                         ),
                       ]),
                 ),
                 const SizedBox(width: 8),
                 Text('✕',
                     style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.4),
+                        color: WD.paperDark,
                         fontSize: 14)),
               ]),
             ),
@@ -860,9 +764,3 @@ class _NewBadgeToastState extends State<NewBadgeToast>
 // ─────────────────────────────────────────────────────────────
 // HELPER
 // ─────────────────────────────────────────────────────────────
-
-Color _darken(Color c, [double amt = 0.18]) =>
-    HSLColor.fromColor(c)
-        .withLightness(
-        (HSLColor.fromColor(c).lightness - amt).clamp(0.0, 1.0))
-        .toColor();

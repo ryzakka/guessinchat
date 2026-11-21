@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/theme/war_diary_theme.dart';
 
 // ─────────────────────────────────────────────────────────────
 // PUBLIC WIDGET
@@ -117,77 +118,33 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
   @override
   Widget build(BuildContext context) {
     final color = widget.accentColor;
-    final dark = _darken(color, 0.18);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: color.withValues(alpha: 0.18)),
-        boxShadow: [
-          BoxShadow(
-              color: dark.withValues(alpha: 0.30),
-              blurRadius: 0,
-              offset: const Offset(0, 5)),
-          BoxShadow(
-              color: color.withValues(alpha: 0.10),
-              blurRadius: 18,
-              offset: const Offset(0, 8)),
+    return PaperPanel(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionHeading('Grafik Skor'),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              '${_points.length} sesi tercatat',
+              style: WD.typed(size: 11, color: WD.textMuted),
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (_isLoading)
+            _buildSkeleton(color)
+          else if (_points.isEmpty)
+            _buildEmpty(color)
+          else ...[
+              _buildSelectedInfo(color),
+              const SizedBox(height: 16),
+              _buildChart(color),
+              const SizedBox(height: 14),
+              _buildMiniStats(color),
+            ],
         ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header
-            Row(children: [
-              Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  'GRAFIK SKOR',
-                  style: TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w900,
-                    color: color,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '📈 ${_points.length} sesi',
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppTheme.textHint,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ]),
-
-            const SizedBox(height: 14),
-
-            if (_isLoading)
-              _buildSkeleton(color)
-            else if (_points.isEmpty)
-              _buildEmpty(color)
-            else ...[
-                // Selected point info
-                _buildSelectedInfo(color),
-                const SizedBox(height: 16),
-                // Chart
-                _buildChart(color),
-                const SizedBox(height: 14),
-                // Mini stats row
-                _buildMiniStats(color),
-              ],
-          ],
-        ),
       ),
     );
   }
@@ -212,30 +169,14 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
         padding:
         const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.07),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withValues(alpha: 0.15)),
+          color: WD.paperLight,
+          borderRadius: BorderRadius.circular(3),
+          border: Border.all(color: WD.edge, width: 1.2),
         ),
         child: Row(children: [
-          Text(
-            '${pt.score}',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              color: color,
-              letterSpacing: -1.0,
-              height: 1,
-            ),
-          ),
-          const SizedBox(width: 4),
-          Text(
-            'poin',
-            style: TextStyle(
-              fontSize: 12,
-              color: color.withValues(alpha: 0.7),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          Text('${pt.score}', style: WD.hand(size: 34, color: color)),
+          const SizedBox(width: 6),
+          Text('poin', style: WD.typed(size: 12, color: WD.textMuted)),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -243,20 +184,13 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
                 children: [
                   Text(
                     pt.roomName,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
-                    ),
+                    style: WD.heading(size: 16),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     dateStr,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: AppTheme.textHint,
-                    ),
+                    style: WD.typed(size: 10.5, color: WD.textMuted),
                   ),
                 ]),
           ),
@@ -345,16 +279,16 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
       Container(
         height: 40,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.07),
-          borderRadius: BorderRadius.circular(12),
+          color: WD.paperDark.withValues(alpha: 0.6),
+          borderRadius: BorderRadius.circular(3),
         ),
       ),
       const SizedBox(height: 12),
       Container(
         height: 110,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(12),
+          color: WD.paperDark.withValues(alpha: 0.4),
+          borderRadius: BorderRadius.circular(3),
         ),
       ),
     ]);
@@ -365,21 +299,12 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
       height: 120,
       alignment: Alignment.center,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('📊', style: const TextStyle(fontSize: 36)),
+        const Text('📊', style: TextStyle(fontSize: 36)),
         const SizedBox(height: 8),
-        const Text(
-          'Belum ada data skor',
-          style: TextStyle(
-            color: AppTheme.textHint,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'Mulai bermain untuk melihat grafik!',
-          style: TextStyle(color: AppTheme.textHint, fontSize: 11),
-        ),
+        Text('Belum ada data skor', style: WD.hand(size: 24)),
+        const SizedBox(height: 2),
+        Text('Mulai bermain untuk mengisi grafik.',
+            style: WD.typed(size: 11, color: WD.textMuted)),
       ]),
     );
   }
@@ -403,8 +328,8 @@ class _TrendChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: c, width: 1.5),
+        borderRadius: BorderRadius.circular(3),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Text(isUp ? '▲' : '▼',
@@ -439,30 +364,15 @@ class _MiniStat extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.07),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.15)),
+          color: WD.paperLight,
+          borderRadius: BorderRadius.circular(3),
+          border: Border.all(color: WD.edge, width: 1.2),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(emoji, style: const TextStyle(fontSize: 14)),
-          const SizedBox(height: 3),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: color,
-              letterSpacing: -0.3,
-            ),
-          ),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 9,
-              color: AppTheme.textHint,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          const SizedBox(height: 2),
+          Text(value, style: WD.hand(size: 22, color: color)),
+          Text(label, style: WD.typed(size: 10, color: WD.textMuted)),
         ]),
       ),
     );
@@ -585,7 +495,7 @@ class _SparklinePainter extends CustomPainter {
       canvas.drawCircle(
         o,
         isSelected ? 5.5 : 3.5,
-        Paint()..color = Colors.white,
+        Paint()..color = WD.paperLight,
       );
       canvas.drawCircle(
         o,
@@ -612,9 +522,3 @@ class _SparklinePainter extends CustomPainter {
 // ─────────────────────────────────────────────────────────────
 // HELPERS
 // ─────────────────────────────────────────────────────────────
-
-Color _darken(Color c, [double amt = 0.18]) =>
-    HSLColor.fromColor(c)
-        .withLightness(
-        (HSLColor.fromColor(c).lightness - amt).clamp(0.0, 1.0))
-        .toColor();
