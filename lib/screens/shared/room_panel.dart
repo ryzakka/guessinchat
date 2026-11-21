@@ -240,16 +240,16 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
     return Container(
       height: (media.size.height - media.viewInsets.bottom - media.viewPadding.top) * 0.9,
       decoration: const BoxDecoration(
-        color: Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
       ),
       child: Column(children: [
         // ── HEADER ──
         Container(
           padding: EdgeInsets.fromLTRB(16, compact ? 8 : 16, 16, 0),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            color: AppTheme.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
             boxShadow: [
               BoxShadow(
                   color: AppTheme.shadow.withValues(alpha: 0.05),
@@ -808,12 +808,12 @@ class _ScoreRowState extends State<_ScoreRow>
     Color rankText;
     if (widget.rank == 1) {
       rankBg = const Color(0xFFFEF3C7); // Emas muda
-      rankBorder = const Color(0xFFF59E0B); // Emas tua
-      rankText = const Color(0xFFD97706);
+      rankBorder = AppTheme.warningAmber; // Emas tua
+      rankText = AppTheme.warning;
     } else if (widget.rank == 2) {
-      rankBg = const Color(0xFFF1F5F9); // Perak muda
-      rankBorder = const Color(0xFF94A3B8); // Perak
-      rankText = const Color(0xFF475569);
+      rankBg = AppTheme.surfaceSubtle; // Perak muda
+      rankBorder = AppTheme.textMuted; // Perak
+      rankText = AppTheme.textSecondary;
     } else if (widget.rank == 3) {
       rankBg = const Color(0xFFFFEDD5); // Perunggu muda
       rankBorder = const Color(0xFFF97316); // Perunggu

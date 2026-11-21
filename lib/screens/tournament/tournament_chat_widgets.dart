@@ -100,7 +100,7 @@ class _MessageBubbleState extends State<MessageBubble>
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: AppTheme.surfaceSubtle,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppTheme.border),
                 ),
@@ -329,10 +329,10 @@ class _ChatInputBarState extends State<ChatInputBar>
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surface,
         border: Border(
           top: BorderSide(
-            color: _focused ? ac.withValues(alpha: 0.28) : const Color(0xFFE8EDF4),
+            color: _focused ? ac.withValues(alpha: 0.28) : AppTheme.border,
             width: _focused ? 1.5 : 1,
           ),
         ),
@@ -355,10 +355,10 @@ class _ChatInputBarState extends State<ChatInputBar>
                 duration: const Duration(milliseconds: 180),
                 constraints: const BoxConstraints(maxHeight: 120),
                 decoration: BoxDecoration(
-                  color: _focused ? Colors.white : const Color(0xFFF5F7FA),
-                  borderRadius: BorderRadius.circular(24),
+                  color: _focused ? Colors.white : AppTheme.surfaceAlt,
+                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: _focused ? ac.withValues(alpha: 0.5) : const Color(0xFFE2E8F0),
+                    color: _focused ? ac.withValues(alpha: 0.5) : AppTheme.border,
                     width: _focused ? 2.0 : 1.2,
                   ),
                   boxShadow: _focused
@@ -516,7 +516,7 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
     final accuracy       = total > 0 ? correctPlayers.length / total : 0.0;
 
     final (Color diffColor, String diffEmoji, Color diffDark) = switch (diffKey) {
-      'sulit'  => (AppTheme.error,        '🔥', const Color(0xFFBE123C)),
+      'sulit'  => (AppTheme.error,        '🔥', AppTheme.errorDark),
       'sedang' => (AppTheme.warningAmber, '⚡', AppTheme.warningBrown),
       _        => (AppTheme.success,      '⭐', AppTheme.successMid),
     };
@@ -535,7 +535,7 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.surface,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: _expanded
@@ -679,7 +679,7 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0xFFF0FDF4), Color(0xFFDCFCE7)]),
+                          gradient: const LinearGradient(colors: [AppTheme.successLight, Color(0xFFDCFCE7)]),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: AppTheme.success.withValues(alpha: 0.35), width: 1.2),
                           boxShadow: [

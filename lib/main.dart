@@ -1,7 +1,6 @@
 // lib/main.dart  ← ganti file ini
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 // Ganti HomeScreen → MainShell
 import 'screens/main/main_shell.dart';
@@ -57,7 +56,7 @@ class GuessInChatApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'GuessInChat',
-      theme: AppTheme.createTheme(GoogleFonts.interTextTheme()),
+      theme: AppTheme.createTheme(ThemeData.light().textTheme),
       // ← Satu-satunya perubahan: HomeScreen → MainShell
       home: const MainShell(),
       debugShowCheckedModeBanner: false,

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/room.dart';
+import '../services/presence_status.dart';
 import 'lobby_design.dart';
 
 class LiveLobbyRoomTile extends StatefulWidget {
@@ -57,11 +58,7 @@ class _LiveLobbyRoomTileState extends State<LiveLobbyRoomTile> {
 
   void _recount() {
     if (!mounted || _rows == null) return;
-    final cutoff = DateTime.now().toUtc().subtract(const Duration(seconds: 45));
-    final count = _rows!.where((row) {
-      final time = DateTime.tryParse('${row['last_seen']}')?.toUtc();
-      return time != null && !time.isBefore(cutoff) && row['status'] != 'left';
-    }).length;
+    final count = activePresenceRows(_rows!).length;
     if (count == _count) return;
     setState(() => _count = count);
     widget.onCountChanged?.call(count);

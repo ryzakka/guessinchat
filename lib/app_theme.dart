@@ -12,7 +12,7 @@
 //   color: AppTheme.primary
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'theme/app_fonts.dart';
 
 abstract class AppTheme {
   // ── Brand: tinta navy (dulu teal) ────────────────────────
@@ -141,8 +141,8 @@ abstract class AppTheme {
   // Font: Barlow (isi), Barlow Condensed (judul & tombol).
   // Parameter `typography` tetap diterima agar pemanggil lama tidak rusak.
   static ThemeData createTheme(TextTheme typography) {
-    final body = GoogleFonts.barlowTextTheme(typography);
-    final cond = GoogleFonts.barlowCondensedTextTheme(typography);
+    final body = typography.apply(fontFamily: AppFonts.body);
+    final cond = typography.apply(fontFamily: AppFonts.heading);
     TextStyle? c(TextStyle? s, [FontWeight w = FontWeight.w600]) =>
         s?.copyWith(fontWeight: w);
 
@@ -163,12 +163,14 @@ abstract class AppTheme {
     )
         .apply(bodyColor: textPrimary, displayColor: textPrimary);
 
-    final condLabel = GoogleFonts.barlowCondensed(
+    final condLabel = TextStyle(fontFamily: AppFonts.heading,
       fontSize: 17,
       fontWeight: FontWeight.w700,
       letterSpacing: 0.3,
     );
-    final typed = GoogleFonts.specialElite;
+    TextStyle typed({double? fontSize, Color? color, double? height}) => TextStyle(
+      fontFamily: AppFonts.typed, fontSize: fontSize, color: color, height: height,
+    );
 
     const radius3 = BorderRadius.all(Radius.circular(3));
     OutlineInputBorder inputBorder(Color c, [double w = 1.2]) =>
@@ -208,7 +210,7 @@ abstract class AppTheme {
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        titleTextStyle: GoogleFonts.barlowCondensed(
+        titleTextStyle: TextStyle(fontFamily: AppFonts.heading,
           fontSize: 24,
           fontWeight: FontWeight.w800,
           color: const Color(0xFFF3EEDF),
@@ -231,7 +233,7 @@ abstract class AppTheme {
           borderRadius: BorderRadius.all(Radius.circular(6)),
           side: BorderSide(color: Color(0xFF8A7358), width: 1.5),
         ),
-        titleTextStyle: GoogleFonts.barlowCondensed(
+        titleTextStyle: TextStyle(fontFamily: AppFonts.heading,
           fontSize: 26,
           fontWeight: FontWeight.w800,
           color: textPrimary,
@@ -250,7 +252,7 @@ abstract class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: quizInk,
-        contentTextStyle: GoogleFonts.barlow(
+        contentTextStyle: TextStyle(fontFamily: AppFonts.body,
           fontSize: 14,
           fontWeight: FontWeight.w600,
           color: const Color(0xFFF3EEDF),

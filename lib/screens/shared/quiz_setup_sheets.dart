@@ -12,6 +12,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/theme/war_diary_theme.dart';
 import 'quiz_constants.dart';
 
 // ─────────────────────────────────────────────────────────────
@@ -19,19 +20,19 @@ import 'quiz_constants.dart';
 // ─────────────────────────────────────────────────────────────
 
 const _kDiffColors = [
-  Color(0xFF16A34A), // mudah — hijau
-  Color(0xFFD97706), // sedang — amber
-  Color(0xFFE11D48), // sulit — merah
+  AppTheme.success, // mudah — hijau
+  AppTheme.warning, // sedang — amber
+  AppTheme.error, // sulit — merah
 ];
 const _kDiffDark = [
-  Color(0xFF15803D),
-  Color(0xFFB45309),
-  Color(0xFFBE123C),
+  AppTheme.successMid,
+  AppTheme.warningBrown,
+  AppTheme.errorDark,
 ];
 const _kDiffBg = [
-  Color(0xFFF0FDF4),
-  Color(0xFFFFF7ED),
-  Color(0xFFFFF1F2),
+  AppTheme.successLight,
+  AppTheme.warningLight,
+  AppTheme.errorLight,
 ];
 
 // ═══════════════════════════════════════════════════════════════
@@ -170,8 +171,8 @@ class _QuizSetupSheetState extends State<QuizSetupSheet>
           child: Container(
             constraints: BoxConstraints(maxHeight: screenH * 0.90),
             decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+              color: AppTheme.surface,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               // ── Handle ───────────────────────────────────────
@@ -411,7 +412,10 @@ class _TournamentSetupSheetState extends State<TournamentSetupSheet>
   }
 
   bool get _canConfirm {
-    if (_useCustomTotal && _totalCtrl.text.trim().isEmpty) return false;
+    if (_useCustomTotal) {
+      final total = int.tryParse(_totalCtrl.text.trim());
+      if (total == null || total < 1 || total > 20) return false;
+    }
     if (_useCustomCategory && _categoryCtrl.text.trim().isEmpty) return false;
     return true;
   }
@@ -458,8 +462,8 @@ class _TournamentSetupSheetState extends State<TournamentSetupSheet>
           child: Container(
             constraints: BoxConstraints(maxHeight: screenH * 0.92),
             decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+              color: AppTheme.surface,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               // ── Handle ───────────────────────────────────────
@@ -673,7 +677,7 @@ class _SheetHeader extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(4),
             boxShadow: [
               BoxShadow(
                 color: glowColor.withValues(alpha: 0.40),
@@ -811,7 +815,7 @@ class _CategoryChipState extends State<_CategoryChip>
               end: Alignment.bottomRight,
             )
                 : null,
-            color: widget.selected ? null : const Color(0xFFF8FAFC),
+            color: widget.selected ? null : AppTheme.surface,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: widget.selected
@@ -919,7 +923,7 @@ class _DifficultyTileState extends State<_DifficultyTile>
             )
                 : null,
             color: widget.selected ? null : widget.bgColor,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(
               color: widget.selected
                   ? widget.darkColor.withValues(alpha: 0.60)
@@ -965,7 +969,7 @@ class _DifficultyTileState extends State<_DifficultyTile>
               Container(
                 width: 16, height: 2,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.60),
+                  color: AppTheme.surface.withValues(alpha: 0.60),
                   borderRadius: BorderRadius.circular(1),
                 ),
               ),
@@ -1107,8 +1111,8 @@ class _NumberPresetTileState extends State<_NumberPresetTile>
               end: Alignment.bottomCenter,
             )
                 : null,
-            color: widget.selected ? null : const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(14),
+            color: widget.selected ? null : AppTheme.surface,
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(
               color: widget.selected
                   ? AppTheme.warningBrown.withValues(alpha: 0.55)
@@ -1191,7 +1195,7 @@ class _CustomInput extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppTheme.primary.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(
           color: AppTheme.primary.withValues(alpha: 0.30),
           width: 1.5,
@@ -1281,7 +1285,7 @@ class _TournamentSummary extends StatelessWidget {
           AppTheme.warningAmber.withValues(alpha: 0.07),
           AppTheme.warning.withValues(alpha: 0.03),
         ]),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(
           color: AppTheme.warningAmber.withValues(alpha: 0.22),
           width: 1.5,
@@ -1332,98 +1336,22 @@ class _TournamentSummary extends StatelessWidget {
 }
 
 // ── Action Button ────────────────────────────────────────────
-class _ActionButton extends StatefulWidget {
+class _ActionButton extends StatelessWidget {
   final String label;
   final List<Color> gradient;
   final Color shadowColor;
   final bool enabled;
   final VoidCallback onTap;
-
-  const _ActionButton({
-    required this.label,
-    required this.gradient,
-    required this.shadowColor,
-    required this.enabled,
-    required this.onTap,
-  });
-
+  const _ActionButton({required this.label, required this.gradient,
+    required this.shadowColor, required this.enabled, required this.onTap});
   @override
-  State<_ActionButton> createState() => _ActionButtonState();
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: BrushButton(label: label, onPressed: enabled ? onTap : null,
+      color: gradient.first == AppTheme.error ? WD.brick : WD.sage),
+  );
 }
 
-class _ActionButtonState extends State<_ActionButton> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: widget.enabled ? (_) => setState(() => _pressed = true) : null,
-      onTapUp: widget.enabled ? (_) => setState(() => _pressed = false) : null,
-      onTapCancel: widget.enabled ? () => setState(() => _pressed = false) : null,
-      onTap: widget.enabled ? widget.onTap : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 90),
-        transform: Matrix4.translationValues(0, _pressed ? 3.0 : 0, 0),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: widget.enabled
-                ? widget.gradient
-                : [AppTheme.disabled, AppTheme.disabled],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: (!widget.enabled || _pressed)
-              ? []
-              : [
-            BoxShadow(
-              color: widget.shadowColor.withValues(alpha: 0.50),
-              blurRadius: 0,
-              offset: const Offset(0, 4),
-            ),
-            BoxShadow(
-              color: widget.gradient[0].withValues(alpha: 0.22),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Stack(children: [
-          // Shine
-          Positioned(
-            top: 0, left: 0, right: 0,
-            child: Container(
-              height: 14,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [
-                  Colors.white.withValues(alpha: widget.enabled ? 0.24 : 0.0),
-                  Colors.white.withValues(alpha: 0.0),
-                ], begin: Alignment.topCenter, end: Alignment.bottomCenter),
-                borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(16)),
-              ),
-            ),
-          ),
-          Center(
-            child: Text(
-              widget.label,
-              style: TextStyle(
-                fontWeight: FontWeight.w900,
-                fontSize: 15,
-                color: widget.enabled ? Colors.white : AppTheme.disabledText,
-                letterSpacing: 0.2,
-              ),
-            ),
-          ),
-        ]),
-      ),
-    );
-  }
-}
-
-// ── Max value input formatter ────────────────────────────────
 class _MaxValueFormatter extends TextInputFormatter {
   final int max;
   const _MaxValueFormatter(this.max);

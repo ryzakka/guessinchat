@@ -9,7 +9,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:guessinchat/screens/main/home_screen.dart';
+import 'package:guessinchat/screens/main/main_shell.dart';
 import 'package:guessinchat/app_theme.dart';
 
 // ─────────────────────────────────────────────────────────────
@@ -112,7 +112,7 @@ mixin HostControlsMixin<T extends StatefulWidget> on State<T> {
 
           if (mounted) {
             Navigator.pushReplacement(
-                context, MaterialPageRoute(builder: (_) => const HomeScreen()));
+                context, MaterialPageRoute(builder: (_) => const MainShell()));
           }
         },
       ),
@@ -159,8 +159,8 @@ mixin HostControlsMixin<T extends StatefulWidget> on State<T> {
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        backgroundColor: AppTheme.surface,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -228,10 +228,10 @@ mixin HostControlsMixin<T extends StatefulWidget> on State<T> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: AppTheme.surface,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                          color: const Color(0xFFE2E8F0), width: 1.5),
+                          color: AppTheme.border, width: 1.5),
                     ),
                     child: Row(children: [
                       Container(
@@ -300,7 +300,7 @@ mixin HostControlsMixin<T extends StatefulWidget> on State<T> {
                               horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [AppTheme.error, Color(0xFFB91C1C)],
+                              colors: [AppTheme.error, AppTheme.errorDark],
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                             ),
@@ -331,7 +331,7 @@ mixin HostControlsMixin<T extends StatefulWidget> on State<T> {
               child: TextButton(
                 onPressed: () => Navigator.pop(ctx),
                 style: TextButton.styleFrom(
-                  backgroundColor: const Color(0xFFF1F5F9),
+                  backgroundColor: AppTheme.surfaceSubtle,
                   foregroundColor: AppTheme.textSecondary,
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(
@@ -359,8 +359,8 @@ mixin HostControlsMixin<T extends StatefulWidget> on State<T> {
       context: context,
       builder: (ctx) => Dialog(
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28)),
-        backgroundColor: Colors.white,
+            borderRadius: BorderRadius.circular(8)),
+        backgroundColor: AppTheme.surface,
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -420,7 +420,7 @@ mixin HostControlsMixin<T extends StatefulWidget> on State<T> {
                 child: TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
                   style: TextButton.styleFrom(
-                    backgroundColor: const Color(0xFFF1F5F9),
+                    backgroundColor: AppTheme.surfaceSubtle,
                     foregroundColor: AppTheme.textSecondary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -471,8 +471,8 @@ class _HostMenuSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       child: Column(
@@ -582,7 +582,7 @@ class _HostMenuSheet extends StatelessWidget {
           HostMenuItem(
             emoji: '🚪',
             emojiColor: AppTheme.orange,
-            emojiBg: const Color(0xFFFFF7ED),
+            emojiBg: AppTheme.warningLight,
             shadowColor: const Color(0xFFC2410C),
             title: 'Keluarkan Pemain',
             subtitle: 'Pilih pemain yang akan dikick',
@@ -593,7 +593,7 @@ class _HostMenuSheet extends StatelessWidget {
             emoji: '🗑️',
             emojiColor: AppTheme.error,
             emojiBg: const Color(0xFFFEE2E2),
-            shadowColor: const Color(0xFFB91C1C),
+            shadowColor: AppTheme.errorDark,
             title: 'Hapus Ruangan',
             subtitle: 'Tutup ruangan untuk semua pemain',
             titleColor: AppTheme.error,
@@ -652,12 +652,12 @@ class _HostMenuItemState extends State<HostMenuItem> {
         transform: Matrix4.translationValues(0, _pressed ? 2.0 : 0, 0),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.surface,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: _pressed
                 ? widget.emojiColor.withValues(alpha: 0.35)
-                : const Color(0xFFE2E8F0),
+                : AppTheme.border,
             width: 1.5,
           ),
           boxShadow: _pressed
@@ -709,9 +709,9 @@ class _HostMenuItemState extends State<HostMenuItem> {
           Container(
             width: 30, height: 30,
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
+              color: AppTheme.surfaceSubtle,
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
+              border: Border.all(color: AppTheme.border, width: 1.5),
             ),
             child: const Icon(Icons.chevron_right_rounded,
                 color: AppTheme.textMuted, size: 17),
@@ -758,14 +758,14 @@ class _AppBarActionState extends State<AppBarAction> {
         decoration: BoxDecoration(
           color: _pressed
               ? (widget.activeColor?.withValues(alpha: 0.10) ??
-              const Color(0xFFEFF2F6))
-              : const Color(0xFFF5F7FA),
+              AppTheme.surfaceSubtle)
+              : AppTheme.surfaceAlt,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: _pressed
                 ? (widget.activeColor?.withValues(alpha: 0.35) ??
                 AppTheme.primary.withValues(alpha: 0.25))
-                : const Color(0xFFE2E8F0),
+                : AppTheme.border,
             width: 1.5,
           ),
           boxShadow: _pressed

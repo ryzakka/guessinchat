@@ -143,6 +143,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
   List<UserProfile> _players = [];
   bool _loading     = true;
   bool _refreshing  = false;
+  String? _loadError;
   bool _showAll     = false;
   String? _myId;
   Map<String, int> _prevRanks = {};
@@ -195,7 +196,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
 
   Future<void> _load({bool silent = false}) async {
     if (!mounted) return;
-    setState(() => silent ? _refreshing = true : _loading = true);
+    setState(() {
+      _loadError = null;
+      if (silent) { _refreshing = true; } else { _loading = true; }
+    });
     try {
       final raw = await _db.from('profiles').select()
           .order('total_score', ascending: false).limit(200);
@@ -212,7 +216,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
       });
       _autoTier(); _entryCtrl.forward(from: 0);
     } catch (_) {
-      if (mounted) setState(() { _loading = false; _refreshing = false; });
+      if (mounted) setState(() {
+        _loading = false;
+        _refreshing = false;
+        _loadError = 'Peringkat belum bisa dimuat. Periksa koneksi lalu coba lagi.';
+      });
     }
   }
 
@@ -299,10 +307,35 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: _loading ? _loader() : _body(),
+        body: _loading ? _loader()
+            : _loadError != null && _players.isEmpty ? _errorBody()
+            : Column(children: [
+              if (_loadError != null) MaterialBanner(
+                backgroundColor: WD.paperLight,
+                content: Text(_loadError!, style: WD.typed(size: 12)),
+                actions: [TextButton(onPressed: () => _load(silent: true), child: const Text('Coba lagi'))],
+              ),
+              Expanded(child: _body()),
+            ]),
       ),
     );
   }
+
+  Widget _errorBody() => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: PaperPanel(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('Arsip belum terbuka', style: WD.heading(size: 24)),
+          const SizedBox(height: 12),
+          Text(_loadError!, textAlign: TextAlign.center, style: WD.typed(size: 13)),
+          const SizedBox(height: 16),
+          BrushButton(label: 'Coba lagi', onPressed: () => _load()),
+        ])),
+      ),
+    ),
+  );
 
   Widget _loader() => SafeArea(
     child: Center(

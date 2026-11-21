@@ -5,6 +5,7 @@
 // Yang berubah hanya lapisan visual: meja kayu, formulir kertas,
 // foto berbingkai, stempel pangkat, buku catatan, dan tombol sapuan kuas.
 
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -39,6 +40,8 @@ class _ProfileScreenState extends State<ProfileScreen>
   late final AnimationController _entryAnim;
   late final AnimationController _barAnim;
   late final Animation<double> _barValue;
+  Timer? _entryTimer;
+  Timer? _barTimer;
 
   @override
   void initState() {
@@ -89,6 +92,8 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   @override
   void dispose() {
+    _entryTimer?.cancel();
+    _barTimer?.cancel();
     _realtimeChannel?.unsubscribe();
     _entryAnim.dispose();
     _barAnim.dispose();
@@ -128,7 +133,10 @@ class _ProfileScreenState extends State<ProfileScreen>
   Future<void> _loadProfile({bool isRefresh = false}) async {
     final userId = supabase.auth.currentUser?.id;
     if (userId == null) {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+        _entryAnim.forward();
+      }
       return;
     }
     try {
@@ -147,19 +155,24 @@ class _ProfileScreenState extends State<ProfileScreen>
           _isLoading = false;
         });
         if (!isRefresh) {
-          Future.delayed(
+          _entryTimer?.cancel();
+          _entryTimer = Timer(
             const Duration(milliseconds: 200),
-                () => _entryAnim.forward(),
+                () { if (mounted) _entryAnim.forward(); },
           );
         }
-        Future.delayed(
+        _barTimer?.cancel();
+        _barTimer = Timer(
           const Duration(milliseconds: 150),
-              () => _barAnim.forward(from: 0),
+              () { if (mounted) _barAnim.forward(from: 0); },
         );
       }
     } catch (e) {
       debugPrint('Gagal load profil: $e');
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+        _entryAnim.forward();
+      }
     }
   }
 
@@ -178,7 +191,6 @@ class _ProfileScreenState extends State<ProfileScreen>
       PageRouteBuilder(
         pageBuilder: (ctx, a, sec) => EditProfileScreen(
           profile: _profile!,
-          onProfileSaved: widget.onProfileSaved,
         ),
         transitionsBuilder: (ctx, anim, sec, child) => SlideTransition(
           position: Tween<Offset>(

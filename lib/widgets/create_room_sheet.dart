@@ -1402,13 +1402,14 @@ class _IconGrid extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(item.emoji, style: const TextStyle(fontSize: 20)),
+                Text(item.emoji, style: const TextStyle(fontSize: 20, height: 1)),
                 if (sel) ...[
                   const SizedBox(height: 2),
                   Text(
                     item.label,
                     style: TextStyle(
                       fontSize: 7,
+                      height: 1,
                       color: accent,
                       fontWeight: FontWeight.w700,
                     ),

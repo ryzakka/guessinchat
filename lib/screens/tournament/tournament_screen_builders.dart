@@ -23,6 +23,7 @@
 
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:guessinchat/app_theme.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/chat_message.dart';
@@ -31,8 +32,8 @@ import '../../models/chat_message.dart';
 const _kRed     = Color(0xFFDC2626);
 const _kRedDk   = Color(0xFF7F1D1D);
 const _kYellow  = Color(0xFFFBBF24);
-const _kYellDk  = Color(0xFFD97706);
-const _kGreen   = Color(0xFF10B981);
+const _kYellDk  = AppTheme.warning;
+const _kGreen   = AppTheme.success;
 const _kGreenDk = Color(0xFF065F46);
 
 Color _darken(Color c, [double a = 0.15]) {
@@ -107,7 +108,7 @@ class InfoCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.07),
+            color: AppTheme.surface.withValues(alpha: 0.07),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: _kYellow.withValues(alpha: 0.25))),
         child: Row(children: [
@@ -139,7 +140,7 @@ class InfoCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.09),
+                color: AppTheme.surface.withValues(alpha: 0.09),
                 borderRadius: BorderRadius.circular(8)),
             child: Text('${total}x', style: const TextStyle(
                 fontSize: 10, fontWeight: FontWeight.w800,
@@ -177,7 +178,7 @@ class PlayersCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
+          color: AppTheme.surface.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.white.withValues(alpha: 0.08))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -521,7 +522,7 @@ class ProgressBanner extends StatelessWidget {
         const SizedBox(height: 7),
         Stack(children: [
           Container(height: 5, decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.10),
+              color: AppTheme.surface.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(3))),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0.0, end: frac),
@@ -673,7 +674,7 @@ class _TournamentInputBarState extends State<TournamentInputBar> {
             duration: const Duration(milliseconds: 180),
             constraints: const BoxConstraints(maxHeight: 100),
             decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: _focused ? 0.09 : 0.06),
+                color: AppTheme.surface.withValues(alpha: _focused ? 0.09 : 0.06),
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(
                     color: _focused

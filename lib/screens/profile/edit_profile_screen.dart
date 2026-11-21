@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/user_profile.dart';
+import '../../services/profile_repository.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
 
@@ -476,67 +477,36 @@ class _State extends State<EditProfileScreen>
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final uid = _sb.auth.currentUser?.id;
     if (uid == null) {
-      _snack('❌ Sesi tidak ditemukan.');
+      _snack('Sesi tidak ditemukan.');
       return;
     }
     final name = _name.text.trim();
-    if (name.isEmpty) {
-      _snack('Nama tidak boleh kosong!');
-      return;
-    }
     if (name.length < 2) {
-      _snack('Nama minimal 2 karakter.');
+      _snack(name.isEmpty ? 'Nama tidak boleh kosong!' : 'Nama minimal 2 karakter.');
       return;
     }
-
+    // Capture one consistent draft before any asynchronous work starts.
+    final emoji = _emoji, color = _color, frame = _frameId, badge = _badgeId;
+    final tagline = _tagline.text.trim();
     setState(() => _saving = true);
-
     try {
-      await _sb.rpc(
-        'upsert_profile',
-        params: {
-          'p_user_id': uid,
-          'p_display_name': name,
-          'p_avatar_emoji': _emoji,
-          'p_avatar_color': _color,
-        },
+      final saved = await ProfileRepository(_sb).save(
+        userId: uid, displayName: name, avatarEmoji: emoji, avatarColor: color,
+        tagline: tagline, avatarFrame: frame, badgeId: badge,
       );
-      try {
-        await _sb
-            .from('profiles')
-            .update({
-          'tagline': _tagline.text.trim(),
-          'avatar_frame': _frameId,
-          'badge_id': _badgeId,
-        })
-            .eq('id', uid);
-      } catch (_) {}
-
-      final data = await _sb.from('profiles').select().eq('id', uid).single();
-      final saved = UserProfile.fromJson(data).withExtras(
-        tagline: _tagline.text.trim(),
-        avatarFrame: _frameId,
-        badgeId: _badgeId,
-      );
+      if (!mounted) return;
+      setState(() { _saving = false; _dirty = false; });
       widget.onProfileSaved?.call(saved);
-
-      if (mounted) {
-        setState(() {
-          _saving = false;
-          _dirty = false;
-        });
-        _snack('✅ Profil disimpan!');
-        await Future.delayed(const Duration(milliseconds: 700));
-        if (mounted) Navigator.pop(context, saved);
-      }
-    } catch (e) {
-      debugPrint('Gagal simpan: $e');
-      if (mounted) {
-        setState(() => _saving = false);
-        _snack('Gagal. Coba lagi.');
-      }
+      _snack('Profil disimpan!');
+      await Future.delayed(const Duration(milliseconds: 700));
+      if (mounted) Navigator.pop(context, saved);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      _snack(error is ProfileSaveException ? error.message : 'Gagal menyimpan profil. Coba lagi.');
     }
   }
 
@@ -584,9 +554,10 @@ class _State extends State<EditProfileScreen>
             child: LayoutBuilder(
               builder: (context, box) {
                 final wide = box.maxWidth >= _kDesktopBreakpoint;
-                return wide
-                    ? _buildWide(accent, fr, bd)
-                    : _buildNarrow(accent, fr, bd);
+                return AbsorbPointer(
+                  absorbing: _saving,
+                  child: wide ? _buildWide(accent, fr, bd) : _buildNarrow(accent, fr, bd),
+                );
               },
             ),
           ),
@@ -713,8 +684,9 @@ class _State extends State<EditProfileScreen>
           ),
         ),
       ),
-      const Spacer(),
-      Text('FORMULIR PERUBAHAN', style: WD.typed(size: 12, color: WD.paperDark)),
+      const SizedBox(width: 12),
+      Expanded(child: Text('FORMULIR PERUBAHAN', textAlign: TextAlign.end,
+        style: WD.typed(size: 12, color: WD.paperDark))),
     ],
   );
 
@@ -1123,6 +1095,7 @@ class _State extends State<EditProfileScreen>
     return ListenableBuilder(
       listenable: ctrl,
       builder: (_, __) => TextField(
+        key: ValueKey(ctrl == _name ? 'profile-name-input' : 'profile-tagline-input'),
         controller: ctrl,
         maxLength: max,
         style: WD.hand(size: 26),

@@ -15,7 +15,7 @@
 //   KeyHint          → petunjuk tombol (A Pilih, B Kembali)
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'app_fonts.dart';
 
 abstract class WD {
   // Warna
@@ -38,25 +38,29 @@ abstract class WD {
     double size = 18,
     Color color = text,
     FontWeight weight = FontWeight.w600,
-  }) =>
-      GoogleFonts.barlowCondensed(
-        fontSize: size,
-        color: color,
-        fontWeight: weight,
-        letterSpacing: 0.3,
-      );
+  }) => TextStyle(
+    fontFamily: AppFonts.heading,
+    fontSize: size,
+    color: color,
+    fontWeight: weight,
+    letterSpacing: 0.3,
+  );
 
   // Teks formulir: mesin ketik
-  static TextStyle typed({double size = 13, Color color = text}) =>
-      GoogleFonts.specialElite(fontSize: size, color: color, height: 1.45);
+  static TextStyle typed({double size = 13, Color color = text}) => TextStyle(
+    fontFamily: AppFonts.typed,
+    fontSize: size,
+    color: color,
+    height: 1.45,
+  );
 
   // Catatan tangan
-  static TextStyle hand({double size = 20, Color color = ink}) =>
-      GoogleFonts.caveat(
-        fontSize: size,
-        color: color,
-        fontWeight: FontWeight.w600,
-      );
+  static TextStyle hand({double size = 20, Color color = ink}) => TextStyle(
+    fontFamily: AppFonts.hand,
+    fontSize: size,
+    color: color,
+    fontWeight: FontWeight.w600,
+  );
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -80,10 +84,7 @@ class WoodBackground extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: RadialGradient(
           radius: 1.1,
-          colors: [
-            Colors.transparent,
-            Colors.black.withValues(alpha: 0.45),
-          ],
+          colors: [Colors.transparent, Colors.black.withValues(alpha: 0.45)],
           stops: const [0.55, 1],
         ),
       ),
@@ -139,9 +140,16 @@ class SectionHeading extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       const Expanded(child: Divider(color: WD.edge, thickness: 1.2)),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Text(label, style: WD.heading(size: 17)),
+      Flexible(
+        flex: 4,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: WD.heading(size: 17),
+          ),
+        ),
       ),
       const Expanded(child: Divider(color: WD.edge, thickness: 1.2)),
     ],
@@ -194,19 +202,33 @@ class FolderTabBar extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: [
-      for (var i = 0; i < labels.length; i++)
-        Expanded(
-          child: _FolderTab(
-            label: labels[i],
-            icon: icons[i],
-            selected: i == selectedIndex,
-            onTap: () => onSelected(i),
-          ),
-        ),
-    ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final width = MediaQuery.textScalerOf(
+        context,
+      ).scale(76).clamp(76.0, double.infinity);
+      final tabs = Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 0; i < labels.length; i++)
+            Expanded(
+              child: _FolderTab(
+                label: labels[i],
+                icon: icons[i],
+                selected: i == selectedIndex,
+                onTap: () => onSelected(i),
+              ),
+            ),
+        ],
+      );
+      if (labels.length > 3 && box.maxWidth < labels.length * width) {
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(width: labels.length * width, child: tabs),
+        );
+      }
+      return tabs;
+    },
   );
 }
 
@@ -225,6 +247,8 @@ class _FolderTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const radius = BorderRadius.vertical(top: Radius.circular(10));
+    final height = (MediaQuery.textScalerOf(context).scale(14) * 1.4 + 32)
+        .clamp(52.0, double.infinity);
     return Semantics(
       button: true,
       selected: selected,
@@ -242,7 +266,8 @@ class _FolderTab extends StatelessWidget {
             onTap: onTap,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 160),
-              height: selected ? 54 : 46,
+              height: height + (selected ? 6 : 0),
+              padding: const EdgeInsets.symmetric(vertical: 6),
               alignment: Alignment.center,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -252,10 +277,12 @@ class _FolderTab extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: WD.heading(
-                      size: 14,
-                      color: selected ? WD.ink : WD.textMuted,
-                    ),
+                    style: WD
+                        .heading(
+                          size: 14,
+                          color: selected ? WD.ink : WD.textMuted,
+                        )
+                        .copyWith(height: 1.2),
                   ),
                 ],
               ),
@@ -286,41 +313,29 @@ class BrushButton extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    enabled: onPressed != null,
-    label: label,
-    child: Opacity(
-      opacity: onPressed == null ? 0.5 : 1,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onPressed,
-        child: CustomPaint(
-          painter: _BrushPainter(color),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52, minWidth: 160),
-            child: Padding(
-              padding:
-              const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, size: 20, color: WD.text),
-                    const SizedBox(width: 8),
-                  ],
-                  Flexible(
-                    child: Text(
-                      label,
-                      overflow: TextOverflow.ellipsis,
-                      style: WD.hand(size: 22, color: WD.text),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+  Widget build(BuildContext context) => Opacity(
+    opacity: onPressed == null ? 0.5 : 1,
+    child: CustomPaint(
+      painter: _BrushPainter(color),
+      child: TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          foregroundColor: WD.text,
+          minimumSize: const Size(160, 52),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+          textStyle: WD.hand(size: 22),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20),
+              const SizedBox(width: 8),
+            ],
+            Flexible(child: Text(label, textAlign: TextAlign.center)),
+          ],
         ),
       ),
     ),
@@ -376,8 +391,11 @@ class PaperStripButton extends StatelessWidget {
           SizedBox(
             width: 22,
             child: selected
-                ? const Icon(Icons.play_arrow_rounded,
-                color: WD.paperLight, size: 24)
+                ? const Icon(
+                    Icons.play_arrow_rounded,
+                    color: WD.paperLight,
+                    size: 24,
+                  )
                 : null,
           ),
           Expanded(
@@ -424,8 +442,12 @@ class PaperStripButton extends StatelessWidget {
 
 /// Petunjuk tombol di pojok, mis. (A) Pilih.
 class KeyHint extends StatelessWidget {
-  const KeyHint(this.keyLabel, this.label,
-      {super.key, this.color = WD.sageDark});
+  const KeyHint(
+    this.keyLabel,
+    this.label, {
+    super.key,
+    this.color = WD.sageDark,
+  });
   final String keyLabel, label;
   final Color color;
 

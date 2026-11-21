@@ -225,9 +225,9 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
           snapSizes: const [0.75, 0.93],
           builder: (_, scrollCtrl) => Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
+              color: AppTheme.surface,
               borderRadius:
-              const BorderRadius.vertical(top: Radius.circular(32)),
+              const BorderRadius.vertical(top: Radius.circular(10)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.14),
@@ -316,7 +316,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
           ),
           child: Stack(children: [
             // Shine overlay
@@ -334,7 +334,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                     end: Alignment.bottomCenter,
                   ),
                   borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(32)),
+                      top: Radius.circular(10)),
                 ),
               ),
             ),
@@ -368,7 +368,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                 child: Container(
                   width: 32, height: 32,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.20),
+                    color: AppTheme.surface.withValues(alpha: 0.20),
                     shape: BoxShape.circle,
                     border: Border.all(
                         color: Colors.white.withValues(alpha: 0.30), width: 1),
@@ -386,7 +386,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                 padding:
                 const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.20),
+                  color: AppTheme.surface.withValues(alpha: 0.20),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                       color: Colors.white.withValues(alpha: 0.30), width: 1),
@@ -457,7 +457,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                 Container(
                   width: 98, height: 98,
                   decoration: const BoxDecoration(
-                    color: Colors.white,
+                    color: AppTheme.surface,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -551,9 +551,9 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppTheme.border, width: 1.5),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -578,7 +578,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                 progress:
                 accuracy != null ? (acc / 100) * _ringAnim.value : 0,
                 color: ringColor,
-                trackColor: const Color(0xFFE8EDF4),
+                trackColor: AppTheme.border,
               ),
               child: Center(
                 child: Column(
@@ -756,7 +756,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
           Container(
             width: 52, height: 52,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
+              color: AppTheme.surface.withValues(alpha: 0.18),
               shape: BoxShape.circle,
               border: Border.all(
                   color: Colors.white.withValues(alpha: 0.25), width: 1.5),
@@ -809,10 +809,10 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(8),
         border:
-        Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
+        Border.all(color: AppTheme.border, width: 1.5),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -828,12 +828,12 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
             gradient: LinearGradient(
               colors: [
                 AppTheme.surfaceSubtle,
-                const Color(0xFFE2E8F0),
+                AppTheme.border,
               ],
             ),
             shape: BoxShape.circle,
             border: Border.all(
-                color: const Color(0xFFCBD5E1), width: 1.5),
+                color: AppTheme.border, width: 1.5),
           ),
           child:
           const Center(child: Text('👤', style: TextStyle(fontSize: 34))),
@@ -1030,7 +1030,7 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
             color: color.withValues(alpha: 0.20), width: 1.5),

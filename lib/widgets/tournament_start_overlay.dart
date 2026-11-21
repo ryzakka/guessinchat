@@ -251,7 +251,7 @@ class _TournamentStartOverlayState extends State<TournamentStartOverlay>
                               child: const Text(
                                 'Ketuk untuk melewati intro',
                                 style: TextStyle(
-                                  color: Colors.white70,
+                                  color: Color(0xB3F3EEDF),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.3,
@@ -276,7 +276,7 @@ class _TournamentStartOverlayState extends State<TournamentStartOverlay>
   static Color _difficultyColor(String key) {
     switch (key.toLowerCase()) {
       case 'sulit':
-        return const Color(0xFFFF4A6A);
+        return AppTheme.error;
       case 'sedang':
         return const Color(0xFFFFB547);
       default:
@@ -319,7 +319,7 @@ class _HeroEmblem extends StatelessWidget {
                   gradient: RadialGradient(
                     colors: [
                       accent.withValues(alpha: 0.48),
-                      const Color(0xFF9B5CFF).withValues(alpha: 0.22),
+                      AppTheme.quizGoldDeep.withValues(alpha: 0.22),
                       Colors.transparent,
                     ],
                   ),
@@ -332,14 +332,14 @@ class _HeroEmblem extends StatelessWidget {
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
                     colors: [
-                      Colors.white.withValues(alpha: 0.96),
+                      AppTheme.surface.withValues(alpha: 0.96),
                       accent.withValues(alpha: 0.28),
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.72),
+                    color: AppTheme.surface.withValues(alpha: 0.72),
                     width: 2.2,
                   ),
                   boxShadow: [
@@ -386,16 +386,16 @@ class _TitleBlock extends StatelessWidget {
               ShaderMask(
                 shaderCallback: (rect) => LinearGradient(
                   colors: [
-                    Colors.white,
+                    AppTheme.surface,
                     const Color(0xFFFFE08A),
-                    Color.lerp(const Color(0xFF7DD3FC), const Color(0xFFFFFFFF), ambient)!,
+                    Color.lerp(AppTheme.quizGold, AppTheme.surface, ambient)!,
                   ],
                 ).createShader(rect),
                 child: Text(
                   'TURNAMEN DIMULAI',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppTheme.surface,
                     fontSize: compact ? 20 : 34,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.4,
@@ -409,7 +409,7 @@ class _TitleBlock extends StatelessWidget {
                 'Semua pemain masuk arena. Jangan berkedip.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.76),
+                  color: AppTheme.surface.withValues(alpha: 0.76),
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -451,7 +451,7 @@ class _InfoChips extends StatelessWidget {
           runSpacing: 10,
           children: [
             _Chip(icon: '🎯', label: '$totalQuestions soal', accent: accent),
-            _Chip(icon: '🧭', label: categoryLabel, accent: const Color(0xFF55D7FF)),
+            _Chip(icon: '🧭', label: categoryLabel, accent: AppTheme.quizGold),
             _Chip(icon: '⚡', label: difficultyLabel, accent: accent),
           ],
         ),
@@ -472,7 +472,7 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.10),
+        color: AppTheme.surface.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: accent.withValues(alpha: 0.45)),
         boxShadow: [
@@ -491,7 +491,7 @@ class _Chip extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              color: Colors.white,
+              color: AppTheme.surface,
               fontSize: 13,
               fontWeight: FontWeight.w900,
             ),
@@ -549,7 +549,7 @@ class _StartBackdropPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final fade = progress.clamp(0.0, 1.0);
-    canvas.drawRect(rect, Paint()..color = const Color(0xFF061B24).withValues(alpha: 0.92 * fade));
+    canvas.drawRect(rect, Paint()..color = AppTheme.podiumBg.withValues(alpha: 0.92 * fade));
 
     final dx = math.sin(ambient * math.pi * 2) * 0.25;
     final bg = Paint()
@@ -558,8 +558,8 @@ class _StartBackdropPainter extends CustomPainter {
         end: Alignment(1, 0.95),
         colors: [
           accent.withValues(alpha: 0.40 * fade),
-          const Color(0xFF7C3AED).withValues(alpha: 0.24 * fade),
-          const Color(0xFF0EA5E9).withValues(alpha: 0.22 * fade),
+          AppTheme.primaryLight.withValues(alpha: 0.24 * fade),
+          AppTheme.sky.withValues(alpha: 0.22 * fade),
           Colors.transparent,
         ],
       ).createShader(rect);
@@ -575,7 +575,7 @@ class _StartBackdropPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2
-          ..color = Colors.white.withValues(alpha: 0.08 * fade * (1 - t)),
+          ..color = AppTheme.surface.withValues(alpha: 0.08 * fade * (1 - t)),
       );
     }
   }
@@ -679,11 +679,11 @@ class _StartSpark {
 
   factory _StartSpark.make(math.Random rng) {
     const palette = [
-      Color(0xFFFFFFFF),
-      Color(0xFFFFD166),
-      Color(0xFF55D7FF),
-      Color(0xFFFF6B9D),
-      Color(0xFF7CFFB2),
+      AppTheme.surface,
+      AppTheme.quizGold,
+      AppTheme.quizGold,
+      AppTheme.error,
+      AppTheme.onlineLight,
     ];
     return _StartSpark(
       angle: rng.nextDouble() * math.pi * 2,
@@ -718,12 +718,12 @@ class _StartConfetti {
 
   factory _StartConfetti.make(math.Random rng) {
     const palette = [
-      Color(0xFFFFD166),
-      Color(0xFF55D7FF),
-      Color(0xFFFF6B9D),
-      Color(0xFF7CFFB2),
-      Color(0xFFB794F4),
-      Color(0xFFFFFFFF),
+      AppTheme.quizGold,
+      AppTheme.quizGold,
+      AppTheme.error,
+      AppTheme.onlineLight,
+      AppTheme.primaryLight,
+      AppTheme.surface,
     ];
     return _StartConfetti(
       x: rng.nextDouble(),

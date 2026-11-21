@@ -356,9 +356,9 @@ class _CinematicResultCard extends StatelessWidget {
     final y = (1.0 - enter) * 36 - (1.0 - hold) * 28;
     final shake = correct ? 0.0 : math.sin(progress * math.pi * 18) * (1.0 - progress).clamp(0.0, 1.0) * 14;
 
-    final primary = correct ? const Color(0xFF21D19F) : const Color(0xFFFF4A6A);
-    final secondary = correct ? const Color(0xFF55D7FF) : const Color(0xFFFFB14A);
-    final dark = correct ? const Color(0xFF063D36) : const Color(0xFF4A1020);
+    final primary = correct ? AppTheme.success : AppTheme.error;
+    final secondary = correct ? AppTheme.quizGold : AppTheme.warningAmber;
+    final dark = correct ? AppTheme.successMid : AppTheme.errorDark;
 
     return Opacity(
       opacity: opacity,
@@ -387,7 +387,7 @@ class _CinematicResultCard extends StatelessWidget {
                 width: 250,
                 padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(34),
+                  borderRadius: BorderRadius.circular(8),
                   image: DecorationImage(
                     image: AssetImage(correct ? GameAssets.dimWeave : GameAssets.wornWeave),
                     fit: BoxFit.cover, opacity: 0.08,
@@ -396,7 +396,7 @@ class _CinematicResultCard extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Colors.white.withValues(alpha: 0.96),
+                      AppTheme.surface.withValues(alpha: 0.96),
                       primary.withValues(alpha: 0.17),
                       secondary.withValues(alpha: 0.12),
                     ],
@@ -458,7 +458,7 @@ class _CinematicResultCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFF1C2),
+                          color: AppTheme.warningLight,
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(color: const Color(0xFFF5B73B).withValues(alpha: 0.45)),
                         ),
@@ -467,7 +467,7 @@ class _CinematicResultCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFF8A4A04),
+                            color: AppTheme.warningBrown,
                           ),
                         ),
                       ),
@@ -527,12 +527,12 @@ class _ScoreTokenLayer extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999),
                       gradient: LinearGradient(
                         colors: isCorrect
-                            ? [const Color(0xFF18C98C), const Color(0xFF49C8FF)]
-                            : [const Color(0xFFFF4A6A), const Color(0xFFFFB14A)],
+                            ? [AppTheme.onlineLight, AppTheme.quizGold]
+                            : [AppTheme.error, AppTheme.warningAmber],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: (isCorrect ? const Color(0xFF18C98C) : const Color(0xFFFF4A6A))
+                          color: (isCorrect ? AppTheme.onlineLight : AppTheme.error)
                               .withValues(alpha: 0.36),
                           blurRadius: 22,
                           offset: const Offset(0, 9),
@@ -547,7 +547,7 @@ class _ScoreTokenLayer extends StatelessWidget {
                         Text(
                           token.text,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AppTheme.surface,
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 0.4,
@@ -599,14 +599,14 @@ class _StreakBanner extends StatelessWidget {
               borderRadius: BorderRadius.circular(22),
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFFFFB347),
-                  const Color(0xFFFF5F6D),
-                  Color.lerp(const Color(0xFF7C3AED), const Color(0xFFFFB347), ambient)!,
+                  AppTheme.quizGold,
+                  AppTheme.error,
+                  Color.lerp(AppTheme.primaryLight, AppTheme.quizGold, ambient)!,
                 ],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFF5F6D).withValues(alpha: 0.36),
+                  color: AppTheme.error.withValues(alpha: 0.36),
                   blurRadius: 30,
                   offset: const Offset(0, 12),
                 ),
@@ -623,7 +623,7 @@ class _StreakBanner extends StatelessWidget {
                     label,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppTheme.surface,
                       fontSize: 15.5,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 0.2,
@@ -634,7 +634,7 @@ class _StreakBanner extends StatelessWidget {
                 Text(
                   '${event.streak}x',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppTheme.surface,
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                   ),
@@ -662,8 +662,8 @@ class _FlashAndAuroraPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final main = isCorrect ? const Color(0xFF20D8A4) : const Color(0xFFFF4266);
-    final second = isCorrect ? const Color(0xFF47C7FF) : const Color(0xFFFFB044);
+    final main = isCorrect ? AppTheme.onlineLight : AppTheme.error;
+    final second = isCorrect ? AppTheme.quizGold : AppTheme.warningAmber;
 
     final flash = progress < 0.4
         ? math.sin(progress / 0.4 * math.pi).clamp(0.0, 1.0)
@@ -741,7 +741,7 @@ class _ParticleBurstPainter extends CustomPainter {
       final len = size.shortestSide * (0.20 + 0.28 * t);
       final p1 = center + Offset(math.cos(angle), math.sin(angle)) * (24 + 28 * t);
       final p2 = center + Offset(math.cos(angle), math.sin(angle)) * len;
-      rayPaint.color = (isCorrect ? const Color(0xFF8DFFDE) : const Color(0xFFFFA3B5))
+      rayPaint.color = (isCorrect ? AppTheme.successLight : AppTheme.errorLight)
           .withValues(alpha: 0.18 * fade);
       canvas.drawLine(p1, p2, rayPaint);
     }
@@ -887,26 +887,26 @@ class _ScoreToken {
 }
 
 const _correctPalette = [
-  Color(0xFF25E6A7),
-  Color(0xFF65D9FF),
+  AppTheme.onlineLight,
+  AppTheme.quizGold,
   Color(0xFFFFF176),
-  Color(0xFFFFFFFF),
+  AppTheme.surface,
 ];
 
 const _wrongPalette = [
-  Color(0xFFFF4A6A),
-  Color(0xFFFF8A4A),
-  Color(0xFFFFD166),
-  Color(0xFFFFFFFF),
+  AppTheme.error,
+  AppTheme.orangeLight,
+  AppTheme.quizGold,
+  AppTheme.surface,
 ];
 
 const _confettiPalette = [
-  Color(0xFF25E6A7),
-  Color(0xFF65D9FF),
-  Color(0xFFFFD166),
-  Color(0xFFFF6B9D),
-  Color(0xFF9B5CFF),
-  Color(0xFFFFFFFF),
+  AppTheme.onlineLight,
+  AppTheme.quizGold,
+  AppTheme.quizGold,
+  AppTheme.error,
+  AppTheme.quizGoldDeep,
+  AppTheme.surface,
 ];
 
 double _easeOutCubic(double t) {

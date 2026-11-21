@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../shared/quiz_constants.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/theme/war_diary_theme.dart';
 
 const double _kDesktopBreakpoint = 850.0;
 
@@ -135,45 +136,12 @@ class QuizSheet extends StatelessWidget {
             : const SizedBox.shrink();
 
         // Tombol Konfirmasi
-        final confirmButton = GestureDetector(
-          onTap: () {
-            HapticFeedback.lightImpact();
-            onConfirm();
-          },
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [btnColor, darkColor],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: darkColor.withValues(alpha: 0.50),
-                  blurRadius: 0,
-                  offset: const Offset(0, 4),
-                ),
-                BoxShadow(
-                  color: btnColor.withValues(alpha: 0.22),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: Center(
-              child: Text(
-                btnLabel,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
+        final confirmButton = SizedBox(
+          width: double.infinity,
+          child: BrushButton(
+            label: btnLabel, onPressed: onConfirm,
+            color: btnColor == AppTheme.error ? WD.brick : WD.sage,
+            icon: Icons.play_arrow_rounded,
           ),
         );
 
@@ -187,8 +155,8 @@ class QuizSheet extends StatelessWidget {
                   top: 40,
                 ), // Margin atas jika dimunculkan sebagai modal
                 decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+                  color: AppTheme.surface,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -207,7 +175,7 @@ class QuizSheet extends StatelessWidget {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(4),
                               boxShadow: [
                                 BoxShadow(
                                   color: darkColor.withValues(alpha: 0.45),
@@ -312,8 +280,8 @@ class QuizSheet extends StatelessWidget {
                     : MediaQuery.sizeOf(context).height * 0.88,
               ),
               decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                color: AppTheme.surface,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -342,7 +310,7 @@ class QuizSheet extends StatelessWidget {
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(4),
                             boxShadow: [
                               BoxShadow(
                                 color: darkColor.withValues(alpha: 0.45),
@@ -409,7 +377,7 @@ class QuizSheet extends StatelessWidget {
                     padding: EdgeInsets.fromLTRB(
                         20, 12, 20, 16 + MediaQuery.paddingOf(context).bottom),
                     decoration: const BoxDecoration(
-                      color: Colors.white,
+                      color: AppTheme.surface,
                       border: Border(top: BorderSide(color: AppTheme.border)),
                     ),
                     child: confirmButton,
@@ -483,12 +451,12 @@ class _SChip extends StatelessWidget {
           end: Alignment.bottomCenter,
         )
             : null,
-        color: selected ? null : const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
+        color: selected ? null : AppTheme.surface,
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(
           color: selected
               ? dark.withValues(alpha: 0.55)
-              : const Color(0xFFE2E8F0),
+              : AppTheme.border,
           width: 1.5,
         ),
         boxShadow: selected
@@ -553,12 +521,12 @@ class _SDiffCard extends StatelessWidget {
           end: Alignment.bottomCenter,
         )
             : null,
-        color: selected ? null : const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(16),
+        color: selected ? null : AppTheme.surface,
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(
           color: selected
               ? dark.withValues(alpha: 0.55)
-              : const Color(0xFFE2E8F0),
+              : AppTheme.border,
           width: 1.5,
         ),
         boxShadow: selected
@@ -656,12 +624,12 @@ class _SCountPicker extends StatelessWidget {
                     end: Alignment.bottomCenter,
                   )
                       : null,
-                  color: sel ? null : const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12),
+                  color: sel ? null : AppTheme.surface,
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(
                     color: sel
                         ? dark.withValues(alpha: 0.55)
-                        : const Color(0xFFE2E8F0),
+                        : AppTheme.border,
                     width: 1.5,
                   ),
                   boxShadow: sel
@@ -715,12 +683,12 @@ class _SCountPicker extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: count > 1
                       ? activeColor.withValues(alpha: 0.10)
-                      : const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(12),
+                      : AppTheme.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(
                     color: count > 1
                         ? activeColor.withValues(alpha: 0.30)
-                        : const Color(0xFFE2E8F0),
+                        : AppTheme.border,
                   ),
                 ),
                 child: Center(
@@ -775,7 +743,7 @@ class _SCountPicker extends StatelessWidget {
                 height: 42,
                 decoration: BoxDecoration(
                   color: activeColor.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(4),
                   border: Border.all(
                     color: activeColor.withValues(alpha: 0.30),
                   ),

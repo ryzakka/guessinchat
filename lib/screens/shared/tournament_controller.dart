@@ -212,7 +212,7 @@ const _kBg        = Color(0xFF07090F);   // hitam kebiruan
 const _kSurf      = Color(0xFF0F1420);   // kartu surface
 const _kSurfAlt   = Color(0xFF141B2D);   // surface terang sedikit
 const _kBorder    = Color(0xFF1F2A40);   // border halus
-const _kGold      = Color(0xFFFBBF24);   // emas juara
+const _kGold      = AppTheme.quizGold;   // emas juara
 const _kGoldDk    = Color(0xFF92400E);
 const _kSilver    = Color(0xFFCBD5E1);   // perak
 const _kSilverDk  = Color(0xFF475569);
@@ -250,7 +250,7 @@ String _rankTagline(int rank) => switch (rank) {
 // Warna avatar deterministic
 Color _avColor(String name) {
   const cols = [
-    Color(0xFF3B82F6), Color(0xFF10B981), Color(0xFFF59E0B),
+    Color(0xFF3B82F6), AppTheme.onlineLight, AppTheme.warningAmber,
     Color(0xFFEF4444), Color(0xFF8B5CF6), Color(0xFFEC4899),
     Color(0xFF14B8A6), Color(0xFFF97316), Color(0xFF6366F1),
     Color(0xFF06B6D4), Color(0xFF84CC16), Color(0xFFE11D48),
@@ -271,7 +271,7 @@ Color _darken(Color c, [double a = 0.20]) {
 
 // Medal palettes: [light, mid, dark, glow]
 const _kMedPal = [
-  [Color(0xFFFFE566), Color(0xFFFBBF24), Color(0xFF92400E), Color(0xFFFDE68A)], // 1st
+  [Color(0xFFFFE566), AppTheme.quizGold, Color(0xFF92400E), Color(0xFFFDE68A)], // 1st
   [Color(0xFFE2E8F0), Color(0xFFCBD5E1), Color(0xFF475569), Color(0xFFF1F5F9)], // 2nd
   [Color(0xFFE09252), Color(0xFFCD7F32), Color(0xFF78350F), Color(0xFFEDB77A)], // 3rd
 ];
@@ -550,7 +550,7 @@ class _AppBar extends StatelessWidget {
           child: Container(
             width: 40, height: 40,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: AppTheme.surface.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: _kBorder),
             ),
@@ -581,7 +581,7 @@ class _AppBar extends StatelessWidget {
               SizedBox(width: 6),
               Text('HASIL TURNAMEN',
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900,
-                      color: Colors.white, letterSpacing: 1.0,
+                      color: AppTheme.surface, letterSpacing: 1.0,
                       decoration: TextDecoration.none)),
             ]),
           ),
@@ -754,7 +754,7 @@ class _PodiumStage extends StatelessWidget {
                             ),
                             child: Center(child: Text(_initials(name),
                                 style: TextStyle(
-                                    color: Colors.white,
+                                    color: AppTheme.surface,
                                     fontSize: isFirst ? 26 : 17,
                                     fontWeight: FontWeight.w900,
                                     decoration: TextDecoration.none))),
@@ -776,7 +776,7 @@ class _PodiumStage extends StatelessWidget {
                                     style: TextStyle(
                                         fontSize: isFirst ? 11.5 : 10,
                                         fontWeight: FontWeight.w800,
-                                        color: Colors.white.withValues(
+                                        color: AppTheme.surface.withValues(
                                             alpha: 0.92),
                                         decoration: TextDecoration.none,
                                         shadows: [Shadow(
@@ -896,8 +896,8 @@ class _StagePainter extends CustomPainter {
       canvas.drawPath(gPath, Paint()
         ..shader = LinearGradient(
           colors: [
-            Colors.white.withValues(alpha: 0.10),
-            Colors.white.withValues(alpha: 0.0),
+            AppTheme.surface.withValues(alpha: 0.10),
+            AppTheme.surface.withValues(alpha: 0.0),
           ],
           begin: Alignment.topCenter, end: Alignment.bottomCenter,
         ).createShader(Rect.fromLTWH(x0, yTop, cw, glossH)));
@@ -907,7 +907,7 @@ class _StagePainter extends CustomPainter {
         canvas.drawLine(
           Offset(x1, yTop), Offset(x1, h),
           Paint()
-            ..color = Colors.white.withValues(alpha: 0.06)
+            ..color = AppTheme.surface.withValues(alpha: 0.06)
             ..strokeWidth = 1,
         );
       }
@@ -980,7 +980,7 @@ class _PersonalCard extends StatelessWidget {
                   end: Alignment.bottomRight),
               shape: BoxShape.circle,
               border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.20), width: 2),
+                  color: AppTheme.surface.withValues(alpha: 0.20), width: 2),
               boxShadow: [BoxShadow(color: dark.withValues(alpha: 0.55),
                   blurRadius: 0, offset: const Offset(0, 3))],
             ),
@@ -1000,7 +1000,7 @@ class _PersonalCard extends StatelessWidget {
               ),
               child: Center(child: Text(_initials(name),
                   style: const TextStyle(fontSize: 9,
-                      fontWeight: FontWeight.w900, color: Colors.white,
+                      fontWeight: FontWeight.w900, color: AppTheme.surface,
                       decoration: TextDecoration.none))),
             ),
           ),
@@ -1025,10 +1025,10 @@ class _PersonalCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: AppTheme.surface.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.10)),
+                    color: AppTheme.surface.withValues(alpha: 0.10)),
               ),
               child: Text(tagline,
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600,
@@ -1098,7 +1098,7 @@ class _LeaderboardHeader extends StatelessWidget {
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.06),
+          color: AppTheme.surface.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: _kBorder),
         ),
@@ -1193,18 +1193,18 @@ class _PlayerRowState extends State<_PlayerRow>
                   colors: [_kTealLt, _kTealDk])
                   : null,
               color: widget.isMe ? null
-                  : Colors.white.withValues(alpha: 0.06),
+                  : AppTheme.surface.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(9),
               border: Border.all(
                   color: widget.isMe
                       ? _kTealDk.withValues(alpha: 0.40)
-                      : Colors.white.withValues(alpha: 0.09)),
+                      : AppTheme.surface.withValues(alpha: 0.09)),
             ),
             child: Center(child: Text('$rank',
                 style: TextStyle(fontSize: 11,
                     fontWeight: FontWeight.w900,
                     color: widget.isMe
-                        ? Colors.white
+                        ? AppTheme.surface
                         : _kText.withValues(alpha: 0.55),
                     decoration: TextDecoration.none))),
           ),
@@ -1221,12 +1221,12 @@ class _PlayerRowState extends State<_PlayerRow>
                 end: Alignment.bottomRight),
             shape: BoxShape.circle,
             border: Border.all(
-                color: Colors.white.withValues(alpha: 0.15), width: 1.5),
+                color: AppTheme.surface.withValues(alpha: 0.15), width: 1.5),
             boxShadow: [BoxShadow(color: _darken(av).withValues(alpha: 0.45),
                 blurRadius: 0, offset: const Offset(0, 2))],
           ),
           child: Center(child: Text(_initials(widget.name),
-              style: const TextStyle(color: Colors.white, fontSize: 13,
+              style: const TextStyle(color: AppTheme.surface, fontSize: 13,
                   fontWeight: FontWeight.w900,
                   decoration: TextDecoration.none))),
         ),
@@ -1262,12 +1262,12 @@ class _PlayerRowState extends State<_PlayerRow>
                 final animRatio = CurvedAnimation(
                     parent: _barCtrl, curve: Curves.easeOutCubic).value;
                 final barColor = isTop3 ? accent
-                    : widget.isMe ? _kTeal : Colors.white30;
+                    : widget.isMe ? _kTeal : Color(0x4DF3EEDF);
 
                 return Stack(children: [
                   Container(height: 5,
                       decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: AppTheme.surface.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(3))),
                   FractionallySizedBox(
                     widthFactor: (ratio * animRatio).clamp(0.0, 1.0),
@@ -1301,7 +1301,7 @@ class _PlayerRowState extends State<_PlayerRow>
                   decoration: TextDecoration.none)),
           Text('pts',
               style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w600,
-                  color: Colors.white.withValues(alpha: 0.28),
+                  color: AppTheme.surface.withValues(alpha: 0.28),
                   decoration: TextDecoration.none)),
         ]),
       ]),
@@ -1369,7 +1369,7 @@ class _StatDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
       width: 1, height: 38,
-      color: Colors.white.withValues(alpha: 0.08));
+      color: AppTheme.surface.withValues(alpha: 0.08));
 }
 
 class _StatCell extends StatelessWidget {
@@ -1432,7 +1432,7 @@ class _ReturnBtnState extends State<_ReturnBtn> {
           ),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-              color: Colors.white.withValues(alpha: 0.14), width: 1.0),
+              color: AppTheme.surface.withValues(alpha: 0.14), width: 1.0),
           boxShadow: _down ? [] : [
             const BoxShadow(color: _kTealDk,
                 blurRadius: 0, offset: Offset(0, 4)),
@@ -1448,8 +1448,8 @@ class _ReturnBtnState extends State<_ReturnBtn> {
               height: 12,
               decoration: BoxDecoration(
                 gradient: LinearGradient(colors: [
-                  Colors.white.withValues(alpha: 0.18),
-                  Colors.white.withValues(alpha: 0.0),
+                  AppTheme.surface.withValues(alpha: 0.18),
+                  AppTheme.surface.withValues(alpha: 0.0),
                 ], begin: Alignment.topCenter, end: Alignment.bottomCenter),
                 borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(18)),
@@ -1463,7 +1463,7 @@ class _ReturnBtnState extends State<_ReturnBtn> {
               SizedBox(width: 9),
               Text('Kembali ke Ruang',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900,
-                      color: Colors.white,
+                      color: AppTheme.surface,
                       decoration: TextDecoration.none)),
             ],
           )),
@@ -1519,7 +1519,7 @@ class _StarPainter extends CustomPainter {
     for (final s in stars) {
       final phase = (s[3] + t * 0.25) % 1.0;
       final a = 0.03 + (math.sin(phase * math.pi * 2 + s[0] * 8) * 0.5 + 0.5) * 0.08;
-      paint.color = Colors.white.withValues(alpha: a.clamp(0.0, 1.0));
+      paint.color = AppTheme.surface.withValues(alpha: a.clamp(0.0, 1.0));
       canvas.drawCircle(
           Offset(s[0] * size.width, s[1] * size.height), s[2], paint);
     }
@@ -1550,7 +1550,7 @@ class _Confetto {
 }
 
 const _kConfPal = [
-  Color(0xFFFBBF24), Color(0xFFF472B6), Color(0xFF34D399),
+  AppTheme.quizGold, Color(0xFFF472B6), Color(0xFF34D399),
   Color(0xFF60A5FA), Color(0xFFA78BFA), Color(0xFFFB923C),
   Color(0xFF2B9AA1), Color(0xFFEF4444), Color(0xFFFFFFFF),
   Color(0xFFFDE68A), Color(0xFF6EE7B7),

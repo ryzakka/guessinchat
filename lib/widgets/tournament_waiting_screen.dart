@@ -25,14 +25,15 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:guessinchat/app_theme.dart';
+import '../services/presence_status.dart';
 
 // ── Tema warna ruang tunggu ───────────────────────────────────
-const _kRed    = Color(0xFFDC2626);
-const _kRedDk  = Color(0xFF991B1B);
-const _kYellow = Color(0xFFFBBF24);
-const _kYellDk = Color(0xFFD97706);
-const _kGreen  = Color(0xFF10B981);
-const _kBg     = Color(0xFF130808);
+const _kRed    = AppTheme.error;
+const _kRedDk  = AppTheme.errorDark;
+const _kYellow = AppTheme.quizGold;
+const _kYellDk = AppTheme.quizGoldDeep;
+const _kGreen  = AppTheme.onlineLight;
+const _kBg     = AppTheme.podiumBg;
 const _kPanel  = Color(0x14FFFFFF);
 const _kBorder = Color(0x1AFFFFFF);
 
@@ -124,7 +125,7 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
   // ── Helpers presence ─────────────────────────────────────────
   Color _avatarColor(String name) {
     const cols = [
-      Color(0xFFDC2626), Color(0xFFF59E0B), Color(0xFF10B981),
+      AppTheme.error, AppTheme.warningAmber, AppTheme.onlineLight,
       Color(0xFF3B82F6), Color(0xFF8B5CF6), Color(0xFFEC4899),
       Color(0xFF14B8A6), Color(0xFFF97316),
     ];
@@ -137,14 +138,8 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
     return name.isNotEmpty ? name[0].toUpperCase() : '?';
   }
 
-  List<Map<String, dynamic>> _active(List<Map<String, dynamic>> list) {
-    final cutoff = DateTime.now()
-        .subtract(const Duration(seconds: 45))
-        .toIso8601String();
-    return list
-        .where((r) => (r['last_seen'] as String? ?? '').compareTo(cutoff) >= 0)
-        .toList();
-  }
+  List<Map<String, dynamic>> _active(List<Map<String, dynamic>> list) =>
+      activePresenceRows(list);
 
   bool _canStart(List<Map<String, dynamic>> active) =>
       active.length >= 2 && active.every((r) => r['is_ready'] == true);
@@ -184,7 +179,7 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
         return Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [_kBg, Color(0xFF1E0808), Color(0xFF1A0D00)],
+              colors: [_kBg, AppTheme.podiumBgMid, AppTheme.podiumBgAlt],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
@@ -265,6 +260,8 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
       pulseAnim:  _readyPulseCtrl,
     );
 
+    if (widget.messagesStream == null) return playersPane;
+
     final chatPane = _ChatPane(
       roomCode:       widget.roomCode,
       myName:         widget.myName,
@@ -305,8 +302,8 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
       '🧠 Logika', '🌏 Geografi', '🎨 Seni', '🚀 Luar Angkasa',
     ];
     const diffs = [
-      ('mudah',  '⭐', 'Mudah',  Color(0xFF10B981)),
-      ('sedang', '⚡', 'Sedang', Color(0xFFF59E0B)),
+      ('mudah',  '⭐', 'Mudah',  AppTheme.onlineLight),
+      ('sedang', '⚡', 'Sedang', AppTheme.warningAmber),
       ('sulit',  '🔥', 'Sulit',  Color(0xFFEF4444)),
     ];
 
@@ -332,7 +329,7 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
             Container(
               width: 36, height: 4,
               decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: Color(0x3DF3EEDF),
                   borderRadius: BorderRadius.circular(2)),
             ),
             const SizedBox(height: 14),
@@ -343,7 +340,7 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
                 SizedBox(width: 8),
                 Text('Atur Turnamen Berikutnya',
                     style: TextStyle(fontSize: 15,
-                        fontWeight: FontWeight.w800, color: Colors.white)),
+                        fontWeight: FontWeight.w800, color: AppTheme.surface)),
               ]),
             ),
             Flexible(child: ListView(
@@ -361,7 +358,7 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
                         color: selDiff == d.$1
-                            ? d.$4.withValues(alpha: 0.20) : Colors.white10,
+                            ? d.$4.withValues(alpha: 0.20) : Color(0x1AF3EEDF),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                             color: selDiff == d.$1 ? d.$4 : Colors.transparent,
@@ -372,7 +369,7 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
                         const SizedBox(height: 4),
                         Text(d.$3, style: TextStyle(fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: selDiff == d.$1 ? d.$4 : Colors.white54)),
+                            color: selDiff == d.$1 ? d.$4 : Color(0x8AF3EEDF))),
                       ]),
                     ),
                   ),
@@ -394,7 +391,7 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
                         decoration: BoxDecoration(
                           color: sel
                               ? _kYellow.withValues(alpha: 0.18)
-                              : Colors.white10,
+                              : Color(0x1AF3EEDF),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                               color: sel
@@ -403,7 +400,7 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
                         ),
                         child: Text(cat, style: TextStyle(fontSize: 12,
                             fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
-                            color: sel ? _kYellow : Colors.white70)),
+                            color: sel ? _kYellow : Color(0xB3F3EEDF))),
                       ),
                     );
                   }).toList(),
@@ -429,7 +426,7 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
                     child: const Center(
                       child: Text('✅ Simpan',
                           style: TextStyle(fontSize: 15,
-                              fontWeight: FontWeight.w800, color: Colors.white)),
+                              fontWeight: FontWeight.w800, color: AppTheme.surface)),
                     ),
                   ),
                 ),
@@ -463,121 +460,62 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (String diffEmoji, Color diffColor) = switch (difficulty) {
-      'sulit'  => ('🔥', const Color(0xFFEF4444)),
-      'sedang' => ('⚡', const Color(0xFFF59E0B)),
-      _        => ('⭐', const Color(0xFF10B981)),
+    final (diffLabel, diffColor) = switch (difficulty) {
+      'sulit' => ('Sulit', AppTheme.errorLight),
+      'sedang' => ('Sedang', AppTheme.quizGold),
+      _ => ('Mudah', AppTheme.onlineLight),
     };
-
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(18),
+        color: AppTheme.surface.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: _kBorder, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: _kYellow.withValues(alpha: 0.08),
-            blurRadius: 20, spreadRadius: -4,
-          ),
-        ],
       ),
-      child: Row(children: [
-        // Trophy mengambang kecil
-        AnimatedBuilder(
-          animation: floatAnim,
-          builder: (_, child) => Transform.translate(
-            offset: Offset(0, -2 + floatAnim.value * 3),
-            child: child,
+      child: LayoutBuilder(builder: (context, box) {
+        final title = Row(children: [
+          AnimatedBuilder(
+            animation: floatAnim,
+            builder: (_, child) => Transform.translate(
+              offset: Offset(0, -2 + floatAnim.value * 3), child: child),
+            child: const Icon(Icons.emoji_events_outlined, color: _kYellow, size: 32),
           ),
-          child: AnimatedBuilder(
-            animation: pulseAnim,
-            builder: (_, child) => Container(
-              width: 38, height: 38,
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('ARENA TURNAMEN', style: TextStyle(
+              fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.surface)),
+            Text('Kode: $roomCode', style: const TextStyle(fontSize: 12, color: AppTheme.quizGold)),
+          ])),
+        ]);
+        final info = Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onEdit,
+            borderRadius: BorderRadius.circular(4),
+            child: Container(
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                gradient: const RadialGradient(
-                    colors: [Color(0xFFFBBF24), Color(0xFFD97706)]),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: _kYellow.withValues(
-                        alpha: 0.25 + pulseAnim.value * 0.25),
-                    blurRadius: 12 + pulseAnim.value * 8,
-                  ),
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: _kYellow.withValues(alpha: 0.3))),
+              child: Row(children: [
+                Expanded(child: Text(category.isEmpty ? 'Kategori belum dipilih' : category,
+                  maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, color: AppTheme.surface))),
+                const SizedBox(width: 8),
+                Text(diffLabel, style: TextStyle(fontSize: 12, color: diffColor, fontWeight: FontWeight.w700)),
+                if (onEdit != null) ...[
+                  const SizedBox(width: 8), const Icon(Icons.edit_outlined, size: 16, color: _kYellow),
                 ],
-              ),
-              child: const Center(
-                  child: Text('🏆', style: TextStyle(fontSize: 18))),
-            ),
-          ),
-        ),
-
-        const SizedBox(width: 10),
-
-        // Judul + kode ruangan
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('ARENA TURNAMEN',
-              style: TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w900,
-                  color: Colors.white, letterSpacing: 1.2)),
-          Text('Kode: $roomCode',
-              style: TextStyle(
-                  fontSize: 10, fontWeight: FontWeight.w600,
-                  color: Colors.white.withValues(alpha: 0.45),
-                  letterSpacing: 0.5)),
-        ]),
-
-        const Spacer(),
-
-        // Info kategori + difficulty
-        GestureDetector(
-          onTap: onEdit,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.07),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                  color: _kYellow.withValues(alpha: 0.25), width: 1),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(
-                category.isNotEmpty
-                    ? category.split(' ').first
-                    : '❓',
-                style: const TextStyle(fontSize: 14),
-              ),
-              const SizedBox(width: 6),
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(
-                  category.isNotEmpty
-                      ? category.split(' ').skip(1).join(' ')
-                      : 'Belum diset',
-                  style: TextStyle(
-                      fontSize: 10, fontWeight: FontWeight.w700,
-                      color: Colors.white.withValues(alpha: 0.80)),
-                ),
-                Row(children: [
-                  Text(diffEmoji, style: const TextStyle(fontSize: 9)),
-                  const SizedBox(width: 3),
-                  Text(
-                    difficulty[0].toUpperCase() + difficulty.substring(1),
-                    style: TextStyle(
-                        fontSize: 9, fontWeight: FontWeight.w700,
-                        color: diffColor),
-                  ),
-                ]),
               ]),
-              if (isHost && onEdit != null) ...[
-                const SizedBox(width: 6),
-                Icon(Icons.edit_rounded,
-                    size: 12, color: _kYellow.withValues(alpha: 0.60)),
-              ],
-            ]),
+            ),
           ),
-        ),
-      ]),
+        );
+        if (box.maxWidth < 600) {
+          return Column(mainAxisSize: MainAxisSize.min, children: [title, const SizedBox(height: 10), info]);
+        }
+        return Row(children: [Expanded(child: title), const SizedBox(width: 20), Expanded(child: info)]);
+      }),
     );
   }
 }
@@ -625,7 +563,7 @@ class _PlayersPane extends StatelessWidget {
             const Text('Pemain',
                 style: TextStyle(
                     fontSize: 12, fontWeight: FontWeight.w800,
-                    color: Colors.white)),
+                    color: AppTheme.surface)),
             const Spacer(),
             // Badge siap X/Y
             AnimatedBuilder(
@@ -637,12 +575,12 @@ class _PlayersPane extends StatelessWidget {
                   color: allReady
                       ? _kGreen.withValues(
                       alpha: 0.15 + pulseAnim.value * 0.10)
-                      : Colors.white.withValues(alpha: 0.08),
+                      : AppTheme.surface.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: allReady
                         ? _kGreen.withValues(alpha: 0.5)
-                        : Colors.white24,
+                        : Color(0x3DF3EEDF),
                     width: 1,
                   ),
                   boxShadow: allReady
@@ -660,7 +598,7 @@ class _PlayersPane extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
-                      color: allReady ? _kGreen : Colors.white54),
+                      color: allReady ? _kGreen : Color(0x8AF3EEDF)),
                 ),
               ),
             ),
@@ -675,7 +613,7 @@ class _PlayersPane extends StatelessWidget {
             child: Stack(children: [
               Container(
                   height: 4,
-                  color: Colors.white.withValues(alpha: 0.08)),
+                  color: AppTheme.surface.withValues(alpha: 0.08)),
               AnimatedFractionallySizedBox(
                 duration: const Duration(milliseconds: 500),
                 curve: Curves.easeOutCubic,
@@ -702,22 +640,22 @@ class _PlayersPane extends StatelessWidget {
         Expanded(
           child: players.isEmpty
               ? Center(
-            child: Column(
+            child: SingleChildScrollView(child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text('👻',
                     style: TextStyle(
                         fontSize: 28,
-                        color: Colors.white
+                        color: AppTheme.surface
                             .withValues(alpha: 0.20))),
                 const SizedBox(height: 6),
                 Text('Belum ada pemain',
                     style: TextStyle(
                         fontSize: 12,
-                        color: Colors.white
+                        color: AppTheme.surface
                             .withValues(alpha: 0.30))),
               ],
-            ),
+            )),
           )
               : _PlayerGrid(
             players:    players,
@@ -835,14 +773,14 @@ class _PlayerTileState extends State<_PlayerTile>
         decoration: BoxDecoration(
           color: widget.ready
               ? _kGreen.withValues(alpha: 0.12)
-              : Colors.white.withValues(alpha: 0.05),
+              : AppTheme.surface.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: widget.isMe
                 ? _kYellow.withValues(alpha: 0.55)
                 : widget.ready
                 ? _kGreen.withValues(alpha: 0.40)
-                : Colors.white.withValues(alpha: 0.10),
+                : AppTheme.surface.withValues(alpha: 0.10),
             width: widget.isMe ? 1.8 : 1.0,
           ),
           boxShadow: widget.ready
@@ -884,7 +822,7 @@ class _PlayerTileState extends State<_PlayerTile>
                   child: Text(widget.initials,
                       style: const TextStyle(
                           fontSize: 13, fontWeight: FontWeight.w900,
-                          color: Colors.white)),
+                          color: AppTheme.surface)),
                 ),
               ),
               // Status dot
@@ -897,7 +835,7 @@ class _PlayerTileState extends State<_PlayerTile>
                     color: widget.ready ? _kGreen : const Color(0xFF374151),
                     shape: BoxShape.circle,
                     border: Border.all(
-                        color: const Color(0xFF1E0808), width: 2),
+                        color: AppTheme.podiumBgMid, width: 2),
                     boxShadow: widget.ready
                         ? [
                       BoxShadow(
@@ -913,7 +851,7 @@ class _PlayerTileState extends State<_PlayerTile>
                       style: TextStyle(
                           fontSize: widget.ready ? 7 : 10,
                           fontWeight: FontWeight.w900,
-                          color: Colors.white,
+                          color: AppTheme.surface,
                           height: 1.0),
                     ),
                   ),
@@ -931,7 +869,7 @@ class _PlayerTileState extends State<_PlayerTile>
                 widget.isMe ? FontWeight.w800 : FontWeight.w600,
                 color: widget.isMe
                     ? _kYellow
-                    : Colors.white.withValues(alpha: 0.80)),
+                    : AppTheme.surface.withValues(alpha: 0.80)),
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             maxLines: 1,
@@ -947,7 +885,7 @@ class _PlayerTileState extends State<_PlayerTile>
               decoration: BoxDecoration(
                 color: widget.ready
                     ? _kGreen.withValues(alpha: 0.20)
-                    : Colors.white.withValues(alpha: 0.06),
+                    : AppTheme.surface.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
@@ -957,7 +895,7 @@ class _PlayerTileState extends State<_PlayerTile>
                     fontWeight: FontWeight.w700,
                     color: widget.ready
                         ? _kGreen
-                        : Colors.white.withValues(alpha: 0.35)),
+                        : AppTheme.surface.withValues(alpha: 0.35)),
               ),
             ),
           ),
@@ -1007,13 +945,13 @@ class _ChatPane extends StatelessWidget {
               decoration: const BoxDecoration(
                   color: _kGreen, shape: BoxShape.circle,
                   boxShadow: [BoxShadow(
-                      color: Color(0xFF10B981), blurRadius: 5)]),
+                      color: AppTheme.onlineLight, blurRadius: 5)]),
             ),
             const SizedBox(width: 7),
             const Text('Obrolan Ruangan',
                 style: TextStyle(
                     fontSize: 12, fontWeight: FontWeight.w800,
-                    color: Colors.white)),
+                    color: AppTheme.surface)),
             const Spacer(),
             Text('LIVE',
                 style: TextStyle(
@@ -1069,23 +1007,23 @@ class _ChatPane extends StatelessWidget {
               child: Container(
                 height: 38,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.07),
+                  color: AppTheme.surface.withValues(alpha: 0.07),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.12)),
+                      color: AppTheme.surface.withValues(alpha: 0.12)),
                 ),
                 child: TextField(
                   controller: chatCtrl,
                   enabled: canSend,
                   style: const TextStyle(
-                      fontSize: 13, color: Colors.white),
+                      fontSize: 13, color: AppTheme.surface),
                   decoration: InputDecoration(
                     hintText: canSend
                         ? 'Tulis pesan...'
                         : 'Obrolan tidak tersedia',
                     hintStyle: TextStyle(
                         fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.30)),
+                        color: AppTheme.surface.withValues(alpha: 0.30)),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 10),
@@ -1111,7 +1049,7 @@ class _ChatPane extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight)
                       : null,
-                  color: canSend ? null : Colors.white12,
+                  color: canSend ? null : Color(0x1FF3EEDF),
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: canSend
                       ? [BoxShadow(
@@ -1125,12 +1063,12 @@ class _ChatPane extends StatelessWidget {
                       ? const SizedBox(
                       width: 16, height: 16,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white))
+                          strokeWidth: 2, color: AppTheme.surface))
                       : Icon(Icons.send_rounded,
                       size: 16,
                       color: canSend
-                          ? Colors.white
-                          : Colors.white30),
+                          ? AppTheme.surface
+                          : Color(0x4DF3EEDF)),
                 ),
               ),
             ),
@@ -1148,16 +1086,16 @@ class _NoChatPlaceholder extends StatelessWidget {
       Text('💬',
           style: TextStyle(
               fontSize: 26,
-              color: Colors.white.withValues(alpha: 0.15))),
+              color: AppTheme.surface.withValues(alpha: 0.15))),
       const SizedBox(height: 6),
       Text('Belum ada obrolan',
           style: TextStyle(
               fontSize: 11,
-              color: Colors.white.withValues(alpha: 0.25))),
+              color: AppTheme.surface.withValues(alpha: 0.25))),
       Text('Mulai percakapan!',
           style: TextStyle(
               fontSize: 10,
-              color: Colors.white.withValues(alpha: 0.18))),
+              color: AppTheme.surface.withValues(alpha: 0.18))),
     ]),
   );
 }
@@ -1179,9 +1117,9 @@ class _ChatBubble extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 3),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.06),
+          color: AppTheme.surface.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+          border: Border.all(color: AppTheme.surface.withValues(alpha: 0.10)),
         ),
         child: Row(children: [
           const Text('🤖', style: TextStyle(fontSize: 11)),
@@ -1190,7 +1128,7 @@ class _ChatBubble extends StatelessWidget {
             child: Text(text,
                 style: TextStyle(
                     fontSize: 11,
-                    color: Colors.white.withValues(alpha: 0.50),
+                    color: AppTheme.surface.withValues(alpha: 0.50),
                     fontStyle: FontStyle.italic)),
           ),
         ]),
@@ -1218,7 +1156,7 @@ class _ChatBubble extends StatelessWidget {
                   sender.isNotEmpty ? sender[0].toUpperCase() : '?',
                   style: const TextStyle(
                       fontSize: 9, fontWeight: FontWeight.w900,
-                      color: Colors.white),
+                      color: AppTheme.surface),
                 ),
               ),
             ),
@@ -1253,7 +1191,7 @@ class _ChatBubble extends StatelessWidget {
                         : null,
                     color: isMe
                         ? null
-                        : Colors.white.withValues(alpha: 0.10),
+                        : AppTheme.surface.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(12),
                       topRight: const Radius.circular(12),
@@ -1275,8 +1213,8 @@ class _ChatBubble extends StatelessWidget {
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: isMe
-                              ? Colors.white
-                              : Colors.white.withValues(alpha: 0.85))),
+                              ? AppTheme.surface
+                              : AppTheme.surface.withValues(alpha: 0.85))),
                 ),
               ],
             ),
@@ -1288,7 +1226,7 @@ class _ChatBubble extends StatelessWidget {
 
   Color _senderColor(String name) {
     const cols = [
-      Color(0xFFDC2626), Color(0xFFF59E0B), Color(0xFF10B981),
+      AppTheme.error, AppTheme.warningAmber, AppTheme.onlineLight,
       Color(0xFF3B82F6), Color(0xFF8B5CF6), Color(0xFFEC4899),
       Color(0xFF14B8A6), Color(0xFFF97316),
     ];
@@ -1323,7 +1261,7 @@ class _ActionBar extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: AppTheme.surface.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _kBorder),
       ),
@@ -1341,7 +1279,7 @@ class _ActionBar extends StatelessWidget {
                       : '⏳  Menunggu semua siap ($readyCount/$totalCount)',
                   style: TextStyle(
                       fontSize: 11,
-                      color: Colors.white.withValues(alpha: 0.45),
+                      color: AppTheme.surface.withValues(alpha: 0.45),
                       fontWeight: FontWeight.w500),
                 ),
               ],
@@ -1415,7 +1353,7 @@ class _ReadyBtnState extends State<_ReadyBtn>
           decoration: BoxDecoration(
             gradient: widget.isReady
                 ? const LinearGradient(
-                colors: [Color(0xFF065F46), _kGreen],
+                colors: [AppTheme.successMid, _kGreen],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight)
                 : const LinearGradient(
@@ -1449,7 +1387,7 @@ class _ReadyBtnState extends State<_ReadyBtn>
                 widget.isReady ? 'Siap!' : 'Tandai Siap',
                 style: const TextStyle(
                     fontSize: 14, fontWeight: FontWeight.w800,
-                    color: Colors.white),
+                    color: AppTheme.surface),
               ),
             ]),
           ),
@@ -1517,12 +1455,12 @@ class _StartBtnState extends State<_StartBtn>
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight)
                   : null,
-              color: widget.canStart ? null : Colors.white.withValues(alpha: 0.06),
+              color: widget.canStart ? null : AppTheme.surface.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(14),
               border: widget.canStart
                   ? null
                   : Border.all(
-                  color: Colors.white.withValues(alpha: 0.12)),
+                  color: AppTheme.surface.withValues(alpha: 0.12)),
               boxShadow: widget.canStart
                   ? [
                 BoxShadow(
@@ -1552,8 +1490,8 @@ class _StartBtnState extends State<_StartBtn>
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                     color: widget.canStart
-                        ? Colors.white
-                        : Colors.white.withValues(alpha: 0.28)),
+                        ? AppTheme.surface
+                        : AppTheme.surface.withValues(alpha: 0.28)),
               ),
             ]),
           ),
@@ -1612,9 +1550,9 @@ class _FP {
         radius = 1.5 + rng.nextDouble() * 5.0,
         maxAlpha = 0.03 + rng.nextDouble() * 0.08,
         color = i % 4 == 0
-            ? const Color(0xFFFBBF24)
+            ? AppTheme.quizGold
             : i % 4 == 1
-            ? const Color(0xFFDC2626)
+            ? AppTheme.error
             : i % 4 == 2
             ? const Color(0xFFF97316)
             : const Color(0xFFB45309);
@@ -1630,7 +1568,7 @@ class _SheetLabel extends StatelessWidget {
   Widget build(BuildContext context) => Text(text,
       style: const TextStyle(
           fontSize: 10, fontWeight: FontWeight.w800,
-          color: Colors.white38, letterSpacing: 1.2));
+          color: Color(0x61F3EEDF), letterSpacing: 1.2));
 }
 
 Color _darken(Color c, [double a = 0.15]) {

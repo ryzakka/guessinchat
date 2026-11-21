@@ -262,17 +262,17 @@ class _RacePanel extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(34),
+        borderRadius: BorderRadius.circular(8),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Colors.white.withValues(alpha: 0.96),
+            AppTheme.surface.withValues(alpha: 0.96),
             const Color(0xFFEFFBFF),
             const Color(0xFFFFF7E7),
           ],
         ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.86), width: 1.5),
+        border: Border.all(color: AppTheme.surface.withValues(alpha: 0.86), width: 1.5),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF0F766E).withValues(alpha: 0.26),
@@ -287,7 +287,7 @@ class _RacePanel extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(34),
+        borderRadius: BorderRadius.circular(8),
         child: Stack(
           children: [
             Positioned.fill(
@@ -388,13 +388,13 @@ class _Header extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFFFD166), Color(0xFFFF8A4A)],
+                  colors: [AppTheme.quizGold, AppTheme.orangeLight],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFFF8A4A).withValues(alpha: 0.32),
+                    color: AppTheme.orangeLight.withValues(alpha: 0.32),
                     blurRadius: 18,
                     offset: const Offset(0, 9),
                   ),
@@ -410,7 +410,7 @@ class _Header extends StatelessWidget {
                   Text(
                     hasRankUp ? 'Klasemen Berguncang!' : 'Klasemen Sementara',
                     style: const TextStyle(
-                      color: Color(0xFF0F172A),
+                      color: AppTheme.textDark,
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
                       letterSpacing: -0.4,
@@ -452,7 +452,7 @@ class _Header extends StatelessWidget {
           child: Container(
             height: 10,
             decoration: BoxDecoration(
-              color: const Color(0xFFE2E8F0),
+              color: AppTheme.border,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Align(
@@ -462,7 +462,7 @@ class _Header extends StatelessWidget {
                 child: Container(
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Color(0xFF20D8A4), Color(0xFF49C8FF), Color(0xFFFFD166)],
+                      colors: [AppTheme.onlineLight, AppTheme.quizGold, AppTheme.quizGold],
                     ),
                   ),
                 ),
@@ -518,7 +518,7 @@ class _RaceRow extends StatelessWidget {
             gradient: LinearGradient(
               colors: entry.isMe
                   ? [const Color(0xFFECFEFF), const Color(0xFFE0F2FE)]
-                  : [Colors.white.withValues(alpha: 0.94), Colors.white.withValues(alpha: 0.74)],
+                  : [AppTheme.surface.withValues(alpha: 0.94), AppTheme.surface.withValues(alpha: 0.74)],
             ),
             border: Border.all(
               color: entry.isMe
@@ -551,18 +551,18 @@ class _RaceRow extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: const Color(0xFF0F172A),
+                              color: AppTheme.textDark,
                               fontSize: 14.5,
                               fontWeight: entry.isMe ? FontWeight.w900 : FontWeight.w800,
                             ),
                           ),
                         ),
                         if (movedUp)
-                          _MovePill(label: '↑ ${previousRank! - rank}', color: const Color(0xFF16A34A))
+                          _MovePill(label: '↑ ${previousRank! - rank}', color: AppTheme.success)
                         else if (movedDown)
-                          _MovePill(label: '↓ ${rank - previousRank!}', color: const Color(0xFFEF4444))
+                          _MovePill(label: '↓ ${rank - previousRank!}', color: AppTheme.error)
                         else if (delta > 0)
-                            const _MovePill(label: '+', color: Color(0xFF0EA5E9)),
+                            const _MovePill(label: '+', color: AppTheme.sky),
                       ],
                     ),
                     const SizedBox(height: 7),
@@ -571,7 +571,7 @@ class _RaceRow extends StatelessWidget {
                       child: Container(
                         height: 8,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE2E8F0),
+                          color: AppTheme.border,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Align(
@@ -582,8 +582,8 @@ class _RaceRow extends StatelessWidget {
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: rank <= 3
-                                      ? [rankColor, const Color(0xFFFFD166)]
-                                      : [AppTheme.primary, const Color(0xFF55D7FF)],
+                                      ? [rankColor, AppTheme.quizGold]
+                                      : [AppTheme.primary, AppTheme.quizGold],
                                 ),
                               ),
                             ),
@@ -601,7 +601,7 @@ class _RaceRow extends StatelessWidget {
                   Text(
                     '${entry.score}',
                     style: const TextStyle(
-                      color: Color(0xFF0F172A),
+                      color: AppTheme.textDark,
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
                       letterSpacing: -0.4,
@@ -611,7 +611,7 @@ class _RaceRow extends StatelessWidget {
                     Text(
                       '+$delta',
                       style: const TextStyle(
-                        color: Color(0xFF16A34A),
+                        color: AppTheme.success,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w900,
                       ),
@@ -620,7 +620,7 @@ class _RaceRow extends StatelessWidget {
                     const Text(
                       'poin',
                       style: TextStyle(
-                        color: Color(0xFF94A3B8),
+                        color: AppTheme.textMuted,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -639,7 +639,7 @@ class _RaceRow extends StatelessWidget {
       case 1:
         return const Color(0xFFFFB020);
       case 2:
-        return const Color(0xFF94A3B8);
+        return AppTheme.textMuted;
       case 3:
         return const Color(0xFFB45309);
       default:
@@ -678,7 +678,7 @@ class _RankBadge extends StatelessWidget {
         child: Text(
           rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : '$rank',
           style: TextStyle(
-            color: Colors.white,
+            color: AppTheme.surface,
             fontSize: rank <= 3 ? 20 : 15,
             fontWeight: FontWeight.w900,
           ),
@@ -740,9 +740,9 @@ class _RaceBackdropPainter extends CustomPainter {
           begin: Alignment(-1 + dx, -1),
           end: Alignment(1, 1),
           colors: [
-            const Color(0xFF20D8A4).withValues(alpha: 0.30 * fade),
-            const Color(0xFF49C8FF).withValues(alpha: 0.18 * fade),
-            const Color(0xFFFFD166).withValues(alpha: 0.12 * fade),
+            AppTheme.onlineLight.withValues(alpha: 0.30 * fade),
+            AppTheme.quizGold.withValues(alpha: 0.18 * fade),
+            AppTheme.quizGold.withValues(alpha: 0.12 * fade),
             Colors.transparent,
           ],
         ).createShader(rect),
@@ -758,7 +758,7 @@ class _RaceBackdropPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.1
-          ..color = Colors.white.withValues(alpha: 0.075 * fade * (1 - t)),
+          ..color = AppTheme.surface.withValues(alpha: 0.075 * fade * (1 - t)),
       );
     }
   }
@@ -817,7 +817,7 @@ class _PanelShimmerPainter extends CustomPainter {
           end: Alignment.centerRight,
           colors: [
             Colors.transparent,
-            Colors.white.withValues(alpha: 0.22),
+            AppTheme.surface.withValues(alpha: 0.22),
             Colors.transparent,
           ],
           stops: const [0.38, 0.50, 0.62],
@@ -860,11 +860,11 @@ class _RaceSpark {
 
   factory _RaceSpark.make(math.Random rng) {
     const palette = [
-      Color(0xFF20D8A4),
-      Color(0xFF49C8FF),
-      Color(0xFFFFD166),
-      Color(0xFFFF6B9D),
-      Color(0xFFFFFFFF),
+      AppTheme.onlineLight,
+      AppTheme.quizGold,
+      AppTheme.quizGold,
+      AppTheme.error,
+      AppTheme.surface,
     ];
     return _RaceSpark(
       angle: rng.nextDouble() * math.pi * 2,
