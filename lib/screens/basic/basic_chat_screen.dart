@@ -21,14 +21,13 @@ import 'basic_chat_widgets.dart';
 import 'basic_quiz_sheet.dart';
 import '../shared/host_controls.dart';
 import '../shared/player_profile_sheet.dart';
-import '../shared/quiz_constants.dart';
 import '../shared/quiz_controller.dart';
 import '../shared/game_feature_service.dart';
 import '../shared/quiz_setup_sheets.dart';
 import '../shared/room_panel.dart';
 import 'basic_screen_builders.dart';
 import 'package:guessinchat/app_theme.dart';
-import 'package:guessinchat/screens/main/home_screen.dart';
+import 'package:guessinchat/screens/main/main_shell.dart';
 
 const double _kDesktopBreakpoint = 960.0;
 
@@ -241,7 +240,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => const HomeScreen(),
+        pageBuilder: (_, __, ___) => const MainShell(),
         transitionDuration: Duration.zero,
       ),
     );

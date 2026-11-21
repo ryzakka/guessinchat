@@ -12,7 +12,8 @@ void main() async {
 
   await Supabase.initialize(
     url: 'https://ipdmcaaqktqfidnquxkc.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwZG1jYWFxa3RxZmlkbnF1eGtjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxNDkwMDEsImV4cCI6MjA4NzcyNTAwMX0.dfXLvHC3nxYRJ7O5IKBzrXPA76CgkfWiPiA8ZL0kb98',
+    anonKey:
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwZG1jYWFxa3RxZmlkbnF1eGtjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxNDkwMDEsImV4cCI6MjA4NzcyNTAwMX0.dfXLvHC3nxYRJ7O5IKBzrXPA76CgkfWiPiA8ZL0kb98',
   );
 
   final supabase = Supabase.instance.client;
@@ -34,12 +35,16 @@ void main() async {
   if (supabase.auth.currentUser == null) {
     try {
       await supabase.auth.signInAnonymously();
-      debugPrint('[Auth] signInAnonymously — new user: ${supabase.auth.currentUser?.id}');
+      debugPrint(
+        '[Auth] signInAnonymously — new user: ${supabase.auth.currentUser?.id}',
+      );
     } catch (e) {
       debugPrint('[Auth] signInAnonymously gagal: $e');
     }
   } else {
-    debugPrint('[Auth] session restored — uid: ${supabase.auth.currentUser?.id}');
+    debugPrint(
+      '[Auth] session restored — uid: ${supabase.auth.currentUser?.id}',
+    );
   }
 
   runApp(const GuessInChatApp());
@@ -52,53 +57,7 @@ class GuessInChatApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'GuessInChat',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF6750A4),
-          primary: const Color(0xFF6750A4),
-          secondary: const Color(0xFF03DAC6),
-          surface: const Color(0xFFF9F9F9),
-        ),
-        useMaterial3: true,
-        textTheme: GoogleFonts.poppinsTextTheme(Theme.of(context).textTheme),
-        appBarTheme: const AppBarTheme(
-          centerTitle: true,
-          elevation: 0,
-          backgroundColor: Color(0xFF6750A4),
-          foregroundColor: AppTheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(
-              bottom: Radius.circular(16),
-            ),
-          ),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: AppTheme.surface,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide:
-            const BorderSide(color: Color(0xFF6750A4), width: 2),
-          ),
-        ),
-      ),
+      theme: AppTheme.createTheme(GoogleFonts.interTextTheme()),
       // ← Satu-satunya perubahan: HomeScreen → MainShell
       home: const MainShell(),
       debugShowCheckedModeBanner: false,

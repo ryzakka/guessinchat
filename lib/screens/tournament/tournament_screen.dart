@@ -17,6 +17,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:guessinchat/widgets/quiz_round_panel.dart';
 import 'package:guessinchat/widgets/responsive_pane_view.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -34,8 +35,7 @@ import 'tournament_chat_widgets.dart' show QuizResultBubble;
 import '../shared/room_panel.dart';
 import '../shared/quiz_constants.dart';
 import '../shared/player_profile_sheet.dart';
-import 'package:guessinchat/screens/main/home_screen.dart';
-import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/screens/main/main_shell.dart';
 
 // ─────────────────────────────────────────────────────────────
 // TEMA WARNA ARENA TURNAMEN
@@ -513,7 +513,7 @@ class _TCSState extends State<TournamentScreen>
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => const HomeScreen(),
+        pageBuilder: (_, __, ___) => const MainShell(),
         transitionDuration: Duration.zero,
       ),
     );
@@ -1639,196 +1639,28 @@ class _TCSState extends State<TournamentScreen>
   // ══════════════════════════════════════════════════════════
   Widget _quizPanel({bool docked = false, bool compact = false}) {
     final quiz = activeQuiz!;
-    final correctKey = quiz['correct_key'] as String;
-    final isClosed = quiz['status'] == 'closed';
-    final diffKey = (quiz['difficulty'] as String? ?? selectedDifficultyKey).toLowerCase();
-    final wide = _isWideArena(context);
-
-    final raw = quiz['options'];
-    final List<String> opts;
-    if (raw is String) {
-      final d = jsonDecode(raw);
-      opts = d is Map
-          ? ['A', 'B', 'C', 'D'].where((k) => d.containsKey(k)).map((k) => '$k. ${d[k]}').toList()
-          : List<String>.from(d as List);
-    } else if (raw is Map) {
-      opts = ['A', 'B', 'C', 'D'].where((k) => raw.containsKey(k)).map((k) => '$k. ${raw[k]}').toList();
-    } else {
-      opts = List<String>.from(raw as List);
-    }
-
-    return Material(
-      type: MaterialType.transparency,
-      child: SafeArea(
-        top: false,
-        child: Align(
-          alignment: docked ? Alignment.center : Alignment.bottomCenter,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: docked ? double.infinity : (wide ? 780 : double.infinity),
-              maxHeight: docked
-                  ? (compact
-                  ? double.infinity
-                  : MediaQuery.of(context).size.height - 126)
-                  : MediaQuery.of(context).size.height * (wide ? 0.74 : 0.82),
-            ),
-            child: Container(
-              margin: docked
-                  ? EdgeInsets.zero
-                  : EdgeInsets.fromLTRB(wide ? 22 : 0, 0, wide ? 22 : 0, wide ? 18 : 0),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF241006), Color(0xFF351A07), Color(0xFF181023)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: docked
-                    ? BorderRadius.circular(28)
-                    : BorderRadius.vertical(
-                  top: const Radius.circular(30),
-                  bottom: Radius.circular(wide ? 30 : 0),
-                ),
-                border: Border.all(color: _kYellow.withValues(alpha: 0.26), width: 1.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.48),
-                    blurRadius: 34,
-                    offset: const Offset(0, -12),
-                  ),
-                  BoxShadow(
-                    color: _kYellow.withValues(alpha: 0.16),
-                    blurRadius: 46,
-                    offset: const Offset(0, -6),
-                  ),
-                ],
-              ),
-              child: Column(mainAxisSize: docked ? MainAxisSize.max : MainAxisSize.min, children: [
-                Padding(
-                  padding: EdgeInsets.only(top: compact ? 8 : 11),
-                  child: Container(
-                    width: compact ? 40 : 48,
-                    height: compact ? 3 : 4,
-                    decoration: BoxDecoration(
-                      color: _kYellow.withValues(alpha: 0.42),
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
-                ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(wide ? (compact ? 16 : 22) : 16, compact ? 10 : 14, wide ? (compact ? 16 : 22) : 16, compact ? 14 : 22),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Row(children: [
-                        _RoundPill(current: _tournamentCurr, total: _tournamentTotal),
-                        const Spacer(),
-                        if (isClosed)
-                          _StatePill(label: 'Hasil ronde', icon: Icons.fact_check_rounded, color: _kGreen)
-                        else if (secondsLeft > 0)
-                          _TimerChip(seconds: secondsLeft, diffKey: diffKey),
-                      ]),
-                      const SizedBox(height: 16),
-                      Container(
-                        padding: EdgeInsets.all(wide ? (compact ? 14 : 20) : 16),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.075),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                        ),
-                        child: Text(
-                          quiz['question'] as String? ?? '',
-                          style: TextStyle(
-                            fontSize: wide ? (compact ? 15.5 : 18) : 14.8,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                            height: 1.42,
-                            letterSpacing: -0.15,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: compact ? 10 : 14),
-                      ...opts.map((opt) {
-                        final key = opt.substring(0, 1);
-                        final text = opt.length > 3 ? opt.substring(3) : opt;
-                        final isCorrect = key == correctKey;
-                        final revealCorrect = isClosed;
-                        final showAsCorrect = revealCorrect && isCorrect;
-                        final isSelected = myChosenKey == key;
-                        Color bg, border, textCol;
-                        Widget? trail;
-
-                        if (isClosed) {
-                          if (isCorrect) {
-                            bg = _kGreen.withValues(alpha: 0.17);
-                            border = _kGreen;
-                            textCol = Colors.white;
-                            trail = const Icon(Icons.check_circle_rounded, color: _kGreen, size: 22);
-                          } else if (isSelected) {
-                            bg = _kRed.withValues(alpha: 0.15);
-                            border = _kRed;
-                            textCol = Colors.white.withValues(alpha: 0.80);
-                            trail = const Icon(Icons.cancel_rounded, color: _kRed, size: 22);
-                          } else {
-                            bg = Colors.white.withValues(alpha: 0.045);
-                            border = Colors.white.withValues(alpha: 0.09);
-                            textCol = Colors.white.withValues(alpha: 0.48);
-                          }
-                        } else if (isSelected) {
-                          bg = _kYellow.withValues(alpha: 0.17);
-                          border = _kYellow;
-                          textCol = Colors.white;
-                          trail = Icon(Icons.radio_button_checked_rounded, color: _kYellow, size: 20);
-                        } else {
-                          bg = Colors.white.withValues(alpha: 0.065);
-                          border = Colors.white.withValues(alpha: 0.12);
-                          textCol = Colors.white.withValues(alpha: 0.88);
-                        }
-
-                        return Padding(
-                          padding: EdgeInsets.only(bottom: compact ? 8 : 10),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(18),
-                            onTap: (!hasAnswered && !isClosed) ? () => submitAnswer(key) : null,
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              padding: EdgeInsets.symmetric(horizontal: wide ? (compact ? 12 : 16) : 13, vertical: wide ? (compact ? 10 : 14) : 12),
-                              decoration: BoxDecoration(
-                                color: bg,
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: border, width: isSelected || showAsCorrect ? 1.8 : 1.2),
-                                boxShadow: (isSelected || showAsCorrect)
-                                    ? [BoxShadow(color: border.withValues(alpha: 0.18), blurRadius: 18, offset: const Offset(0, 8))]
-                                    : null,
-                              ),
-                              child: Row(children: [
-                                Container(
-                                  width: wide ? (compact ? 32 : 38) : 34,
-                                  height: wide ? (compact ? 32 : 38) : 34,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(colors: [
-                                      border.withValues(alpha: 0.28),
-                                      border.withValues(alpha: 0.10),
-                                    ]),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: border.withValues(alpha: 0.45)),
-                                  ),
-                                  child: Center(child: Text(key, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: border))),
-                                ),
-                                const SizedBox(width: 13),
-                                Expanded(child: Text(text, style: TextStyle(fontSize: wide ? (compact ? 13.8 : 15.5) : 13.8, fontWeight: FontWeight.w700, color: textCol, height: 1.3))),
-                                if (trail != null) ...[const SizedBox(width: 10), trail],
-                              ]),
-                            ),
-                          ),
-                        );
-                      }),
-                    ]),
-                  ),
-                ),
-              ]),
-            ),
-          ),
-        ),
-      ),
+    final difficulty = (quiz['difficulty'] as String? ?? selectedDifficultyKey)
+        .toLowerCase();
+    final label = switch (difficulty) {
+      'sulit' => 'Sulit',
+      'sedang' => 'Sedang',
+      _ => 'Mudah',
+    };
+    return QuizRoundPanel(
+      roundId: quiz['id'] ?? 'quiz',
+      question: quiz['question'] as String? ?? '',
+      options: quizOptionTexts(quiz['options']),
+      correctKey: quiz['correct_key'] as String? ?? '',
+      selectedKey: myChosenKey,
+      hasAnswered: hasAnswered,
+      closed: quiz['status'] == 'closed',
+      secondsLeft: secondsLeft,
+      onAnswer: submitAnswer,
+      dark: true,
+      accent: _kYellow,
+      heading: 'Ronde $_tournamentCurr / $_tournamentTotal',
+      details: '$selectedCategoryLabel · $label',
+      answers: quizAnswers,
     );
   }
 
@@ -3319,20 +3151,7 @@ class _HeaderMetric extends StatelessWidget {
   );
 }
 
-class _RoundPill extends StatelessWidget {
-  final int current, total;
-  const _RoundPill({required this.current, required this.total});
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(colors: [_kYellDk, _kYellow]),
-      borderRadius: BorderRadius.circular(12),
-      boxShadow: [BoxShadow(color: _kYellDk.withValues(alpha: 0.48), blurRadius: 0, offset: const Offset(0, 3))],
-    ),
-    child: Text('Soal $current / $total', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.white)),
-  );
-}
+
 
 class _StatePill extends StatelessWidget {
   final String label;
@@ -3384,28 +3203,7 @@ class _Btn extends StatelessWidget {
   }
 }
 
-class _TimerChip extends StatelessWidget {
-  final int seconds; final String diffKey;
-  const _TimerChip({required this.seconds, required this.diffKey});
-  @override
-  Widget build(BuildContext context) {
-    final urgent = switch (diffKey) {
-      'sulit'  => seconds <= 15,
-      'sedang' => seconds <= 10,
-      _        => seconds <= 7,
-    };
-    final col = urgent ? _kRed : _kYellow;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-          color: col.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: col.withValues(alpha: 0.45))),
-      child: Text('⏱ $seconds', style: TextStyle(fontSize: 13,
-          fontWeight: FontWeight.w900, color: col)),
-    );
-  }
-}
+
 
 class _BotBanner extends StatelessWidget {
   @override

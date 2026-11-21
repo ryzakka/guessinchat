@@ -5,9 +5,9 @@
 // ║  Redesign: BOMBASTIC · Gamifikasi · Cerah & Eksplosif   ║
 // ╚══════════════════════════════════════════════════════════╝
 
-import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:guessinchat/widgets/quiz_round_panel.dart';
 import 'package:flutter/services.dart';
 
 import 'package:guessinchat/models/chat_message.dart';
@@ -437,356 +437,37 @@ extension BasicScreenBuilders on BasicChatScreenState {
   // ═══════════════════════════════════════════════════════════
   Widget buildQuizPanel() {
     final quiz = activeQuiz!;
-    final question = quiz['question'] as String;
-    // quiz['options'] bisa berupa JSON String (dari DB query) atau Map/List (dari realtime)
-    final dynamic rawOptions = quiz['options'];
-    final List<String> options;
-    if (rawOptions is String) {
-      // Disimpan sebagai JSON string: decode dulu
-      final decoded = jsonDecode(rawOptions);
-      if (decoded is Map) {
-        // Format Map {"A":"..","B":"..","C":"..","D":".."} → list "A. ..."
-        options = ['A', 'B', 'C', 'D']
-            .where((k) => decoded.containsKey(k))
-            .map((k) => '$k. ${decoded[k]}')
-            .toList();
-      } else {
-        options = List<String>.from(decoded as List);
-      }
-    } else if (rawOptions is Map) {
-      options = ['A', 'B', 'C', 'D']
-          .where((k) => rawOptions.containsKey(k))
-          .map((k) => '$k. ${rawOptions[k]}')
-          .toList();
-    } else {
-      options = List<String>.from(rawOptions as List);
-    }
-    final correctKey = quiz['correct_key'] as String;
-    final bool isClosed = quiz['status'] == 'closed';
-    final int answeredCount = quizAnswers.length;
-    final String diffKey =
-    (activeQuiz?['difficulty'] as String? ?? selectedDifficultyKey).toLowerCase();
-
-    Color accent;
-    try {
-      accent = Color(int.parse(roomColor.replaceFirst('#', '0xFF')));
-    } catch (_) {
-      accent = AppTheme.primary;
-    }
-    final dark = _darken(accent);
-
-    final screenH = MediaQuery.of(context).size.height;
-    final bottomPad = MediaQuery.of(context).padding.bottom;
-
-    final (Color diffColor, String diffEmoji, String diffLabel) = switch (diffKey) {
-      'sulit' => (AppTheme.error, '🔥', 'HARD'),
-      'sedang' => (AppTheme.orange, '⚡', 'MED'),
-      _ => (AppTheme.success, '⭐', 'EASY'),
+    final difficulty = (quiz['difficulty'] as String? ?? selectedDifficultyKey)
+        .toLowerCase();
+    final label = switch (difficulty) {
+      'sulit' => 'Sulit',
+      'sedang' => 'Sedang',
+      _ => 'Mudah',
     };
-
-    return Container(
-      constraints: BoxConstraints(maxHeight: screenH * 0.82),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-        boxShadow: [
-          BoxShadow(color: AppTheme.shadow.withValues(alpha: 0.16),
-              blurRadius: 36, offset: const Offset(0, -8)),
-          BoxShadow(color: accent.withValues(alpha: 0.10),
-              blurRadius: 24, offset: const Offset(0, -6)),
-        ],
-      ),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        // Drag handle + accent
-        Column(children: [
-          const SizedBox(height: 10),
-          Center(
-            child: Container(
-              width: 44, height: 5,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [accent, dark]),
-                borderRadius: BorderRadius.circular(3),
+    return QuizRoundPanel(
+      roundId: quiz['id'] ?? 'quiz',
+      question: quiz['question'] as String? ?? '',
+      options: quizOptionTexts(quiz['options']),
+      correctKey: quiz['correct_key'] as String? ?? '',
+      selectedKey: myChosenKey,
+      hasAnswered: hasAnswered,
+      closed: quiz['status'] == 'closed',
+      secondsLeft: secondsLeft,
+      onAnswer: submitAnswer,
+      answers: quizAnswers,
+      details:
+          '$selectedCategoryLabel · $label · +${kDifficultyPoints[difficulty] ?? 1} poin',
+      extra: currentStreak >= 2
+          ? Align(
+              alignment: Alignment.centerLeft,
+              child: StreakBadge(
+                streak: currentStreak,
+                multiplierText: streakMultiplierText(currentStreak),
               ),
-            ),
-          ),
-        ]),
-
-        // Panel header — game-show style
-        Container(
-          margin: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [accent.withValues(alpha: 0.08), accent.withValues(alpha: 0.02)],
-              begin: Alignment.topLeft, end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: accent.withValues(alpha: 0.18), width: 1.5),
-          ),
-          child: Row(children: [
-            // Status / category chips
-            Expanded(
-              child: Wrap(spacing: 6, runSpacing: 5,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    _QuizChip(
-                      label: isClosed ? '✅ Selesai' : selectedCategoryLabel,
-                      color: isClosed ? AppTheme.success : accent,
-                      solid: isClosed,
-                    ),
-                    if (!isClosed)
-                      _QuizChip(
-                        label: '$diffEmoji +${kDifficultyPoints[diffKey] ?? 1}',
-                        color: diffColor,
-                      ),
-                    if (!isClosed && currentStreak >= 2)
-                      StreakBadge(
-                          streak: currentStreak,
-                          multiplierText: streakMultiplierText(currentStreak)),
-                  ]),
-            ),
-            const SizedBox(width: 8),
-            // Right side: answered count + timer
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              // Answer count chip
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppTheme.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppTheme.border),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Text('👥', style: TextStyle(fontSize: 11)),
-                  const SizedBox(width: 4),
-                  Text('$answeredCount',
-                      style: const TextStyle(fontSize: 12,
-                          color: AppTheme.textSecondary, fontWeight: FontWeight.w800)),
-                ]),
-              ),
-              if (!isClosed) ...[
-                const SizedBox(width: 8),
-                TimerBadge(secondsLeft: secondsLeft, shakeAnim: timerShakeOffset, diffKey: diffKey),
-              ],
-            ]),
-          ]),
-        ),
-
-        const SizedBox(height: 12),
-
-        // Scrollable body
-        Flexible(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(14, 0, 14, bottomPad + 24),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              // Question card — bold, prominent
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      accent.withValues(alpha: 0.09),
-                      accent.withValues(alpha: 0.02),
-                    ],
-                    begin: Alignment.topLeft, end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: accent.withValues(alpha: 0.22), width: 1.5),
-                  boxShadow: [
-                    BoxShadow(color: accent.withValues(alpha: 0.08),
-                        blurRadius: 14, offset: const Offset(0, 4)),
-                  ],
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  // SOAL label
-                  Row(children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [accent, dark]),
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: [BoxShadow(color: dark.withValues(alpha: 0.45),
-                            blurRadius: 0, offset: const Offset(0, 2))],
-                      ),
-                      child: const Text('❓ SOAL',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900,
-                              color: Colors.white, letterSpacing: 0.8)),
-                    ),
-                    const SizedBox(width: 8),
-                    // Difficulty badge inline
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: diffColor.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: diffColor.withValues(alpha: 0.25)),
-                      ),
-                      child: Text('$diffEmoji $diffLabel',
-                          style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800,
-                              color: diffColor)),
-                    ),
-                  ]),
-                  const SizedBox(height: 12),
-                  Text(question,
-                      style: TextStyle(
-                          fontSize: MediaQuery.sizeOf(context).width >= 900 ? 18 : 16,
-                          fontWeight: FontWeight.w700,
-                          height: 1.5, color: AppTheme.textPrimary,
-                          letterSpacing: -0.1, decoration: TextDecoration.none)),
-                ]),
-              ),
-              const SizedBox(height: 16),
-
-              // Options
-              AnimatedBuilder(
-                animation: shakeAnim,
-                builder: (ctx, child) {
-                  final dx = doShake ? sin(shakeOffset.value * pi * 6) * 7.0 : 0.0;
-                  return Transform.translate(offset: Offset(dx, 0), child: child);
-                },
-                child: LayoutBuilder(builder: (ctx, bc) {
-                  // Panel lebar → pilihan jawaban 2 kolom
-                  final twoCol = bc.maxWidth >= 560;
-                  final itemW = twoCol ? (bc.maxWidth - 12) / 2 : bc.maxWidth;
-                  return Wrap(
-                    spacing: 12,
-                    children: options.map((opt) {
-                      final key = opt.split('.').first.trim();
-                      final label = opt.substring(opt.indexOf('.') + 1).trim();
-                      return SizedBox(width: itemW, child: OptionButton(
-                        optionKey: key,
-                        label: label,
-                        correctKey: correctKey,
-                        myChosenKey: myChosenKey,
-                        hasAnswered: hasAnswered,
-                        isClosed: isClosed,
-                        onTap: () => submitAnswer(key),
-                        accentColor: accent,
-                      ));
-                    }).toList(),
-                  );
-                }),
-              ),
-
-              // Waiting state — nicer
-              if (hasAnswered && !isClosed)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: _WaitingForPlayers(accent: accent),
-                ),
-
-              // Results table after closed
-              if (isClosed && quizAnswers.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                Row(children: [
-                  Expanded(child: Divider(color: accent.withValues(alpha: 0.15), height: 1)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [accent, dark]),
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: [BoxShadow(color: dark.withValues(alpha: 0.45),
-                            blurRadius: 0, offset: const Offset(0, 2))],
-                      ),
-                      child: const Text('📋 HASIL',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900,
-                              letterSpacing: 1.2, color: Colors.white)),
-                    ),
-                  ),
-                  Expanded(child: Divider(color: accent.withValues(alpha: 0.15), height: 1)),
-                ]),
-                const SizedBox(height: 12),
-                ...quizAnswers.map((a) {
-                  final correct = a['is_correct'] == true;
-                  final chosen = a['chosen_key'] as String? ?? '';
-                  final name = a['player_name'] as String? ?? '';
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: correct
-                              ? [const Color(0xFFF0FDF4), const Color(0xFFDCFCE7)]
-                              : [const Color(0xFFFFF1F2), const Color(0xFFFFE4E6)],
-                          begin: Alignment.topLeft, end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: (correct ? AppTheme.success : AppTheme.error)
-                              .withValues(alpha: 0.35),
-                          width: 1.5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: (correct ? AppTheme.success : AppTheme.error)
-                                .withValues(alpha: 0.12),
-                            blurRadius: 8, offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Row(children: [
-                        // Correct/wrong indicator
-                        Container(
-                          width: 32, height: 32,
-                          decoration: BoxDecoration(
-                            color: correct ? AppTheme.success : AppTheme.error,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                  color: (correct ? AppTheme.success : AppTheme.error)
-                                      .withValues(alpha: 0.4),
-                                  blurRadius: 8)
-                            ],
-                          ),
-                          child: Center(
-                            child: Icon(
-                              correct ? Icons.check_rounded : Icons.close_rounded,
-                              color: Colors.white, size: 17,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(name,
-                              style: TextStyle(
-                                  fontSize: 13.5, fontWeight: FontWeight.w700,
-                                  color: correct ? AppTheme.successMid : AppTheme.errorDark),
-                              overflow: TextOverflow.ellipsis),
-                        ),
-                        // Chosen key badge
-                        Container(
-                          width: 32, height: 32,
-                          decoration: BoxDecoration(
-                            color: (correct ? AppTheme.success : AppTheme.error)
-                                .withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                                color: (correct ? AppTheme.success : AppTheme.error)
-                                    .withValues(alpha: 0.35)),
-                          ),
-                          child: Center(
-                            child: Text(chosen,
-                                style: TextStyle(
-                                    fontSize: 13, fontWeight: FontWeight.w900,
-                                    color: correct ? AppTheme.success : AppTheme.error)),
-                          ),
-                        ),
-                      ]),
-                    ),
-                  );
-                }),
-              ],
-            ]),
-          ),
-        ),
-      ]),
+            )
+          : null,
     );
   }
-
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1175,33 +856,7 @@ class _DateDivider extends StatelessWidget {
 }
 
 /// Quiz chip label
-class _QuizChip extends StatelessWidget {
-  final String label;
-  final Color color;
-  final bool solid;
-  const _QuizChip({required this.label, required this.color, this.solid = false});
 
-  @override
-  Widget build(BuildContext context) {
-    final dark = _darken(color, 0.15);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5.5),
-      decoration: BoxDecoration(
-        gradient: solid ? LinearGradient(colors: [color, dark]) : null,
-        color: solid ? null : color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(20),
-        border: solid ? null : Border.all(color: color.withValues(alpha: 0.28)),
-        boxShadow: solid
-            ? [BoxShadow(color: dark.withValues(alpha: 0.48),
-            blurRadius: 0, offset: const Offset(0, 2))]
-            : null,
-      ),
-      child: Text(label,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700,
-              color: solid ? Colors.white : color)),
-    );
-  }
-}
 
 /// Bouncing dots loader
 class _BouncingDots extends StatefulWidget {
