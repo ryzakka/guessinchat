@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
 
 enum FoxPose {
@@ -10,6 +11,39 @@ enum FoxPose {
   focused,
   flying,
   pointing,
+}
+
+/// Memilih otomatis berkas aset yang tersedia: .webp atau .png (atau .jpg).
+/// Tulis path dengan ekstensi apa pun; yang dipakai adalah yang benar-benar
+/// ada di bundel. Panggil [init] sekali di main() sebelum runApp.
+abstract class AssetResolver {
+  static const _exts = ['webp', 'png', 'jpg', 'jpeg'];
+  static Set<String>? _available;
+  static final Map<String, String> _cache = {};
+
+  static Future<void> init() async {
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      _available = manifest.listAssets().toSet();
+      _cache.clear();
+    } catch (_) {
+      _available = null; // gagal baca manifest: pakai path apa adanya
+    }
+  }
+
+  static String resolve(String path) {
+    final have = _available;
+    if (have == null || have.contains(path)) return path;
+    return _cache.putIfAbsent(path, () {
+      final dot = path.lastIndexOf('.');
+      final base = dot < 0 ? path : path.substring(0, dot);
+      for (final e in _exts) {
+        final candidate = '$base.$e';
+        if (have.contains(candidate)) return candidate;
+      }
+      return path;
+    });
+  }
 }
 
 /// Paths are case-sensitive on Cloudflare Pages and Android.
@@ -109,7 +143,7 @@ class GameArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Image.asset(
-    asset,
+    AssetResolver.resolve(asset),
     width: width,
     height: height,
     fit: BoxFit.contain,
@@ -161,7 +195,7 @@ class ArtPanel extends StatelessWidget {
             child: Opacity(
               opacity: opacity,
               child: Image.asset(
-                asset,
+                AssetResolver.resolve(asset),
                 fit: BoxFit.cover,
                 excludeFromSemantics: true,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -491,7 +525,7 @@ class TextBanner extends StatelessWidget {
   final String? label;
   @override
   Widget build(BuildContext context) => Image.asset(
-        asset,
+        AssetResolver.resolve(asset),
         width: width,
         fit: BoxFit.contain,
         cacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).ceil(),

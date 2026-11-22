@@ -115,8 +115,8 @@ class PaperPanel extends StatelessWidget {
       color: color,
       // Tekstur kertas dari aset; hanya untuk panel kertas standar.
       image: color == WD.paper
-          ? const DecorationImage(
-              image: AssetImage(GameAssets.cardLight),
+          ? DecorationImage(
+              image: AssetImage(AssetResolver.resolve(GameAssets.cardLight)),
               fit: BoxFit.cover,
               opacity: 0.55,
             )

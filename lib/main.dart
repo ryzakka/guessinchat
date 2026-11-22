@@ -5,9 +5,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 // Ganti HomeScreen → MainShell
 import 'screens/main/main_shell.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AssetResolver.init(); // pilih .webp/.png otomatis sesuai yang tersedia
 
   await Supabase.initialize(
     url: 'https://ipdmcaaqktqfidnquxkc.supabase.co',

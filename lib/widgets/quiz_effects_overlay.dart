@@ -389,7 +389,7 @@ class _CinematicResultCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   image: DecorationImage(
-                    image: AssetImage(correct ? GameAssets.dimWeave : GameAssets.wornWeave),
+                    image: AssetImage(AssetResolver.resolve(correct ? GameAssets.dimWeave : GameAssets.wornWeave)),
                     fit: BoxFit.cover, opacity: 0.08,
                   ),
                   gradient: LinearGradient(
