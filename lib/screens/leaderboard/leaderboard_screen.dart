@@ -26,42 +26,66 @@ enum _Filter { score, accuracy, games, efficiency }
 extension _FilterX on _Filter {
   String get label {
     switch (this) {
-      case _Filter.score:      return 'Skor';
-      case _Filter.accuracy:   return 'Akurasi';
-      case _Filter.games:      return 'Game';
-      case _Filter.efficiency: return 'Efisiensi';
+      case _Filter.score:
+        return 'Skor';
+      case _Filter.accuracy:
+        return 'Akurasi';
+      case _Filter.games:
+        return 'Game';
+      case _Filter.efficiency:
+        return 'Efisiensi';
     }
   }
+
   String get emoji {
     switch (this) {
-      case _Filter.score:      return '🏆';
-      case _Filter.accuracy:   return '🎯';
-      case _Filter.games:      return '🎮';
-      case _Filter.efficiency: return '⚡';
+      case _Filter.score:
+        return '🏆';
+      case _Filter.accuracy:
+        return '🎯';
+      case _Filter.games:
+        return '🎮';
+      case _Filter.efficiency:
+        return '⚡';
     }
   }
+
   String get asset {
     switch (this) {
-      case _Filter.score:      return UiIcons.poinPts;
-      case _Filter.accuracy:   return UiIcons.akurasi;
-      case _Filter.games:      return UiIcons.stik2;
-      case _Filter.efficiency: return UiIcons.efisiensi;
+      case _Filter.score:
+        return UiIcons.poinPts;
+      case _Filter.accuracy:
+        return UiIcons.akurasi;
+      case _Filter.games:
+        return UiIcons.stik2;
+      case _Filter.efficiency:
+        return UiIcons.efisiensi;
     }
   }
+
   Color get accent {
     switch (this) {
-      case _Filter.score:      return AppTheme.primary;
-      case _Filter.accuracy:   return AppTheme.emerald;
-      case _Filter.games:      return AppTheme.slateIndigo;
-      case _Filter.efficiency: return AppTheme.orange;
+      case _Filter.score:
+        return AppTheme.primary;
+      case _Filter.accuracy:
+        return AppTheme.emerald;
+      case _Filter.games:
+        return AppTheme.slateIndigo;
+      case _Filter.efficiency:
+        return AppTheme.orange;
     }
   }
+
   String get unit {
     switch (this) {
-      case _Filter.score:      return 'pts';
-      case _Filter.accuracy:   return '%';
-      case _Filter.games:      return 'game';
-      case _Filter.efficiency: return 'pts/g';
+      case _Filter.score:
+        return 'pts';
+      case _Filter.accuracy:
+        return '%';
+      case _Filter.games:
+        return 'game';
+      case _Filter.efficiency:
+        return 'pts/g';
     }
   }
 }
@@ -78,23 +102,25 @@ class _Level {
 }
 
 const _kLevels = [
-  _Level(0,    '🌱', 'Rookie',       AppTheme.textHint),
-  _Level(5,    '🎯', 'Kadet',        AppTheme.textSecondary),
-  _Level(15,   '⚡', 'Rising Star',  AppTheme.sky),
-  _Level(30,   '🔵', 'Skilled',      Color(0xFF3B82F6)),
-  _Level(50,   '🟣', 'Expert',       AppTheme.purple),
-  _Level(75,   '🌟', 'Ace',          AppTheme.warningAmber),
-  _Level(100,  '🏅', 'Pro Player',   AppTheme.orange),
-  _Level(150,  '💎', 'Elite',        AppTheme.cyan),
-  _Level(200,  '👑', 'Quiz Master',  AppTheme.error),
-  _Level(300,  '🔱', 'Grand Master', AppTheme.primaryDark),
-  _Level(500,  '🏆', 'Champion',     AppTheme.warningAmber),
-  _Level(1000, '🌌', 'Legendary',    AppTheme.primary),
+  _Level(0, '🌱', 'Rookie', AppTheme.textHint),
+  _Level(5, '🎯', 'Kadet', AppTheme.textSecondary),
+  _Level(15, '⚡', 'Rising Star', AppTheme.sky),
+  _Level(30, '🔵', 'Skilled', Color(0xFF3B82F6)),
+  _Level(50, '🟣', 'Expert', AppTheme.purple),
+  _Level(75, '🌟', 'Ace', AppTheme.warningAmber),
+  _Level(100, '🏅', 'Pro Player', AppTheme.orange),
+  _Level(150, '💎', 'Elite', AppTheme.cyan),
+  _Level(200, '👑', 'Quiz Master', AppTheme.error),
+  _Level(300, '🔱', 'Grand Master', AppTheme.primaryDark),
+  _Level(500, '🏆', 'Champion', AppTheme.warningAmber),
+  _Level(1000, '🌌', 'Legendary', AppTheme.primary),
 ];
 
 _Level _levelOf(int n) {
   var r = _kLevels.first;
-  for (final l in _kLevels) { if (n >= l.min) r = l; }
+  for (final l in _kLevels) {
+    if (n >= l.min) r = l;
+  }
   return r;
 }
 
@@ -102,7 +128,7 @@ _Level _levelOf(int n) {
 // CONSTANTS
 // ══════════════════════════════════════════════════════════════
 
-const _kMedals  = ['🥇', '🥈', '🥉'];
+const _kMedals = ['🥇', '🥈', '🥉'];
 
 // ══════════════════════════════════════════════════════════════
 // HELPERS
@@ -118,13 +144,16 @@ extension _PX on UserProfile {
 
 String _fmt(int n) {
   if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
-  if (n >= 1000)    return '${(n / 1000).toStringAsFixed(1)}K';
+  if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
   return '$n';
 }
 
 Color _hex(String h) {
-  try { return Color(int.parse(h.replaceFirst('#', '0xFF'))); }
-  catch (_) { return AppTheme.primary; }
+  try {
+    return Color(int.parse(h.replaceFirst('#', '0xFF')));
+  } catch (_) {
+    return AppTheme.primary;
+  }
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -132,8 +161,18 @@ Color _hex(String h) {
 // ══════════════════════════════════════════════════════════════
 
 abstract class _Item {}
-class _PItem extends _Item { final UserProfile p; final int rank; _PItem(this.p, this.rank); }
-class _GItem extends _Item { final int count, startRank; final bool above; _GItem(this.count, this.startRank, this.above); }
+
+class _PItem extends _Item {
+  final UserProfile p;
+  final int rank;
+  _PItem(this.p, this.rank);
+}
+
+class _GItem extends _Item {
+  final int count, startRank;
+  final bool above;
+  _GItem(this.count, this.startRank, this.above);
+}
 
 // ══════════════════════════════════════════════════════════════
 // MAIN SCREEN
@@ -141,19 +180,20 @@ class _GItem extends _Item { final int count, startRank; final bool above; _GIte
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
-  @override State<LeaderboardScreen> createState() => _LeaderboardScreenState();
+  @override
+  State<LeaderboardScreen> createState() => _LeaderboardScreenState();
 }
 
 class _LeaderboardScreenState extends State<LeaderboardScreen>
     with TickerProviderStateMixin {
   final _db = Supabase.instance.client;
 
-  _Filter _filter   = _Filter.score;
+  _Filter _filter = _Filter.score;
   List<UserProfile> _players = [];
-  bool _loading     = true;
-  bool _refreshing  = false;
+  bool _loading = true;
+  bool _refreshing = false;
   String? _loadError;
-  bool _showAll     = false;
+  bool _showAll = false;
   String? _myId;
   Map<String, int> _prevRanks = {};
 
@@ -177,29 +217,41 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     _tab = TabController(length: 2, vsync: this)
       ..addListener(() {
         if (_tab.indexIsChanging) return;
-        setState(() { _tabIdx = _tab.index; _showAll = false; });
+        setState(() {
+          _tabIdx = _tab.index;
+          _showAll = false;
+        });
         _entryCtrl.forward(from: 0);
       });
 
-    _entryCtrl = AnimationController(vsync: this,
-        duration: const Duration(milliseconds: 600));
+    _entryCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
 
-    _load(); _startTimer();
+    _load();
+    _startTimer();
   }
 
   @override
   void dispose() {
-    _timer?.cancel(); _tab.dispose(); _tierScroll.dispose();
+    _timer?.cancel();
+    _tab.dispose();
+    _tierScroll.dispose();
     _entryCtrl.dispose();
     super.dispose();
   }
 
   void _startTimer() {
-    _timer?.cancel(); _countdown = _kRefresh;
+    _timer?.cancel();
+    _countdown = _kRefresh;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() => _countdown--);
-      if (_countdown <= 0) { _countdown = _kRefresh; _load(silent: true); }
+      if (_countdown <= 0) {
+        _countdown = _kRefresh;
+        _load(silent: true);
+      }
     });
   }
 
@@ -207,39 +259,61 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     if (!mounted) return;
     setState(() {
       _loadError = null;
-      if (silent) { _refreshing = true; } else { _loading = true; }
+      if (silent) {
+        _refreshing = true;
+      } else {
+        _loading = true;
+      }
     });
     try {
-      final raw = await _db.from('profiles').select()
-          .order('total_score', ascending: false).limit(200);
-      final all = (raw as List).map((e) => UserProfile.fromJson(e))
-          .where((p) => p.displayName != 'Pemain Baru').toList();
+      final raw = await _db
+          .from('profiles')
+          .select()
+          .order('total_score', ascending: false)
+          .limit(200);
+      final all = (raw as List)
+          .map((e) => UserProfile.fromJson(e))
+          .where((p) => p.displayName != 'Pemain Baru')
+          .toList();
       final byScore = List<UserProfile>.from(all)
         ..sort((a, b) => b.totalScore.compareTo(a.totalScore));
       final newRanks = <String, int>{};
-      for (int i = 0; i < byScore.length; i++) newRanks[byScore[i].userId] = i + 1;
+      for (int i = 0; i < byScore.length; i++) {
+        newRanks[byScore[i].userId] = i + 1;
+      }
       if (!mounted) return;
       setState(() {
         if (_prevRanks.isEmpty) _prevRanks = newRanks;
-        _players = all; _loading = false; _refreshing = false; _countdown = _kRefresh;
-      });
-      _autoTier(); _entryCtrl.forward(from: 0);
-    } catch (_) {
-      if (mounted) setState(() {
+        _players = all;
         _loading = false;
         _refreshing = false;
-        _loadError = 'Peringkat belum bisa dimuat. Periksa koneksi lalu coba lagi.';
+        _countdown = _kRefresh;
       });
+      _autoTier();
+      _entryCtrl.forward(from: 0);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _refreshing = false;
+          _loadError =
+          'Peringkat belum bisa dimuat. Periksa koneksi lalu coba lagi.';
+        });
+      }
     }
   }
 
   List<UserProfile> _sorted([List<UserProfile>? src]) {
     final list = List<UserProfile>.from(src ?? _players);
     switch (_filter) {
-      case _Filter.score:      list.sort((a, b) => b.totalScore.compareTo(a.totalScore));
-      case _Filter.accuracy:   list.sort((a, b) => (b.accuracy ?? 0).compareTo(a.accuracy ?? 0));
-      case _Filter.games:      list.sort((a, b) => b.totalGames.compareTo(a.totalGames));
-      case _Filter.efficiency: list.sort((a, b) => b.efficiency.compareTo(a.efficiency));
+      case _Filter.score:
+        list.sort((a, b) => b.totalScore.compareTo(a.totalScore));
+      case _Filter.accuracy:
+        list.sort((a, b) => (b.accuracy ?? 0).compareTo(a.accuracy ?? 0));
+      case _Filter.games:
+        list.sort((a, b) => b.totalGames.compareTo(a.totalGames));
+      case _Filter.efficiency:
+        list.sort((a, b) => b.efficiency.compareTo(a.efficiency));
     }
     return list;
   }
@@ -249,23 +323,31 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
 
   String _val(UserProfile p) {
     switch (_filter) {
-      case _Filter.score:      return _fmt(p.totalScore);
-      case _Filter.accuracy:   final a = p.accuracy; return a != null ? '${a.toStringAsFixed(1)}%' : '-';
-      case _Filter.games:      return '${p.totalGames}';
-      case _Filter.efficiency: return p.effStr;
+      case _Filter.score:
+        return _fmt(p.totalScore);
+      case _Filter.accuracy:
+        final a = p.accuracy;
+        return a != null ? '${a.toStringAsFixed(1)}%' : '-';
+      case _Filter.games:
+        return '${p.totalGames}';
+      case _Filter.efficiency:
+        return p.effStr;
     }
   }
 
   void _autoTier() {
     try {
-      final me  = _players.firstWhere((p) => p.userId == _myId);
+      final me = _players.firstWhere((p) => p.userId == _myId);
       final idx = _kLevels.indexOf(_levelOf(me.totalCorrect));
       if (idx >= 0 && idx != _selectedTierIdx) {
         setState(() => _selectedTierIdx = idx);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (_tierScroll.hasClients) {
-            _tierScroll.animateTo((idx * 100.0 - 40).clamp(0.0, double.infinity),
-                duration: const Duration(milliseconds: 400), curve: Curves.easeOutCubic);
+            _tierScroll.animateTo(
+              (idx * 100.0 - 40).clamp(0.0, double.infinity),
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.easeOutCubic,
+            );
           }
         });
       }
@@ -275,26 +357,37 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
   List<UserProfile> _tierPlayers(int idx) {
     final t = _kLevels[idx];
     final n = idx + 1 < _kLevels.length ? _kLevels[idx + 1].min : null;
-    return _players.where((p) =>
-    p.totalCorrect >= t.min && (n == null || p.totalCorrect < n)).toList();
+    return _players
+        .where((p) => p.totalCorrect >= t.min && (n == null || p.totalCorrect < n))
+        .toList();
   }
 
   String _tierRange(int idx) {
     final t = _kLevels[idx];
     final n = idx + 1 < _kLevels.length ? _kLevels[idx + 1].min : null;
-    return n != null ? '${t.min}–${n - 1} jawaban benar' : '${t.min}+ jawaban benar';
+    return n != null
+        ? '${t.min}–${n - 1} jawaban benar'
+        : '${t.min}+ jawaban benar';
   }
 
   Widget _s(int i, Widget child) {
     final s = (i * 0.07).clamp(0.0, 0.60);
     final e = (s + 0.45).clamp(0.0, 1.0);
     return FadeTransition(
-      opacity: CurvedAnimation(parent: _entryCtrl,
-          curve: Interval(s, e, curve: Curves.easeOut)),
+      opacity: CurvedAnimation(
+        parent: _entryCtrl,
+        curve: Interval(s, e, curve: Curves.easeOut),
+      ),
       child: SlideTransition(
-        position: Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero)
-            .animate(CurvedAnimation(parent: _entryCtrl,
-            curve: Interval(s, e, curve: Curves.easeOutCubic))),
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.04),
+          end: Offset.zero,
+        ).animate(
+          CurvedAnimation(
+            parent: _entryCtrl,
+            curve: Interval(s, e, curve: Curves.easeOutCubic),
+          ),
+        ),
         child: child,
       ),
     );
@@ -302,9 +395,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
 
   void _openProfile(UserProfile p) {
     if (p.userId.isEmpty) return;
-    showPlayerProfile(context: context, playerName: p.displayName,
-        senderId: p.userId, fallbackColor: _hex(p.avatarColor),
-        fallbackInitials: p.avatarEmoji);
+    showPlayerProfile(
+      context: context,
+      playerName: p.displayName,
+      senderId: p.userId,
+      fallbackColor: _hex(p.avatarColor),
+      fallbackInitials: p.avatarEmoji,
+    );
   }
 
   // ══════════════════════════════════════════════════════════════
@@ -316,16 +413,26 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: _loading ? _loader()
-            : _loadError != null && _players.isEmpty ? _errorBody()
-            : Column(children: [
-              if (_loadError != null) MaterialBanner(
+        body: _loading
+            ? _loader()
+            : _loadError != null && _players.isEmpty
+            ? _errorBody()
+            : Column(
+          children: [
+            if (_loadError != null)
+              MaterialBanner(
                 backgroundColor: WD.paperLight,
                 content: Text(_loadError!, style: WD.typed(size: 12)),
-                actions: [TextButton(onPressed: () => _load(silent: true), child: const Text('Coba lagi'))],
+                actions: [
+                  TextButton(
+                    onPressed: () => _load(silent: true),
+                    child: const Text('Coba lagi'),
+                  ),
+                ],
               ),
-              Expanded(child: _body()),
-            ]),
+            Expanded(child: _body()),
+          ],
+        ),
       ),
     );
   }
@@ -335,18 +442,40 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
       padding: const EdgeInsets.all(20),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
-        child: PaperPanel(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const GameArt(GameAssets.logoWide, width: 120, height: 80, label: 'GuessInChat'),
-          const SizedBox(height: 8),
-          const TextBanner(TextBanners.error, width: 120, label: 'Ya, error'),
-          const TextBanner(TextBanners.cobaLagiNanti, width: 200, label: 'Coba lagi nanti'),
-          const SizedBox(height: 8),
-          Text('Arsip belum terbuka', style: WD.heading(size: 24)),
-          const SizedBox(height: 12),
-          Text(_loadError!, textAlign: TextAlign.center, style: WD.typed(size: 13)),
-          const SizedBox(height: 16),
-          BrushButton(label: 'Coba lagi', onPressed: () => _load()),
-        ])),
+        child: PaperPanel(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const GameArt(
+                GameAssets.logoWide,
+                width: 120,
+                height: 80,
+                label: 'GuessInChat',
+              ),
+              const SizedBox(height: 8),
+              const TextBanner(
+                TextBanners.error,
+                width: 120,
+                label: 'Ya, error',
+              ),
+              const TextBanner(
+                TextBanners.cobaLagiNanti,
+                width: 200,
+                label: 'Coba lagi nanti',
+              ),
+              const SizedBox(height: 8),
+              Text('Arsip belum terbuka', style: WD.heading(size: 24)),
+              const SizedBox(height: 12),
+              Text(
+                _loadError!,
+                textAlign: TextAlign.center,
+                style: WD.typed(size: 13),
+              ),
+              const SizedBox(height: 16),
+              BrushButton(label: 'Coba lagi', onPressed: () => _load()),
+            ],
+          ),
+        ),
       ),
     ),
   );
@@ -394,7 +523,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                 ],
                 FolderTabBar(
                   labels: const ['Global', 'Per Tier'],
-                  icons: const [Icons.public_rounded, Icons.military_tech_rounded],
+                  icons: const [
+                    Icons.public_rounded,
+                    Icons.military_tech_rounded,
+                  ],
                   selectedIndex: _tabIdx,
                   onSelected: (i) {
                     HapticFeedback.selectionClick();
@@ -407,8 +539,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                     decoration: BoxDecoration(
                       color: WD.paper,
                       border: Border.all(color: WD.edge, width: 1.5),
-                      borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(2)),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(2),
+                      ),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.4),
@@ -443,21 +576,23 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const GameArt(GameAssets.logo2, width: 72, height: 48, label: 'GuessInChat'),
+              const GameArt(
+                GameAssets.logo2,
+                width: 72,
+                height: 48,
+                label: 'GuessInChat',
+              ),
               const SizedBox(height: 2),
-              Text(
-                'Papan Peringkat',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: WD.heading(
-                  size: 34,
-                  color: WD.paperLight,
-                  weight: FontWeight.w800,
-                ),
+              const TextBanner(
+                TextBanners.peringkat,
+                width: 220,
+                label: 'Papan Peringkat',
               ),
               if (_players.isNotEmpty)
-                Text('${_players.length} pemain terdaftar',
-                    style: WD.typed(size: 11, color: WD.paperDark)),
+                Text(
+                  '${_players.length} pemain terdaftar',
+                  style: WD.typed(size: 11, color: WD.paperDark),
+                ),
             ],
           ),
         ),
@@ -516,59 +651,94 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
   // GLOBAL TAB
   // ══════════════════════════════════════════════════════════════
   Widget _globalTab() {
-    final sorted  = _sorted();
-    final byScr   = _byScore;
-    final top3    = sorted.take(3).toList();
-    final rest    = sorted.length > 3 ? sorted.sublist(3) : <UserProfile>[];
-    final myIdx   = sorted.indexWhere((p) => p.userId == _myId);
-    final me      = myIdx >= 0 ? sorted[myIdx] : null;
-    final myRank  = myIdx >= 0 ? myIdx + 1 : null;
-    final above   = myIdx > 0 ? sorted[myIdx - 1] : null;
+    final sorted = _sorted();
+    final byScr = _byScore;
+    final top3 = sorted.take(3).toList();
+    final rest = sorted.length > 3 ? sorted.sublist(3) : <UserProfile>[];
+    final myIdx = sorted.indexWhere((p) => p.userId == _myId);
+    final me = myIdx >= 0 ? sorted[myIdx] : null;
+    final myRank = myIdx >= 0 ? myIdx + 1 : null;
+    final above = myIdx > 0 ? sorted[myIdx - 1] : null;
     final myRestIdx = myIdx >= 3 ? myIdx - 3 : -1;
 
     return CustomScrollView(
-      physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
       slivers: [
         if (top3.isNotEmpty)
-          SliverToBoxAdapter(child: _s(0, Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-            child: _Podium(
-              top3: top3, myId: _myId, unit: _filter.unit,
-              filterVal: _val, onTap: _openProfile,
+          SliverToBoxAdapter(
+            child: _s(
+              0,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: _Podium(
+                  top3: top3,
+                  myId: _myId,
+                  unit: _filter.unit,
+                  filterVal: _val,
+                  onTap: _openProfile,
+                ),
+              ),
             ),
-          ))),
-
+          ),
         if (me != null && myRank != null && myRank > 3)
-          SliverToBoxAdapter(child: _s(1, Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-            child: _MyRankCard(
-              player: me, rank: myRank, filter: _filter,
-              filterVal: _val(me), above: above, byScore: byScr,
+          SliverToBoxAdapter(
+            child: _s(
+              1,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                child: _MyRankCard(
+                  player: me,
+                  rank: myRank,
+                  filter: _filter,
+                  filterVal: _val(me),
+                  above: above,
+                  byScore: byScr,
+                ),
+              ),
             ),
-          ))),
-
-        SliverPersistentHeader(pinned: true,
-            delegate: _FilterDelegate(selected: _filter,
-                onSelect: (f) { setState(() => _filter = f); _entryCtrl.forward(from: 0); })),
-
+          ),
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: _FilterDelegate(
+            selected: _filter,
+            onSelect: (f) {
+              setState(() => _filter = f);
+              _entryCtrl.forward(from: 0);
+            },
+          ),
+        ),
         if (rest.isNotEmpty)
-          SliverToBoxAdapter(child: _s(2, _SectionRow(
-            count: rest.length, myRank: myRank, showAll: _showAll,
-            accent: _filter.accent,
-            onToggle: () { HapticFeedback.mediumImpact();
-            setState(() => _showAll = !_showAll); _entryCtrl.forward(from: 0); },
-          ))),
-
+          SliverToBoxAdapter(
+            child: _s(
+              2,
+              _SectionRow(
+                count: rest.length,
+                myRank: myRank,
+                showAll: _showAll,
+                accent: _filter.accent,
+                onToggle: () {
+                  HapticFeedback.mediumImpact();
+                  setState(() => _showAll = !_showAll);
+                  _entryCtrl.forward(from: 0);
+                },
+              ),
+            ),
+          ),
         if (rest.isNotEmpty)
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, MediaQuery.of(context).padding.bottom + 32),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              0,
+              16,
+              MediaQuery.of(context).padding.bottom + 32,
+            ),
             sliver: _showAll || myRestIdx < 0
                 ? _fullList(rest, byScr, startRank: 4)
                 : _ctxList(rest, myRestIdx, byScr, startRankBase: 4),
           ),
-
-        if (rest.isEmpty)
-          SliverToBoxAdapter(child: _EmptyState()),
+        if (rest.isEmpty) SliverToBoxAdapter(child: _EmptyState()),
       ],
     );
   }
@@ -577,73 +747,125 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
   // TIER TAB
   // ══════════════════════════════════════════════════════════════
   Widget _tierTab() {
-    final tier       = _kLevels[_selectedTierIdx];
-    final tierAll    = _tierPlayers(_selectedTierIdx);
+    final tier = _kLevels[_selectedTierIdx];
+    final tierAll = _tierPlayers(_selectedTierIdx);
     final tierSorted = _sorted(tierAll);
-    final myIdx      = tierSorted.indexWhere((p) => p.userId == _myId);
-    final me         = myIdx >= 0 ? tierSorted[myIdx] : null;
+    final myIdx = tierSorted.indexWhere((p) => p.userId == _myId);
+    final me = myIdx >= 0 ? tierSorted[myIdx] : null;
     final myTierRank = myIdx >= 0 ? myIdx + 1 : null;
-    final above      = myIdx > 0 ? tierSorted[myIdx - 1] : null;
-    final byScr      = List<UserProfile>.from(tierAll)
+    final above = myIdx > 0 ? tierSorted[myIdx - 1] : null;
+    final byScr = List<UserProfile>.from(tierAll)
       ..sort((a, b) => b.totalScore.compareTo(a.totalScore));
 
     UserProfile? meG;
-    try { meG = _players.firstWhere((p) => p.userId == _myId); } catch (_) {}
-    final myLevel  = meG != null ? _levelOf(meG.totalCorrect) : null;
+    try {
+      meG = _players.firstWhere((p) => p.userId == _myId);
+    } catch (_) {}
+    final myLevel = meG != null ? _levelOf(meG.totalCorrect) : null;
     final isMyTier = myLevel != null && _kLevels[_selectedTierIdx] == myLevel;
 
     return CustomScrollView(
-      physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
       slivers: [
-        SliverToBoxAdapter(child: _s(0, _TierPicker(
-          levels: _kLevels, selectedIdx: _selectedTierIdx, myLevel: myLevel,
-          counts: List.generate(_kLevels.length, (i) => _tierPlayers(i).length),
-          scrollCtrl: _tierScroll,
-          onSelect: (i) { HapticFeedback.lightImpact();
-          setState(() { _selectedTierIdx = i; _showAll = false; });
-          _entryCtrl.forward(from: 0); },
-        ))),
-
-        SliverToBoxAdapter(child: _s(1, Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-          child: _TierInfoCard(
-            tier: tier, range: _tierRange(_selectedTierIdx),
-            count: tierSorted.length, isMyTier: isMyTier,
-            nextTier: _selectedTierIdx + 1 < _kLevels.length
-                ? _kLevels[_selectedTierIdx + 1] : null,
-          ),
-        ))),
-
-        if (me != null && myTierRank != null)
-          SliverToBoxAdapter(child: _s(2, Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: _MyRankCard(
-              player: me, rank: myTierRank, filter: _filter,
-              filterVal: _val(me), above: above, byScore: byScr,
-              tierLabel: '${tier.emoji} ${tier.title}',
+        SliverToBoxAdapter(
+          child: _s(
+            0,
+            _TierPicker(
+              levels: _kLevels,
+              selectedIdx: _selectedTierIdx,
+              myLevel: myLevel,
+              counts: List.generate(
+                _kLevels.length,
+                    (i) => _tierPlayers(i).length,
+              ),
+              scrollCtrl: _tierScroll,
+              onSelect: (i) {
+                HapticFeedback.lightImpact();
+                setState(() {
+                  _selectedTierIdx = i;
+                  _showAll = false;
+                });
+                _entryCtrl.forward(from: 0);
+              },
             ),
-          ))),
-
-        SliverPersistentHeader(pinned: true,
-            delegate: _FilterDelegate(selected: _filter,
-                onSelect: (f) { setState(() => _filter = f); _entryCtrl.forward(from: 0); })),
-
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: _s(
+            1,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+              child: _TierInfoCard(
+                tier: tier,
+                range: _tierRange(_selectedTierIdx),
+                count: tierSorted.length,
+                isMyTier: isMyTier,
+                nextTier: _selectedTierIdx + 1 < _kLevels.length
+                    ? _kLevels[_selectedTierIdx + 1]
+                    : null,
+              ),
+            ),
+          ),
+        ),
+        if (me != null && myTierRank != null)
+          SliverToBoxAdapter(
+            child: _s(
+              2,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: _MyRankCard(
+                  player: me,
+                  rank: myTierRank,
+                  filter: _filter,
+                  filterVal: _val(me),
+                  above: above,
+                  byScore: byScr,
+                  tierLabel: '${tier.emoji} ${tier.title}',
+                ),
+              ),
+            ),
+          ),
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: _FilterDelegate(
+            selected: _filter,
+            onSelect: (f) {
+              setState(() => _filter = f);
+              _entryCtrl.forward(from: 0);
+            },
+          ),
+        ),
         if (tierSorted.isNotEmpty)
-          SliverToBoxAdapter(child: _s(3, _SectionRow(
-            count: tierSorted.length, myRank: myTierRank, showAll: _showAll,
-            accent: _filter.accent,
-            onToggle: () { HapticFeedback.mediumImpact();
-            setState(() => _showAll = !_showAll); _entryCtrl.forward(from: 0); },
-          ))),
-
+          SliverToBoxAdapter(
+            child: _s(
+              3,
+              _SectionRow(
+                count: tierSorted.length,
+                myRank: myTierRank,
+                showAll: _showAll,
+                accent: _filter.accent,
+                onToggle: () {
+                  HapticFeedback.mediumImpact();
+                  setState(() => _showAll = !_showAll);
+                  _entryCtrl.forward(from: 0);
+                },
+              ),
+            ),
+          ),
         if (tierSorted.isNotEmpty)
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, MediaQuery.of(context).padding.bottom + 32),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              0,
+              16,
+              MediaQuery.of(context).padding.bottom + 32,
+            ),
             sliver: (!isMyTier || _showAll || myIdx < 0)
                 ? _fullList(tierSorted, byScr, startRank: 1)
                 : _ctxList(tierSorted, myIdx, byScr, startRankBase: 1),
           ),
-
         if (tierSorted.isEmpty)
           SliverToBoxAdapter(child: _EmptyTier(tier: tier)),
       ],
@@ -653,57 +875,93 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
   // ══════════════════════════════════════════════════════════════
   // LIST BUILDERS
   // ══════════════════════════════════════════════════════════════
-  SliverList _fullList(List<UserProfile> list, List<UserProfile> byScr,
-      {required int startRank}) {
-    return SliverList(delegate: SliverChildBuilderDelegate((_, i) {
-      final p     = list[i];
-      final rank  = startRank + i;
-      final sRank = byScr.indexWhere((x) => x.userId == p.userId) + 1;
-      final delta = _prevRanks[p.userId] != null ? (_prevRanks[p.userId]! - sRank) : 0;
-      return _s(4 + (i % 6), _RankRow(
-        player: p, rank: rank, filter: _filter,
-        isMe: p.userId == _myId, delta: delta,
-        val: _val(p), onTap: () => _openProfile(p),
-      ));
-    }, childCount: list.length));
+  SliverList _fullList(
+      List<UserProfile> list,
+      List<UserProfile> byScr, {
+        required int startRank,
+      }) {
+    return SliverList(
+      delegate: SliverChildBuilderDelegate((_, i) {
+        final p = list[i];
+        final rank = startRank + i;
+        final sRank = byScr.indexWhere((x) => x.userId == p.userId) + 1;
+        final delta =
+        _prevRanks[p.userId] != null ? (_prevRanks[p.userId]! - sRank) : 0;
+        return _s(
+          4 + (i % 6),
+          _RankRow(
+            player: p,
+            rank: rank,
+            filter: _filter,
+            isMe: p.userId == _myId,
+            delta: delta,
+            val: _val(p),
+            onTap: () => _openProfile(p),
+          ),
+        );
+      }, childCount: list.length),
+    );
   }
 
-  SliverList _ctxList(List<UserProfile> list, int myIdx, List<UserProfile> byScr,
-      {required int startRankBase}) {
-    const r     = 3;
+  SliverList _ctxList(
+      List<UserProfile> list,
+      int myIdx,
+      List<UserProfile> byScr, {
+        required int startRankBase,
+      }) {
+    const r = 3;
     final start = (myIdx - r).clamp(0, list.length - 1);
-    final end   = (myIdx + r).clamp(0, list.length - 1);
+    final end = (myIdx + r).clamp(0, list.length - 1);
     final slice = list.sublist(start, end + 1);
-    final gapA  = start;
-    final gapB  = list.length - 1 - end;
+    final gapA = start;
+    final gapB = list.length - 1 - end;
 
     final items = <_Item>[];
     if (gapA > 0) items.add(_GItem(gapA, startRankBase, true));
-    for (int i = 0; i < slice.length; i++)
+    for (int i = 0; i < slice.length; i++) {
       items.add(_PItem(slice[i], startRankBase + start + i));
+    }
     if (gapB > 0) items.add(_GItem(gapB, startRankBase + end + 1, false));
 
-    return SliverList(delegate: SliverChildBuilderDelegate((_, i) {
-      final item = items[i];
-      if (item is _GItem) {
-        return _s(4 + i, _GapRow(
-          count: item.count, startRank: item.startRank, above: item.above,
-          accent: _filter.accent,
-          onExpand: () { HapticFeedback.mediumImpact();
-          setState(() => _showAll = true); _entryCtrl.forward(from: 0); },
-        ));
-      }
-      final pi    = item as _PItem;
-      final sRank = byScr.indexWhere((x) => x.userId == pi.p.userId) + 1;
-      final delta = _prevRanks[pi.p.userId] != null ? (_prevRanks[pi.p.userId]! - sRank) : 0;
-      return _s(4 + i, _RankRow(
-        player: pi.p, rank: pi.rank, filter: _filter,
-        isMe: pi.p.userId == _myId, delta: delta,
-        val: _val(pi.p), onTap: () => _openProfile(pi.p),
-      ));
-    }, childCount: items.length));
+    return SliverList(
+      delegate: SliverChildBuilderDelegate((_, i) {
+        final item = items[i];
+        if (item is _GItem) {
+          return _s(
+            4 + i,
+            _GapRow(
+              count: item.count,
+              startRank: item.startRank,
+              above: item.above,
+              accent: _filter.accent,
+              onExpand: () {
+                HapticFeedback.mediumImpact();
+                setState(() => _showAll = true);
+                _entryCtrl.forward(from: 0);
+              },
+            ),
+          );
+        }
+        final pi = item as _PItem;
+        final sRank = byScr.indexWhere((x) => x.userId == pi.p.userId) + 1;
+        final delta = _prevRanks[pi.p.userId] != null
+            ? (_prevRanks[pi.p.userId]! - sRank)
+            : 0;
+        return _s(
+          4 + i,
+          _RankRow(
+            player: pi.p,
+            rank: pi.rank,
+            filter: _filter,
+            isMe: pi.p.userId == _myId,
+            delta: delta,
+            val: _val(pi.p),
+            onTap: () => _openProfile(pi.p),
+          ),
+        );
+      }, childCount: items.length),
+    );
   }
-
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -843,8 +1101,11 @@ class _RefreshStamp extends StatelessWidget {
                     color: WD.ink,
                   ),
                 )
-                    : const AppIcon(Icons.refresh_rounded,
-                    size: 20, color: WD.ink),
+                    : const AppIcon(
+                  Icons.refresh_rounded,
+                  size: 20,
+                  color: WD.ink,
+                ),
                 const SizedBox(width: 8),
                 Text('${countdown}s', style: WD.typed(size: 13)),
               ],
@@ -879,14 +1140,18 @@ class _MemoStat extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: WD.typed(size: 9.5, color: WD.textMuted)),
-        Text(value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: WD.hand(size: 22)),
+        Text(
+          label.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: WD.typed(size: 9.5, color: WD.textMuted),
+        ),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: WD.hand(size: 22),
+        ),
       ],
     ),
   );
@@ -979,8 +1244,10 @@ class _PodiumCard extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(_kMedals[rank - 1],
-                    style: TextStyle(fontSize: first ? 28 : 22)),
+                Text(
+                  _kMedals[rank - 1],
+                  style: TextStyle(fontSize: first ? 28 : 22),
+                ),
                 const SizedBox(height: 4),
                 _avatar(player, first ? 62 : 50),
                 const SizedBox(height: 8),
@@ -1012,8 +1279,10 @@ class _PodiumCard extends StatelessWidget {
                 if (isMe)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text('(Anda)',
-                        style: WD.hand(size: 16, color: WD.ink)),
+                    child: Text(
+                      '(Anda)',
+                      style: WD.hand(size: 16, color: WD.ink),
+                    ),
                   ),
               ],
             ),
@@ -1077,10 +1346,12 @@ class _MyRankCard extends StatelessWidget {
               if (tierLabel != null) ...[
                 const SizedBox(width: 8),
                 Flexible(
-                  child: Text('· $tierLabel',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: WD.typed(size: 10.5, color: WD.textMuted)),
+                  child: EmojiText(
+                    '· $tierLabel',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: WD.typed(size: 10.5, color: WD.textMuted),
+                  ),
                 ),
               ],
             ],
@@ -1096,19 +1367,25 @@ class _MyRankCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(player.displayName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: WD.heading(size: 20)),
-                    Row(children: [
-                      RankArt(lv.title, size: 20),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(lv.title,
+                    Text(
+                      player.displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: WD.heading(size: 20),
+                    ),
+                    Row(
+                      children: [
+                        RankArt(lv.title, size: 20),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            lv.title,
                             overflow: TextOverflow.ellipsis,
-                            style: WD.typed(size: 10.5, color: WD.textMuted)),
-                      ),
-                    ]),
+                            style: WD.typed(size: 10.5, color: WD.textMuted),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -1116,8 +1393,10 @@ class _MyRankCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(filterVal, style: WD.hand(size: 28)),
-                  Text(filter.unit,
-                      style: WD.typed(size: 10, color: WD.textMuted)),
+                  Text(
+                    filter.unit,
+                    style: WD.typed(size: 10, color: WD.textMuted),
+                  ),
                 ],
               ),
             ],
@@ -1135,8 +1414,10 @@ class _MyRankCard extends StatelessWidget {
             const SizedBox(height: 8),
             const DottedDivider(),
             const SizedBox(height: 6),
-            Text('Anda memimpin daftar ini. Pertahankan!',
-                style: WD.hand(size: 20, color: WD.sageDark)),
+            Text(
+              'Anda memimpin daftar ini. Pertahankan!',
+              style: WD.hand(size: 20, color: WD.sageDark),
+            ),
           ],
         ],
       ),
@@ -1252,10 +1533,14 @@ class _RankRow extends StatelessWidget {
                   SizedBox(
                     width: 38,
                     child: rank <= 3
-                        ? Text(_kMedals[rank - 1],
-                        style: const TextStyle(fontSize: 22))
-                        : Text('$rank',
-                        style: WD.hand(size: 26, color: WD.textMuted)),
+                        ? Text(
+                      _kMedals[rank - 1],
+                      style: const TextStyle(fontSize: 22),
+                    )
+                        : Text(
+                      '$rank',
+                      style: WD.hand(size: 26, color: WD.textMuted),
+                    ),
                   ),
                   Container(
                     width: 1,
@@ -1281,21 +1566,27 @@ class _RankRow extends StatelessWidget {
                             ),
                             if (isMe) ...[
                               const SizedBox(width: 6),
-                              Text('(Anda)',
-                                  style: WD.hand(size: 16, color: WD.ink)),
+                              Text(
+                                '(Anda)',
+                                style: WD.hand(size: 16, color: WD.ink),
+                              ),
                             ],
                           ],
                         ),
-                        Row(children: [
-                          RankArt(lv.title, size: 16),
-                          const SizedBox(width: 3),
-                          Flexible(
-                            child: Text(lv.title,
+                        Row(
+                          children: [
+                            RankArt(lv.title, size: 16),
+                            const SizedBox(width: 3),
+                            Flexible(
+                              child: Text(
+                                lv.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: WD.typed(size: 10, color: WD.textMuted)),
-                          ),
-                        ]),
+                                style: WD.typed(size: 10, color: WD.textMuted),
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -1306,8 +1597,10 @@ class _RankRow extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(val, style: WD.hand(size: 24)),
-                      Text(filter.unit,
-                          style: WD.typed(size: 9.5, color: WD.textMuted)),
+                      Text(
+                        filter.unit,
+                        style: WD.typed(size: 9.5, color: WD.textMuted),
+                      ),
                     ],
                   ),
                 ],
@@ -1493,8 +1786,10 @@ class _TierPicker extends StatelessWidget {
                         color: on ? WD.ink : WD.text,
                       ),
                     ),
-                    Text('${counts[i]} pemain',
-                        style: WD.typed(size: 9.5, color: WD.textMuted)),
+                    Text(
+                      '${counts[i]} pemain',
+                      style: WD.typed(size: 9.5, color: WD.textMuted),
+                    ),
                   ],
                 ),
               ),
@@ -1539,7 +1834,7 @@ class _TierInfoCard extends StatelessWidget {
               Text(tier.title, style: WD.heading(size: 24)),
               Text(range, style: WD.typed(size: 11.5, color: WD.textMuted)),
               if (nextTier != null)
-                Text(
+                EmojiText(
                   'Berikutnya: ${nextTier!.emoji} ${nextTier!.title} '
                       '(${nextTier!.min}+ benar)',
                   style: WD.typed(size: 10.5, color: WD.textMuted),
@@ -1555,8 +1850,10 @@ class _TierInfoCard extends StatelessWidget {
             if (isMyTier)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text('Tier Anda',
-                    style: WD.hand(size: 17, color: WD.sageDark)),
+                child: Text(
+                  'Tier Anda',
+                  style: WD.hand(size: 17, color: WD.sageDark),
+                ),
               ),
           ],
         ),
@@ -1580,8 +1877,10 @@ class _EmptyState extends StatelessWidget {
           const Text('🏜️', style: TextStyle(fontSize: 40)),
           const SizedBox(height: 10),
           Text('Masih sepi', style: WD.hand(size: 28)),
-          Text('Jadilah yang pertama masuk daftar!',
-              style: WD.typed(size: 12, color: WD.textMuted)),
+          Text(
+            'Jadilah yang pertama masuk daftar!',
+            style: WD.typed(size: 12, color: WD.textMuted),
+          ),
         ],
       ),
     ),
@@ -1602,8 +1901,10 @@ class _EmptyTier extends StatelessWidget {
           RankArt(tier.title, size: 64),
           const SizedBox(height: 10),
           Text('Belum ada pemain ${tier.title}', style: WD.hand(size: 26)),
-          Text('Terus main untuk naik tier!',
-              style: WD.typed(size: 12, color: WD.textMuted)),
+          Text(
+            'Terus main untuk naik tier!',
+            style: WD.typed(size: 12, color: WD.textMuted),
+          ),
         ],
       ),
     ),
