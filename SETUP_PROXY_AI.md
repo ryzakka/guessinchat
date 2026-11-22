@@ -32,9 +32,14 @@ Gunakan proyek yang sama dengan URL Supabase di `lib/main.dart`.
 
    | Nama | Isi |
    | --- | --- |
-   | `GEMINI_API_KEY` | Kunci baru Anda dari Google AI Studio; jangan kirim ke chat atau Git |
+   | `GEMINI_API_KEYS` | Daftar JSON key baru, misalnya `["KEY_BARU_1","KEY_BARU_2"]`. Isi hanya di Supabase Secrets |
+   | `GEMINI_API_KEY` | Opsional untuk kompatibilitas satu key. Hanya dibaca jika `GEMINI_API_KEYS` tidak ada |
    | `GEMINI_MODEL` | Opsional; default `gemini-3.5-flash-lite`. Sesuaikan jika proyek Anda memakai model lain yang tersedia |
    | `ALLOWED_ORIGINS` | Opsional; URL Pages Anda, misalnya `https://nama-proyek.pages.dev`. Pisahkan beberapa origin dengan koma |
+
+   Jangan menempel deklarasi Dart (`static const ...`) ke kolom Value.
+   Daftar JSON memakai tanda petik ganda dan tidak boleh ada koma setelah elemen terakhir.
+   Lihat `PASANG_MULTI_KEY.md` untuk langkah mengganti function yang sudah dipasang.
 
    `SUPABASE_URL` dan anon/publishable key sudah disediakan oleh runtime Supabase.
    Function ini tidak membutuhkan service-role key.
@@ -107,6 +112,16 @@ ditentukan. Jangan mengirim isi API key. Hindari `git reset --hard` dan force pu
 sebagai langkah coba-coba.
 
 ## Perilaku dan batas bawaan
+
+- Mendukung 1–50 key melalui `GEMINI_API_KEYS`. Key duplikat dihapus otomatis.
+- Key awal bergiliran dalam satu instance function. Saat gagal karena otorisasi,
+  kuota, error server sementara, atau jaringan, function mencoba key berikutnya.
+  Rotasi ini bukan antrean global lintas instance Supabase.
+- Setiap key dicoba paling banyak sekali per permintaan, dengan total waktu Gemini
+  maksimal 45 detik; tiap percobaan multi-key maksimal 30 detik. Jadi saat timeout
+  tidak selalu semua key sempat dicoba.
+- Respons sukses yang formatnya rusak tidak memicu generasi ulang dengan key lain.
+- Banyak key dari proyek Google yang sama tetap berbagi kuota proyek tersebut.
 
 - Hanya pengguna dengan sesi Supabase valid dan `rooms.host_id` miliknya yang
   boleh membuat soal. Ruang lama yang `host_id`-nya kosong harus dibuat ulang
