@@ -684,6 +684,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   // ══════════════════════════════════════════════════════════════
   Widget _buildNoteCard(UserProfile p) {
     final ins = _getInsight(p);
+    final isStartPrompt = ins['title'] == 'Mulai jawab soal!';
     return PaperPanel(
       color: WD.paperLight,
       child: Column(
@@ -700,7 +701,17 @@ class _ProfileScreenState extends State<ProfileScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(ins['title']!, style: WD.hand(size: 28)),
+                    if (isStartPrompt)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: TextBanner(
+                          TextBanners.yukJawab,
+                          width: 190,
+                          label: ins['title']!,
+                        ),
+                      )
+                    else
+                      Text(ins['title']!, style: WD.hand(size: 28)),
                     const SizedBox(height: 2),
                     Text(ins['body']!, style: WD.typed(size: 13)),
                   ],

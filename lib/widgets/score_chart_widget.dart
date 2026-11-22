@@ -297,16 +297,26 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
 
   Widget _buildEmpty(Color color) {
     return Container(
-      height: 120,
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 16),
       alignment: Alignment.center,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const UiIcon(UiIcons.statistik, size: 44),
-        const SizedBox(height: 8),
-        Text('Belum ada data skor', style: WD.hand(size: 24)),
-        const SizedBox(height: 2),
-        Text('Mulai bermain untuk mengisi grafik.',
-            style: WD.typed(size: 11, color: WD.textMuted)),
-      ]),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const UiIcon(UiIcons.statistik, size: 44),
+          const SizedBox(height: 8),
+          const TextBanner(
+            TextBanners.kosong,
+            width: 185,
+            label: 'Belum ada data skor',
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Mulai bermain untuk mengisi grafik.',
+            style: WD.typed(size: 11, color: WD.textMuted),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,6 +1,5 @@
 // lib/screens/profile/edit_profile_screen.dart
-// EditProfileScreen v5.0 — "Formulir Perubahan Berkas" bergaya War Diary
-// Logika simpan/dirty tidak berubah; hanya lapisan visual yang diganti.
+// EditProfileScreen v5.1 — "Formulir Perubahan Berkas" bergaya War Diary + Aset Lengkap
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -495,11 +494,19 @@ class _State extends State<EditProfileScreen>
     setState(() => _saving = true);
     try {
       final saved = await ProfileRepository(_sb).save(
-        userId: uid, displayName: name, avatarEmoji: emoji, avatarColor: color,
-        tagline: tagline, avatarFrame: frame, badgeId: badge,
+        userId: uid,
+        displayName: name,
+        avatarEmoji: emoji,
+        avatarColor: color,
+        tagline: tagline,
+        avatarFrame: frame,
+        badgeId: badge,
       );
       if (!mounted) return;
-      setState(() { _saving = false; _dirty = false; });
+      setState(() {
+        _saving = false;
+        _dirty = false;
+      });
       widget.onProfileSaved?.call(saved);
       _snack('Profil disimpan!');
       await Future.delayed(const Duration(milliseconds: 700));
@@ -507,7 +514,11 @@ class _State extends State<EditProfileScreen>
     } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
-      _snack(error is ProfileSaveException ? error.message : 'Gagal menyimpan profil. Coba lagi.');
+      _snack(
+        error is ProfileSaveException
+            ? error.message
+            : 'Gagal menyimpan profil. Coba lagi.',
+      );
     }
   }
 
@@ -525,7 +536,6 @@ class _State extends State<EditProfileScreen>
       ),
     );
   }
-
 
   // ══════════════════════════════════════════════════════════════
   // BUILD — "Formulir Perubahan Berkas" bergaya War Diary
@@ -557,7 +567,9 @@ class _State extends State<EditProfileScreen>
                 final wide = box.maxWidth >= _kDesktopBreakpoint;
                 return AbsorbPointer(
                   absorbing: _saving,
-                  child: wide ? _buildWide(accent, fr, bd) : _buildNarrow(accent, fr, bd),
+                  child: wide
+                      ? _buildWide(accent, fr, bd)
+                      : _buildNarrow(accent, fr, bd),
                 );
               },
             ),
@@ -674,8 +686,11 @@ class _State extends State<EditProfileScreen>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const AppIcon(Icons.arrow_back_rounded,
-                        size: 20, color: WD.ink),
+                    const AppIcon(
+                      Icons.arrow_back_rounded,
+                      size: 20,
+                      color: WD.ink,
+                    ),
                     const SizedBox(width: 8),
                     Text('Batal', style: WD.heading(size: 17)),
                   ],
@@ -686,8 +701,13 @@ class _State extends State<EditProfileScreen>
         ),
       ),
       const SizedBox(width: 12),
-      Expanded(child: Text('FORMULIR PERUBAHAN', textAlign: TextAlign.end,
-        style: WD.typed(size: 12, color: WD.paperDark))),
+      Expanded(
+        child: Text(
+          'FORMULIR PERUBAHAN',
+          textAlign: TextAlign.end,
+          style: WD.typed(size: 12, color: WD.paperDark),
+        ),
+      ),
     ],
   );
 
@@ -873,7 +893,7 @@ class _State extends State<EditProfileScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: _tileDecoration(sel),
                   alignment: Alignment.center,
-                  child: Text(cat, style: WD.heading(size: 15)),
+                  child: EmojiText(cat, style: WD.heading(size: 15)),
                 ),
               );
             }).toList(),
@@ -906,7 +926,7 @@ class _State extends State<EditProfileScreen>
                   ),
                 ),
                 child: Center(
-                  child: Text(em, style: TextStyle(fontSize: sel ? 26 : 22)),
+                  child: EmojiArt(em, size: sel ? 26 : 22),
                 ),
               ),
             );
@@ -924,8 +944,10 @@ class _State extends State<EditProfileScreen>
       children: [
         _sectionHeader('Warna Avatar', 'Warna identitas karaktermu'),
         for (final entry in _kColorGroups.entries) ...[
-          Text(entry.key.toUpperCase(),
-              style: WD.typed(size: 11, color: WD.textMuted)),
+          Text(
+            entry.key.toUpperCase(),
+            style: WD.typed(size: 11, color: WD.textMuted),
+          ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 12,
@@ -950,8 +972,11 @@ class _State extends State<EditProfileScreen>
                     ),
                   ),
                   child: sel
-                      ? const AppIcon(Icons.check_rounded,
-                      color: Colors.white, size: 20)
+                      ? const AppIcon(
+                    Icons.check_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  )
                       : null,
                 ),
               );
@@ -1044,7 +1069,7 @@ class _State extends State<EditProfileScreen>
                 decoration: _tileDecoration(sel),
                 child: Row(
                   children: [
-                    EmojiText(bd.emoji, style: const TextStyle(fontSize: 20)),
+                    EmojiArt(bd.emoji, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -1055,8 +1080,11 @@ class _State extends State<EditProfileScreen>
                       ),
                     ),
                     if (sel)
-                      const AppIcon(Icons.check_rounded,
-                          size: 18, color: WD.sageDark),
+                      const AppIcon(
+                        Icons.check_rounded,
+                        size: 18,
+                        color: WD.sageDark,
+                      ),
                   ],
                 ),
               ),
@@ -1084,8 +1112,10 @@ class _State extends State<EditProfileScreen>
 
   Widget _fieldLabel(String text) => Padding(
     padding: const EdgeInsets.only(left: 2, bottom: 6),
-    child: Text(text.toUpperCase(),
-        style: WD.typed(size: 11, color: WD.textMuted)),
+    child: Text(
+      text.toUpperCase(),
+      style: WD.typed(size: 11, color: WD.textMuted),
+    ),
   );
 
   Widget _field({
@@ -1096,7 +1126,9 @@ class _State extends State<EditProfileScreen>
     return ListenableBuilder(
       listenable: ctrl,
       builder: (_, __) => TextField(
-        key: ValueKey(ctrl == _name ? 'profile-name-input' : 'profile-tagline-input'),
+        key: ValueKey(
+          ctrl == _name ? 'profile-name-input' : 'profile-tagline-input',
+        ),
         controller: ctrl,
         maxLength: max,
         style: WD.hand(size: 26),
@@ -1108,8 +1140,10 @@ class _State extends State<EditProfileScreen>
           counterStyle: WD.typed(size: 11, color: WD.textMuted),
           filled: true,
           fillColor: WD.paperLight,
-          contentPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(3),
             borderSide: const BorderSide(color: WD.edge, width: 1.2),
@@ -1160,7 +1194,7 @@ class _Stamp extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.85), width: 2),
         borderRadius: BorderRadius.circular(3),
       ),
-      child: Text(
+      child: EmojiText(
         label.toUpperCase(),
         style: WD.heading(
           size: 14,
@@ -1263,9 +1297,7 @@ class ProfileFramedAvatar extends StatelessWidget {
       color: color.withValues(alpha: 0.13),
       shape: BoxShape.circle,
     ),
-    child: Center(
-      child: Text(emoji, style: TextStyle(fontSize: s * 0.48)),
-    ),
+    child: Center(child: EmojiArt(emoji, size: s * 0.48)),
   );
 }
 
