@@ -590,6 +590,11 @@ class TextBanner extends StatelessWidget {
 // EMOJI → ASET. Emoji yang punya padanan aset diganti gambar; sisanya Text.
 // ═══════════════════════════════════════════════════════════════
 
+class _AssetToken {
+  const _AssetToken(this.path);
+  final String path;
+}
+
 abstract class EmojiAssets {
   static const _base = {
     '🎲': UiIcons.dadu,
@@ -658,7 +663,7 @@ abstract class EmojiAssets {
 
   static bool hasAny(String s) => _keys.any(s.contains);
 
-  /// Pecah teks menjadi potongan: String biasa atau path aset.
+  /// Pecah teks menjadi potongan: String biasa atau _AssetToken.
   static List<Object> split(String s) {
     final out = <Object>[];
     final buf = StringBuffer();
@@ -679,7 +684,7 @@ abstract class EmojiAssets {
           out.add(buf.toString());
           buf.clear();
         }
-        out.add(map[hit]!);
+        out.add(_AssetToken(map[hit]!));
         i += hit.length;
       }
     }
@@ -738,16 +743,16 @@ class EmojiText extends StatelessWidget {
     final parts = EmojiAssets.split(data);
     final spans = <InlineSpan>[
       for (final p in parts)
-        if (p is String)
-          TextSpan(text: p)
-        else
+        if (p is _AssetToken)
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 1),
-              child: UiIcon(p as String, size: size),
+              child: UiIcon(p.path, size: size),
             ),
-          ),
+          )
+        else
+          TextSpan(text: p as String),
     ];
     return Text.rich(
       TextSpan(children: spans),
