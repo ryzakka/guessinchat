@@ -15,16 +15,36 @@ function providerKeys(env: Environment): string[] {
   return [...new Set(values.map((key: string) => key.trim()))];
 }
 
-async function retryWithNextKey(response: Response): Promise<boolean> {
-  if ([401, 403, 429].includes(response.status) || response.status >= 500) return true;
-  if (response.status !== 400) return false;
-  // Invalid Google keys can return 400; unrelated invalid requests must stop.
+const DEFAULT_MODELS = ["gemini-2.5-flash-lite", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash"];
+
+function providerModels(env: Environment): string[] {
+  // GEMINI_MODELS = "model-a,model-b" (urutan = prioritas). Jika kosong: GEMINI_MODEL lalu daftar bawaan.
+  const listed = env("GEMINI_MODELS");
+  const raw = listed
+    ? listed.split(",")
+    : [env("GEMINI_MODEL") ?? "", ...DEFAULT_MODELS];
+  const models = [...new Set(raw.map((m) => m.trim()).filter(Boolean))];
+  if (models.length === 0 || models.length > 10 || models.some((m) => !/^[a-z0-9.-]{1,100}$/.test(m))) {
+    throw new Error("Invalid model configuration");
+  }
+  return models;
+}
+
+async function errorDetail(response: Response): Promise<{ message: string; reasons: string[] }> {
   try {
-    const data = await response.json();
-    return Array.isArray(data?.error?.details) && data.error.details.some(
-      (detail: { reason?: string }) => detail?.reason === "API_KEY_INVALID" || detail?.reason === "API_KEY_EXPIRED",
-    );
-  } catch { return false; }
+    const data = JSON.parse(await response.text());
+    const details = Array.isArray(data?.error?.details) ? data.error.details : [];
+    return {
+      message: String(data?.error?.message ?? "").slice(0, 200),
+      reasons: details.map((d: { reason?: string }) => d?.reason).filter((r: unknown) => typeof r === "string"),
+    };
+  } catch { return { message: "", reasons: [] }; }
+}
+
+function isKeyProblem(status: number, detail: { message: string; reasons: string[] }): boolean {
+  if (status === 401 || status === 403) return true;
+  return status === 400 && (detail.reasons.includes("API_KEY_INVALID") || detail.reasons.includes("API_KEY_EXPIRED") ||
+    /api key/i.test(detail.message));
 }
 
 function publicKey(env: Environment): string | undefined {
@@ -107,8 +127,10 @@ export function createHandler(dependencies: Dependencies) {
     let keys: string[];
     try { keys = providerKeys(env); }
     catch { return reply(503, { error: "Konfigurasi peladen belum lengkap." }); }
-    const model = env("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
-    if (!url || !anon || !/^[a-z0-9.-]{1,100}$/.test(model)) {
+    let models: string[];
+    try { models = providerModels(env); }
+    catch { return reply(503, { error: "Konfigurasi peladen belum lengkap." }); }
+    if (!url || !anon) {
       return reply(503, { error: "Konfigurasi peladen belum lengkap." });
     }
     try {
@@ -136,39 +158,40 @@ export function createHandler(dependencies: Dependencies) {
       nextKey = (start + 1) % keys.length;
       const deadline = now() + 45000;
       const payload = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.9, responseMimeType: "application/json", maxOutputTokens: 4096 } });
-      // One database quota claim per request. Each distinct key is tried at most once.
-      for (let attempt = 0; attempt < keys.length; attempt++) {
-        const remaining = Math.floor(deadline - now());
-        if (remaining <= 0) break;
-        const timeout = keys.length === 1 ? remaining : Math.min(30000, remaining);
-        let generated: Response;
-        let data: unknown;
-        try {
-          generated = await send(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-            method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": keys[(start + attempt) % keys.length] },
-            body: payload, signal: AbortSignal.timeout(timeout),
-          });
-          if (!generated.ok) {
-            const retry = await retryWithNextKey(generated);
-            if (!generated.bodyUsed) await generated.body?.cancel();
-            if (retry) continue;
-            return reply(502, { error: "Penyedia AI belum bisa membuat soal." });
+        generationConfig: { temperature: 0.9, responseMimeType: "application/json", maxOutputTokens: 8192 } });
+      // One database quota claim per request. Urutan: kunci A -> semua model, lalu kunci B -> semua model, dst.
+      outer: for (let k = 0; k < keys.length; k++) {
+        const keyIndex = (start + k) % keys.length;
+        for (const model of models) {
+          const remaining = Math.floor(deadline - now());
+          if (remaining <= 0) break outer;
+          const tag = `key#${keyIndex} model=${model}`;
+          try {
+            const generated = await send(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+              method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": keys[keyIndex] },
+              body: payload, signal: AbortSignal.timeout(Math.min(20000, remaining)),
+            });
+            if (!generated.ok) {
+              const detail = await errorDetail(generated);
+              console.error(`Gemini gagal ${tag} status=${generated.status} reasons=${detail.reasons.join("|")} msg=${detail.message}`);
+              if (isKeyProblem(generated.status, detail)) break; // kunci bermasalah: lompat ke kunci berikutnya
+              continue; // 404/429/5xx/dll: coba model berikutnya
+            }
+            const data = await generated.json() as { candidates?: { content?: { parts?: { text?: unknown; thought?: boolean }[] } }[] };
+            const text = data?.candidates?.[0]?.content?.parts?.filter((part) =>
+              typeof part.text === "string" && !part.thought).map((part) => part.text).join("");
+            if (!text) { console.error(`Gemini kosong ${tag}`); continue; }
+            try {
+              return reply(200, { questions: parseQuestions(text, count) });
+            } catch (error) {
+              console.error(`Format JSON tidak valid ${tag}: ${(error as Error).message}`);
+              continue;
+            }
+          } catch (error) {
+            console.error(`Error jaringan/timeout ${tag}: ${(error as Error).message}`);
+            continue;
           }
-          // Consume the response inside the timeout; never retry a successful but malformed result.
-          try { data = await generated.json(); }
-          catch (error) {
-            if (error instanceof SyntaxError) return reply(502, { error: "Format jawaban AI tidak valid." });
-            throw error;
-          }
-        } catch {
-          continue; // Network failures and timeouts can use the next key within the same budget.
         }
-        const result = data as { candidates?: { content?: { parts?: { text?: unknown; thought?: boolean }[] } }[] };
-        const text = result?.candidates?.[0]?.content?.parts?.filter((part) =>
-          typeof part.text === "string" && !part.thought).map((part) => part.text).join("");
-        if (!text) return reply(502, { error: "Jawaban AI kosong." });
-        return reply(200, { questions: parseQuestions(text, count) });
       }
       return reply(502, { error: "Penyedia AI belum bisa membuat soal. Coba lagi nanti." });
     } catch {
