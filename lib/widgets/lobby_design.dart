@@ -80,7 +80,12 @@ class LobbyPageHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (eyebrow.toUpperCase() == 'GUESSINCHAT')
-                const GameArt(GameAssets.logo2, width: 72, height: 48, label: 'GuessInChat')
+                const GameArt(
+                  GameAssets.logo2,
+                  width: 72,
+                  height: 48,
+                  label: 'GuessInChat',
+                )
               else
                 Text(
                   eyebrow,
@@ -207,8 +212,11 @@ class JoinByCodeCard extends StatelessWidget {
                   hintText: 'Contoh: RM-ABC123',
                   labelStyle: WD.typed(size: 13, color: WD.textMuted),
                   hintStyle: WD.typed(size: 13, color: WD.textMuted),
-                  prefixIcon: const AppIcon(Icons.tag_rounded,
-                      size: 20, color: WD.ink),
+                  prefixIcon: const AppIcon(
+                    Icons.tag_rounded,
+                    size: 20,
+                    color: WD.ink,
+                  ),
                   enabledBorder: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(3)),
                     borderSide: BorderSide(color: WD.edge, width: 1.2),
@@ -295,9 +303,17 @@ class HomeLobbyHero extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text('CATATAN HARIAN', style: WD.typed(size: 11, color: WD.textMuted)),
+                Text(
+                  'CATATAN HARIAN',
+                  style: WD.typed(size: 11, color: WD.textMuted),
+                ),
                 const Spacer(),
-                const GameArt(GameAssets.logo1, width: 84, height: 56, label: 'GuessInChat'),
+                const GameArt(
+                  GameAssets.logo1,
+                  width: 84,
+                  height: 56,
+                  label: 'GuessInChat',
+                ),
               ],
             ),
             const SizedBox(height: 6),
@@ -403,7 +419,11 @@ class LobbyStats extends StatelessWidget {
           child: Row(
             children: [
               _cell('Ruang saya', '$rooms', UiIcons.ruanganSaya),
-              _cell('Total poin', '${profile?.totalScore ?? 0}', UiIcons.totalPoin),
+              _cell(
+                'Total poin',
+                '${profile?.totalScore ?? 0}',
+                UiIcons.totalPoin,
+              ),
               _cell(
                 'Akurasi',
                 profile?.accuracy == null
@@ -419,42 +439,43 @@ class LobbyStats extends StatelessWidget {
     ),
   );
 
-  Widget _cell(String label, String value, String icon, {bool last = false}) => Expanded(
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        border: Border(
-          right: last ? BorderSide.none : const BorderSide(color: WD.edge),
-        ),
-      ),
-      child: Row(
-        children: [
-          UiIcon(icon, size: 30),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                EmojiText(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: WD.heading(size: 14, color: WD.ink),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: WD.typed(size: 20),
-                ),
-              ],
+  Widget _cell(String label, String value, String icon, {bool last = false}) =>
+      Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            border: Border(
+              right: last ? BorderSide.none : const BorderSide(color: WD.edge),
             ),
           ),
-        ],
-      ),
-    ),
-  );
+          child: Row(
+            children: [
+              UiIcon(icon, size: 30),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    EmojiText(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: WD.heading(size: 14, color: WD.ink),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: WD.typed(size: 20),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
 }
 
 class LobbySectionHeading extends StatelessWidget {
@@ -542,8 +563,8 @@ class LobbyMessage extends StatelessWidget {
             !isError
                 ? TextBanners.kosong
                 : message.toLowerCase().contains('koneksi')
-                    ? TextBanners.offline
-                    : TextBanners.peladenSibuk,
+                ? TextBanners.offline
+                : TextBanners.peladenSibuk,
             width: 190,
           ),
           const SizedBox(height: 8),
@@ -639,10 +660,7 @@ class LobbyRoomTile extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: Text(
-                    room.roomIcon,
-                    style: const TextStyle(fontSize: 24),
-                  ),
+                  child: EmojiArt(room.roomIcon, size: 26),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

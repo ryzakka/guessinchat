@@ -74,18 +74,19 @@ class WoodBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [WD.woodLight, WD.wood],
+    decoration: BoxDecoration(
+      color: WD.wood,
+      image: DecorationImage(
+        image: AssetImage(AssetResolver.resolve(GameAssets.bg1)),
+        fit: BoxFit.cover,
+        opacity: 0.35,
       ),
     ),
     child: DecoratedBox(
       decoration: BoxDecoration(
         gradient: RadialGradient(
           radius: 1.1,
-          colors: [Colors.transparent, Colors.black.withValues(alpha: 0.45)],
+          colors: [Colors.transparent, Colors.black.withValues(alpha: 0.50)],
           stops: const [0.55, 1],
         ),
       ),
@@ -113,13 +114,19 @@ class PaperPanel extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
       color: color,
-      // Tekstur kertas dari aset; hanya untuk panel kertas standar.
-      image: color == WD.paper
+      // Tekstur kertas dari aset untuk panel kertas standar & gelap.
+      image: (color == WD.paper || color == WD.paperDark)
           ? DecorationImage(
-              image: AssetImage(AssetResolver.resolve(GameAssets.cardLight)),
-              fit: BoxFit.cover,
-              opacity: 0.55,
-            )
+        image: AssetImage(
+          AssetResolver.resolve(
+            color == WD.paperDark
+                ? GameAssets.cardDark
+                : GameAssets.cardLight,
+          ),
+        ),
+        fit: BoxFit.cover,
+        opacity: 0.55,
+      )
           : null,
       borderRadius: BorderRadius.circular(6),
       border: Border.all(color: WD.edge, width: 1.5),
@@ -288,9 +295,9 @@ class _FolderTab extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: WD
                         .heading(
-                          size: 14,
-                          color: selected ? WD.ink : WD.textMuted,
-                        )
+                      size: 14,
+                      color: selected ? WD.ink : WD.textMuted,
+                    )
                         .copyWith(height: 1.2),
                   ),
                 ],
@@ -326,7 +333,13 @@ class BrushButton extends StatelessWidget {
     final plain = label.trim();
     if (plain.toLowerCase() == 'coba lagi') {
       return const [
-        Flexible(child: TextBanner(TextBanners.cobaLagi, width: 120, label: 'Coba lagi')),
+        Flexible(
+          child: TextBanner(
+            TextBanners.cobaLagi,
+            width: 120,
+            label: 'Coba lagi',
+          ),
+        ),
       ];
     }
     if (plain.startsWith('🚀')) {
@@ -334,7 +347,10 @@ class BrushButton extends StatelessWidget {
         const UiIcon(UiIcons.play, size: 24),
         const SizedBox(width: 8),
         Flexible(
-          child: Text(plain.substring('🚀'.length).trim(), textAlign: TextAlign.center),
+          child: Text(
+            plain.substring('🚀'.length).trim(),
+            textAlign: TextAlign.center,
+          ),
         ),
       ];
     }
@@ -421,10 +437,10 @@ class PaperStripButton extends StatelessWidget {
             width: 22,
             child: selected
                 ? const AppIcon(
-                    Icons.play_arrow_rounded,
-                    color: WD.paperLight,
-                    size: 24,
-                  )
+              Icons.play_arrow_rounded,
+              color: WD.paperLight,
+              size: 24,
+            )
                 : null,
           ),
           Expanded(
@@ -472,11 +488,11 @@ class PaperStripButton extends StatelessWidget {
 /// Petunjuk tombol di pojok, mis. (A) Pilih.
 class KeyHint extends StatelessWidget {
   const KeyHint(
-    this.keyLabel,
-    this.label, {
-    super.key,
-    this.color = WD.sageDark,
-  });
+      this.keyLabel,
+      this.label, {
+        super.key,
+        this.color = WD.sageDark,
+      });
   final String keyLabel, label;
   final Color color;
 

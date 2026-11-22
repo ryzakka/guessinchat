@@ -43,7 +43,7 @@ class QuizRoundPanel extends StatefulWidget {
   final bool hasAnswered, closed, dark;
   final Color accent;
   final ValueChanged<String> onAnswer;
-  final List<Map<String, dynamic>> answers;
+  final List answers;
   final Widget? extra;
   @override
   State<QuizRoundPanel> createState() => _QuizRoundPanelState();
@@ -289,7 +289,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
         ? WD.textMuted
         : WD.ink;
     final highlighted = correct || chosen;
-    final keySize = MediaQuery.textScalerOf(context).scale(30).clamp(30.0, 56.0);
+    final keySize = MediaQuery.textScalerOf(context).scale(32).clamp(32.0, 56.0);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -314,21 +314,12 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 child: Row(
                   children: [
-                    Container(
-                      width: keySize,
-                      height: keySize,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: chip, width: 2),
-                      ),
-                      child: Text(
-                        key,
-                        style: WD.heading(
-                          size: 16,
-                          color: chip,
-                          weight: FontWeight.w700,
-                        ),
+                    Opacity(
+                      opacity: dimmed ? 0.45 : 1.0,
+                      child: AnswerOrb(
+                        index: index,
+                        letter: key,
+                        size: keySize,
                       ),
                     ),
                     const SizedBox(width: 12),

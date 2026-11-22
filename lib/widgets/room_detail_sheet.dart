@@ -47,8 +47,11 @@ enum RoomDetailMode { host, guest }
 
 // ── Helpers ───────────────────────────────────────────────────
 Color _hex(String hex) {
-  try { return Color(int.parse(hex.replaceFirst('#', '0xFF'))); }
-  catch (_) { return AppTheme.primary; }
+  try {
+    return Color(int.parse(hex.replaceFirst('#', '0xFF')));
+  } catch (_) {
+    return AppTheme.primary;
+  }
 }
 
 /// Redam warna aksen ruang agar terbaca seperti tinta di atas kertas.
@@ -96,15 +99,21 @@ Future<void> showRoomDetailSheet({
     builder: (sheetContext) {
       final size = MediaQuery.sizeOf(sheetContext);
       final isDesktop = size.width >= 960;
-      final maxWidth = isDesktop ? size.width.clamp(520.0, 720.0).toDouble() : double.infinity;
+      final maxWidth =
+      isDesktop ? size.width.clamp(520.0, 720.0).toDouble() : double.infinity;
       final maxHeight = isDesktop ? size.height * 0.86 : size.height * 0.92;
 
       return Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+        ),
         child: Align(
           alignment: isDesktop ? Alignment.center : Alignment.bottomCenter,
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: maxHeight),
+            constraints: BoxConstraints(
+              maxWidth: maxWidth,
+              maxHeight: maxHeight,
+            ),
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: RoomDetailSheet(
@@ -148,42 +157,53 @@ class RoomDetailSheet extends StatefulWidget {
 class _RoomDetailSheetState extends State<RoomDetailSheet>
     with SingleTickerProviderStateMixin {
   late final AnimationController _anim;
-  late final Animation<double>   _fade;
-  late final Animation<Offset>   _slide;
+  late final Animation<double> _fade;
+  late final Animation<Offset> _slide;
 
-  final _pwCtrl    = TextEditingController();
-  bool _showPw     = false;
+  final _pwCtrl = TextEditingController();
+  bool _showPw = false;
   bool _isChecking = false;
-  bool _locked     = false;
-  bool _pwError    = false;
-  bool _pwVisible  = false;
+  bool _locked = false;
+  bool _pwError = false;
+  bool _pwVisible = false;
 
   @override
   void initState() {
     super.initState();
     _anim = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 320));
-    _fade  = CurvedAnimation(parent: _anim, curve: Curves.easeOut);
-    _slide = Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero)
-        .animate(CurvedAnimation(parent: _anim, curve: Curves.easeOutCubic));
+      vsync: this,
+      duration: const Duration(milliseconds: 320),
+    );
+    _fade = CurvedAnimation(parent: _anim, curve: Curves.easeOut);
+    _slide = Tween<Offset>(
+      begin: const Offset(0, 0.06),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _anim, curve: Curves.easeOutCubic));
     _anim.forward();
   }
 
   @override
-  void dispose() { _anim.dispose(); _pwCtrl.dispose(); super.dispose(); }
+  void dispose() {
+    _anim.dispose();
+    _pwCtrl.dispose();
+    super.dispose();
+  }
 
-  Room  get room   => widget.room;
+  Room get room => widget.room;
   Color get accent => widget.accent;
-  bool  get isHost => widget.mode == RoomDetailMode.host;
-  Color get dark   => _darken(accent);
-  Color get light  => _lighten(accent);
+  bool get isHost => widget.mode == RoomDetailMode.host;
+  Color get dark => _darken(accent);
+  Color get light => _lighten(accent);
 
   // ── Password logic ──────────────────────────────────────────
   void _handleEnterTap() {
     if (_locked || _isChecking) return;
     if (room.hasPassword) {
       if (!_showPw) {
-        setState(() { _showPw = true; _pwError = false; });
+        setState(() {
+          _showPw = true;
+          _pwError = false;
+        });
       } else {
         _submitPassword();
       }
@@ -194,9 +214,16 @@ class _RoomDetailSheetState extends State<RoomDetailSheet>
 
   Future<void> _submitPassword() async {
     final input = _pwCtrl.text.trim();
-    if (input.isEmpty) { setState(() => _pwError = true); return; }
+    if (input.isEmpty) {
+      setState(() => _pwError = true);
+      return;
+    }
     if (_isChecking || _locked) return;
-    setState(() { _isChecking = true; _locked = true; _pwError = false; });
+    setState(() {
+      _isChecking = true;
+      _locked = true;
+      _pwError = false;
+    });
     try {
       final ok = await Supabase.instance.client.rpc(
         'check_room_password',
@@ -207,13 +234,19 @@ class _RoomDetailSheetState extends State<RoomDetailSheet>
         _doEnter();
       } else {
         setState(() {
-          _isChecking = false; _locked = false;
-          _pwError = true; _pwCtrl.clear();
+          _isChecking = false;
+          _locked = false;
+          _pwError = true;
+          _pwCtrl.clear();
         });
       }
     } catch (_) {
       if (!mounted) return;
-      setState(() { _isChecking = false; _locked = false; _pwError = true; });
+      setState(() {
+        _isChecking = false;
+        _locked = false;
+        _pwError = true;
+      });
     }
   }
 
@@ -221,51 +254,63 @@ class _RoomDetailSheetState extends State<RoomDetailSheet>
 
   void _cancelPw() {
     if (_isChecking) return;
-    setState(() { _showPw = false; _pwError = false; _pwCtrl.clear(); });
+    setState(() {
+      _showPw = false;
+      _pwError = false;
+      _pwCtrl.clear();
+    });
   }
 
   void _copyCode() {
     Clipboard.setData(ClipboardData(text: room.code));
     HapticFeedback.lightImpact();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Row(children: [
-        const EmojiText('📋', style: TextStyle(fontSize: 15)),
-        const SizedBox(width: 8),
-        Text('Kode arena ${room.code} disalin!',
-            style: const TextStyle(fontWeight: FontWeight.w700)),
-      ]),
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: AppTheme.textDark,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-      duration: const Duration(milliseconds: 1600),
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const EmojiText('📋', style: TextStyle(fontSize: 15)),
+            const SizedBox(width: 8),
+            Text(
+              'Kode arena ${room.code} disalin!',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppTheme.textDark,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+        duration: const Duration(milliseconds: 1600),
+      ),
+    );
   }
 
   // ── BUILD ───────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    final hasDesc  = room.description.isNotEmpty;
-    final hasTrn   = room.isTournamentRoom;
-    final showDel  = isHost && widget.onDelete != null;
+    final hasDesc = room.description.isNotEmpty;
+    final hasTrn = room.isTournamentRoom;
+    final showDel = isHost && widget.onDelete != null;
 
     return FadeTransition(
       opacity: _fade,
       child: SlideTransition(
         position: _slide,
         child: Padding(
-          padding: EdgeInsets.only(
-              bottom: 0),
+          padding: const EdgeInsets.only(bottom: 0),
           child: Container(
             decoration: BoxDecoration(
               color: AppTheme.background,
-              borderRadius:
-              const BorderRadius.vertical(top: Radius.circular(10)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(10),
+              ),
               border: Border.all(color: WD.edge, width: 1.5),
               boxShadow: [
                 BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.18),
-                    blurRadius: 28, offset: const Offset(0, -4)),
+                  color: Colors.black.withValues(alpha: 0.18),
+                  blurRadius: 28,
+                  offset: const Offset(0, -4),
+                ),
               ],
             ),
             child: SafeArea(
@@ -273,7 +318,6 @@ class _RoomDetailSheetState extends State<RoomDetailSheet>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-
                   // ── Handle ─────────────────────────────────
                   _Handle(accent: accent),
 
@@ -311,7 +355,10 @@ class _RoomDetailSheetState extends State<RoomDetailSheet>
                     Padding(
                       padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
                       child: _TournamentStrip(
-                          room: room, accent: accent, dark: dark),
+                        room: room,
+                        accent: accent,
+                        dark: dark,
+                      ),
                     ),
 
                   // ── Password field (animated) ──────────────
@@ -340,7 +387,11 @@ class _RoomDetailSheetState extends State<RoomDetailSheet>
                   // ── CTA masuk ────────────────────────────
                   Padding(
                     padding: EdgeInsets.fromLTRB(
-                        14, 12, 14, showDel ? 6 : 14),
+                      14,
+                      12,
+                      14,
+                      showDel ? 6 : 14,
+                    ),
                     child: _EnterButton(
                       label: _isChecking
                           ? 'Memverifikasi...'
@@ -393,7 +444,8 @@ class _Handle extends StatelessWidget {
     padding: const EdgeInsets.only(top: 10, bottom: 4),
     child: Center(
       child: Container(
-        width: 38, height: 4,
+        width: 38,
+        height: 4,
         decoration: BoxDecoration(
           color: WD.edge,
           borderRadius: BorderRadius.circular(2),
@@ -432,125 +484,154 @@ class _Banner extends StatelessWidget {
         border: Border.all(color: WD.edge, width: 1.3),
       ),
       clipBehavior: Clip.hardEdge,
-      child: Stack(children: [
-        // Corak berlian untuk turnamen
-        if (room.isTournamentRoom)
-          Positioned.fill(child: CustomPaint(
-              painter: _DiamondPainter(color: accent))),
-
-        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-
-          // Ikon ruangan — glossy compact
-          Container(
-            width: 52, height: 52,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: WD.edge),
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.28),
-                    blurRadius: 4, offset: const Offset(0, 2)),
-              ],
+      child: Stack(
+        children: [
+          // Corak berlian untuk turnamen
+          if (room.isTournamentRoom)
+            Positioned.fill(
+              child: CustomPaint(painter: _DiamondPainter(color: accent)),
             ),
-            child: Stack(children: [
-              Positioned(top: 0, left: 0, right: 0,
-                child: Container(
-                  height: 18,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      Colors.white.withValues(alpha: 0.30),
-                      Colors.white.withValues(alpha: 0.0),
-                    ], begin: Alignment.topCenter, end: Alignment.bottomCenter),
-                    borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(15)),
-                  ),
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Ikon ruangan — glossy compact
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: WD.edge),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.28),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: Container(
+                        height: 18,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.white.withValues(alpha: 0.30),
+                              Colors.white.withValues(alpha: 0.0),
+                            ],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ),
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(15),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Center(child: EmojiArt(room.roomIcon, size: 28)),
+                    // 🏆 badge turnamen
+                    if (room.isTournamentRoom)
+                      Positioned(
+                        right: -3,
+                        bottom: -3,
+                        child: Container(
+                          width: 18,
+                          height: 18,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFFDE68A), Color(0xFFF59E0B)],
+                            ),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 1.5),
+                          ),
+                          child: const Center(
+                            child: EmojiText(
+                              '🏆',
+                              style: TextStyle(fontSize: 9),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              Center(child: Text(room.roomIcon,
-                  style: const TextStyle(fontSize: 26))),
-              // 🏆 badge turnamen
-              if (room.isTournamentRoom)
-                Positioned(right: -3, bottom: -3,
-                  child: Container(
-                    width: 18, height: 18,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                          colors: [Color(0xFFFDE68A), Color(0xFFF59E0B)]),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 1.5),
-                    ),
-                    child: const Center(
-                        child: EmojiText('🏆', style: TextStyle(fontSize: 9))),
-                  ),
-                ),
-            ]),
-          ),
 
-          const SizedBox(width: 12),
+              const SizedBox(width: 12),
 
-          // Nama + badges
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(room.name,
-                  style: WD.heading(size: 24, weight: FontWeight.w800)
-                      .copyWith(height: 1.1),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              // Nama + badges
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      room.name,
+                      style: WD.heading(
+                        size: 24,
+                        weight: FontWeight.w800,
+                      ).copyWith(height: 1.1),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 5,
+                      runSpacing: 4,
+                      children: [
+                        // Kode — bisa dikopi
+                        GestureDetector(
+                          onTap: onCopyCode,
+                          child: _Chip(
+                            label: room.code,
+                            icon: Icons.tag_rounded,
+                            trailing: Icons.copy_all_rounded,
+                            color: accent,
+                            solid: true,
+                          ),
+                        ),
+                        if (room.hasPassword)
+                          const _Chip(
+                            label: 'Berkunci',
+                            icon: Icons.lock_rounded,
+                            color: AppTheme.warningAmber,
+                          ),
+                        _Chip(
+                          label: isHost ? '👑 Host' : '🎮 Tamu',
+                          color: isHost
+                              ? AppTheme.warningAmber
+                              : AppTheme.textSecondary,
+                          solid: isHost,
+                        ),
+                        _Chip(label: _moodLabel(room.roomMood), color: accent),
+                        if (room.roomMode == 'duel')
+                          const _Chip(
+                            label: '⚔️ Duel 1v1',
+                            color: AppTheme.error,
+                          ),
+                        if (room.powerupsEnabled)
+                          const _Chip(
+                            label: '⚡ Power-up',
+                            color: AppTheme.primary,
+                          ),
+                        if (room.spectatorsEnabled)
+                          const _Chip(
+                            label: '👁 Spectator',
+                            color: AppTheme.textSecondary,
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 6),
-                Wrap(spacing: 5, runSpacing: 4, children: [
-                  // Kode — bisa dikopi
-                  GestureDetector(
-                    onTap: onCopyCode,
-                    child: _Chip(
-                      label: room.code,
-                      icon: Icons.tag_rounded,
-                      trailing: Icons.copy_all_rounded,
-                      color: accent,
-                      solid: true,
-                    ),
-                  ),
-                  if (room.hasPassword)
-                    const _Chip(
-                      label: 'Berkunci',
-                      icon: Icons.lock_rounded,
-                      color: AppTheme.warningAmber,
-                    ),
-                  _Chip(
-                    label: isHost ? '👑 Host' : '🎮 Tamu',
-                    color: isHost
-                        ? AppTheme.warningAmber
-                        : AppTheme.textSecondary,
-                    solid: isHost,
-                  ),
-                  _Chip(
-                    label: _moodLabel(room.roomMood),
-                    color: accent,
-                  ),
-                  if (room.roomMode == 'duel')
-                    const _Chip(
-                      label: '⚔️ Duel 1v1',
-                      color: AppTheme.error,
-                    ),
-                  if (room.powerupsEnabled)
-                    const _Chip(
-                      label: '⚡ Power-up',
-                      color: AppTheme.primary,
-                    ),
-                  if (room.spectatorsEnabled)
-                    const _Chip(
-                      label: '👁 Spectator',
-                      color: AppTheme.textSecondary,
-                    ),
-                ]),
-              ],
-            ),
+              ),
+            ],
           ),
-        ]),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -565,39 +646,45 @@ class _StatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<Map<String, dynamic>>>(
-      stream: Supabase.instance.client
-          .from('presence')
-          .stream(primaryKey: ['id'])
-          .eq('room_code', room.code),
-      builder: (_, snap) {
-        final cutoff = DateTime.now().subtract(const Duration(seconds: 45));
-        final count = (snap.data ?? []).where((r) {
-          final lastSeen = DateTime.tryParse(r['last_seen'] as String? ?? '');
-          return lastSeen != null && lastSeen.isAfter(cutoff);
-        }).length;
-        final online = count > 0;
+    return StreamBuilder<List>(
+    stream: Supabase.instance.client
+        .from('presence')
+        .stream(primaryKey: ['id'])
+        .eq('room_code', room.code),
+    builder: (_, snap) {
+      final cutoff = DateTime.now().subtract(const Duration(seconds: 45));
+      final count = (snap.data ?? []).where((r) {
+        final lastSeen = DateTime.tryParse(r['last_seen'] as String? ?? '');
+        return lastSeen != null && lastSeen.isAfter(cutoff);
+      }).length;
+      final online = count > 0;
 
-        return Row(children: [
-          Expanded(child: _StatTile(
-            emoji: online ? '🟢' : '💤',
-            value: online ? '$count Pemain' : 'Kosong',
-            label: 'Sedang online',
-            valueColor: online ? AppTheme.online : AppTheme.textHint,
-            accent: online ? AppTheme.online : AppTheme.textHint,
-          )),
+      return Row(
+        children: [
+          Expanded(
+            child: _StatTile(
+              emoji: online ? '🟢' : '💤',
+              value: online ? '$count Pemain' : 'Kosong',
+              label: 'Sedang online',
+              valueColor: online ? AppTheme.online : AppTheme.textHint,
+              accent: online ? AppTheme.online : AppTheme.textHint,
+            ),
+          ),
           if (room.hostName.isNotEmpty) ...[
             const SizedBox(width: 8),
-            Expanded(child: _StatTile(
-              emoji: '👑',
-              value: room.hostName,
-              label: 'Host ruangan',
-              valueColor: accent,
-              accent: accent,
-            )),
+            Expanded(
+              child: _StatTile(
+                emoji: '👑',
+                value: room.hostName,
+                label: 'Host ruangan',
+                valueColor: accent,
+                accent: accent,
+              ),
+            ),
           ],
-        ]);
-      },
+        ],
+      );
+    },
     );
   }
 }
@@ -621,22 +708,34 @@ class _StatTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(3),
       border: Border.all(color: WD.edge, width: 1.2),
     ),
-    child: Row(children: [
-      EmojiText(emoji, style: const TextStyle(fontSize: 18)),
-      const SizedBox(width: 8),
-      Expanded(child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(value,
-              style: WD.heading(size: 17, color: valueColor,
-                  weight: FontWeight.w800).copyWith(height: 1.1),
-              maxLines: 1, overflow: TextOverflow.ellipsis),
-          EmojiText(label,
-              style: WD.typed(size: 10, color: AppTheme.textHint)),
-        ],
-      )),
-    ]),
+    child: Row(
+      children: [
+        EmojiText(emoji, style: const TextStyle(fontSize: 18)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                style: WD.heading(
+                  size: 17,
+                  color: valueColor,
+                  weight: FontWeight.w800,
+                ).copyWith(height: 1.1),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              EmojiText(
+                label,
+                style: WD.typed(size: 10, color: AppTheme.textHint),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -646,16 +745,19 @@ class _StatTile extends StatelessWidget {
 class _MetaGrid extends StatelessWidget {
   final Room room;
   final Color accent, dark;
-  const _MetaGrid({required this.room, required this.accent,
-    required this.dark});
+  const _MetaGrid({
+    required this.room,
+    required this.accent,
+    required this.dark,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final hasCat   = (room.preferredCategory ?? '').isNotEmpty
-        && !room.isTournamentRoom;
-    final created  = room.createdAt;
-    final diff     = DateTime.now().difference(created);
-    final ageStr   = diff.inMinutes < 60
+    final hasCat =
+        (room.preferredCategory ?? '').isNotEmpty && !room.isTournamentRoom;
+    final created = room.createdAt;
+    final diff = DateTime.now().difference(created);
+    final ageStr = diff.inMinutes < 60
         ? '${diff.inMinutes}m lalu'
         : diff.inHours < 24
         ? '${diff.inHours}j lalu'
@@ -668,19 +770,13 @@ class _MetaGrid extends StatelessWidget {
             : Icons.chat_bubble_rounded,
         label: 'Tipe',
         value: room.isTournamentRoom ? 'Turnamen' : 'Ruang Biasa',
-        color: room.isTournamentRoom
-            ? const Color(0xFFB45309)
-            : accent,
+        color: room.isTournamentRoom ? const Color(0xFFB45309) : accent,
       ),
       _MetaItem(
-        icon: room.hasPassword
-            ? Icons.lock_rounded
-            : Icons.lock_open_rounded,
+        icon: room.hasPassword ? Icons.lock_rounded : Icons.lock_open_rounded,
         label: 'Keamanan',
         value: room.hasPassword ? 'Berkunci 🔒' : 'Terbuka',
-        color: room.hasPassword
-            ? const Color(0xFFD97706)
-            : AppTheme.online,
+        color: room.hasPassword ? const Color(0xFFD97706) : AppTheme.online,
       ),
       if (hasCat)
         _MetaItem(
@@ -709,17 +805,21 @@ class _MetaGrid extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(children: [
-          _MetaTile(item: items[0], accent: accent),
-          const SizedBox(width: 8),
-          _MetaTile(item: items[1], accent: accent),
-        ]),
+        Row(
+          children: [
+            _MetaTile(item: items[0], accent: accent),
+            const SizedBox(width: 8),
+            _MetaTile(item: items[1], accent: accent),
+          ],
+        ),
         const SizedBox(height: 8),
-        Row(children: [
-          _MetaTile(item: items[2], accent: accent),
-          const SizedBox(width: 8),
-          _MetaTile(item: items[3], accent: accent),
-        ]),
+        Row(
+          children: [
+            _MetaTile(item: items[2], accent: accent),
+            const SizedBox(width: 8),
+            _MetaTile(item: items[3], accent: accent),
+          ],
+        ),
       ],
     );
   }
@@ -753,32 +853,42 @@ class _MetaTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(3),
         border: Border.all(color: WD.edge, width: 1.2),
       ),
-      child: Row(children: [
-        Container(
-          width: 28, height: 28,
-          decoration: BoxDecoration(
-            color: item.color.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(2),
+      child: Row(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: item.color.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: AppIcon(item.icon, size: 14, color: item.color),
           ),
-          child: AppIcon(item.icon, size: 14, color: item.color),
-        ),
-        const SizedBox(width: 8),
-        Expanded(child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(item.label,
-              style: WD.typed(size: 10, color: AppTheme.textHint),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  item.label,
+                  style: WD.typed(size: 10, color: AppTheme.textHint),
+                ),
+                EmojiText(
+                  item.value,
+                  style: WD.heading(
+                    size: 16,
+                    color: item.color,
+                    weight: FontWeight.w800,
+                  ).copyWith(letterSpacing: item.mono ? 1.0 : 0.3),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
-            Text(item.value,
-              style: WD.heading(size: 16, color: item.color,
-                  weight: FontWeight.w800)
-                  .copyWith(letterSpacing: item.mono ? 1.0 : 0.3),
-              maxLines: 1, overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        )),
-      ]),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -800,18 +910,25 @@ class _DescRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(3),
       border: Border.all(color: WD.edge, width: 1.2),
     ),
-    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      AppIcon(Icons.chat_bubble_outline_rounded,
-          size: 13, color: accent.withValues(alpha: 0.65)),
-      const SizedBox(width: 8),
-      Expanded(
-        child: Text(text,
-          style: WD.typed(size: 12, color: AppTheme.textSecondary),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppIcon(
+          Icons.chat_bubble_outline_rounded,
+          size: 13,
+          color: accent.withValues(alpha: 0.65),
         ),
-      ),
-    ]),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: WD.typed(size: 12, color: AppTheme.textSecondary),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -821,7 +938,7 @@ class _DescRow extends StatelessWidget {
 class _TournamentStrip extends StatelessWidget {
   final Room room;
   final Color accent, dark;
-  static const _kGold   = Color(0xFFF59E0B);
+  static const _kGold = Color(0xFFF59E0B);
   static const _kGoldDk = Color(0xFFB45309);
 
   const _TournamentStrip({
@@ -832,12 +949,12 @@ class _TournamentStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final total    = room.tournamentTotal.clamp(1, 9999);
-    final current  = room.tournamentCurrent;
+    final total = room.tournamentTotal.clamp(1, 9999);
+    final current = room.tournamentCurrent;
     final progress = (current / total).clamp(0.0, 1.0);
     final isActive = room.tournamentMode;
-    final hasCat   = room.nextTournamentCategory.isNotEmpty;
-    final hasDiff  = room.nextTournamentDifficulty.isNotEmpty;
+    final hasCat = room.nextTournamentCategory.isNotEmpty;
+    final hasDiff = room.nextTournamentDifficulty.isNotEmpty;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -847,120 +964,178 @@ class _TournamentStrip extends StatelessWidget {
         border: Border.all(color: WD.edge, width: 1.5),
       ),
       clipBehavior: Clip.hardEdge,
-      child: Stack(children: [
-        Positioned.fill(child: CustomPaint(
-            painter: _DiamondPainter(color: accent))),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(painter: _DiamondPainter(color: accent)),
+          ),
 
-        Column(mainAxisSize: MainAxisSize.min, children: [
-
-          // Baris atas: badge + status + progress count
-          Row(children: [
-            // Badge turnamen emas
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                border: Border.all(color: WD.brickDark, width: 1.6),
-                borderRadius: BorderRadius.circular(3),
-              ),
-              child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                EmojiText('🏆', style: TextStyle(fontSize: 10)),
-                SizedBox(width: 4),
-                Text('TURNAMEN',
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900,
-                        color: WD.brickDark, letterSpacing: 0.8)),
-              ]),
-            ),
-            const SizedBox(width: 6),
-            // LIVE badge
-            if (isActive)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                decoration: BoxDecoration(
-                  color: WD.brickDark,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 5, height: 5,
-                      decoration: const BoxDecoration(
-                          color: Colors.white, shape: BoxShape.circle)),
-                  const SizedBox(width: 4),
-                  const Text('LIVE',
-                      style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900,
-                          color: Colors.white, letterSpacing: 0.6)),
-                ]),
-              ),
-            const Spacer(),
-            // Progress count
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.09),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: accent.withValues(alpha: 0.18)),
-              ),
-              child: Text('$current/$total soal',
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800,
-                    color: dark),
-              ),
-            ),
-          ]),
-
-          // Kategori + kesulitan (jika ada)
-          if (hasCat || hasDiff) ...[
-            const SizedBox(height: 9),
-            Row(children: [
-              if (hasCat)
-                Expanded(child: _TrnTile(
-                  emoji: _catEmoji(room.nextTournamentCategory),
-                  label: 'Kategori',
-                  value: _catName(room.nextTournamentCategory),
-                  accent: accent, dark: dark,
-                )),
-              if (hasCat && hasDiff)
-                const SizedBox(width: 8),
-              if (hasDiff)
-                Expanded(child: _TrnTile(
-                  emoji: _diffEmoji(room.nextTournamentDifficulty),
-                  label: 'Kesulitan',
-                  value: _diffName(room.nextTournamentDifficulty),
-                  accent: _kGold, dark: _kGoldDk,
-                )),
-            ]),
-          ],
-
-          // Progress bar
-          const SizedBox(height: 9),
-          Row(children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(5),
-                child: Stack(children: [
-                  Container(height: 8, color: WD.paperDark),
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.0, end: progress),
-                    duration: const Duration(milliseconds: 700),
-                    curve: Curves.easeOutCubic,
-                    builder: (_, v, __) => FractionallySizedBox(
-                      widthFactor: v,
-                      child: Container(
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: WD.sageDark,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Baris atas: badge + status + progress count
+              Row(
+                children: [
+                  // Badge turnamen emas
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: WD.brickDark, width: 1.6),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        EmojiText('🏆', style: TextStyle(fontSize: 10)),
+                        SizedBox(width: 4),
+                        Text(
+                          'TURNAMEN',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            color: WD.brickDark,
+                            letterSpacing: 0.8,
+                          ),
                         ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  // LIVE badge
+                  if (isActive)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: WD.brickDark,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 5,
+                            height: 5,
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Text(
+                            'LIVE',
+                            style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const Spacer(),
+                  // Progress count
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.09),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: accent.withValues(alpha: 0.18)),
+                    ),
+                    child: Text(
+                      '$current/$total soal',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: dark,
                       ),
                     ),
                   ),
-                ]),
+                ],
               ),
-            ),
-            const SizedBox(width: 8),
-            Text('${(progress * 100).round()}%',
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800,
-                  color: dark),
-            ),
-          ]),
-        ]),
-      ]),
+
+              // Kategori + kesulitan (jika ada)
+              if (hasCat || hasDiff) ...[
+                const SizedBox(height: 9),
+                Row(
+                  children: [
+                    if (hasCat)
+                      Expanded(
+                        child: _TrnTile(
+                          emoji: _catEmoji(room.nextTournamentCategory),
+                          label: 'Kategori',
+                          value: _catName(room.nextTournamentCategory),
+                          accent: accent,
+                          dark: dark,
+                        ),
+                      ),
+                    if (hasCat && hasDiff) const SizedBox(width: 8),
+                    if (hasDiff)
+                      Expanded(
+                        child: _TrnTile(
+                          emoji: _diffEmoji(room.nextTournamentDifficulty),
+                          label: 'Kesulitan',
+                          value: _diffName(room.nextTournamentDifficulty),
+                          accent: _kGold,
+                          dark: _kGoldDk,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+
+              // Progress bar
+              const SizedBox(height: 9),
+              Row(
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: Stack(
+                        children: [
+                          Container(height: 8, color: WD.paperDark),
+                          TweenAnimationBuilder<double>(
+                            tween: Tween(begin: 0.0, end: progress),
+                            duration: const Duration(milliseconds: 700),
+                            curve: Curves.easeOutCubic,
+                            builder: (_, v, __) => FractionallySizedBox(
+                              widthFactor: v,
+                              child: Container(
+                                height: 8,
+                                decoration: const BoxDecoration(
+                                  color: WD.sageDark,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${(progress * 100).round()}%',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: dark,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -968,8 +1143,13 @@ class _TournamentStrip extends StatelessWidget {
 class _TrnTile extends StatelessWidget {
   final String emoji, label, value;
   final Color accent, dark;
-  const _TrnTile({required this.emoji, required this.label,
-    required this.value, required this.accent, required this.dark});
+  const _TrnTile({
+    required this.emoji,
+    required this.label,
+    required this.value,
+    required this.accent,
+    required this.dark,
+  });
 
   @override
   Widget build(BuildContext context) => Container(
@@ -979,22 +1159,38 @@ class _TrnTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(10),
       border: Border.all(color: accent.withValues(alpha: 0.20)),
     ),
-    child: Row(children: [
-      EmojiText(emoji, style: const TextStyle(fontSize: 16)),
-      const SizedBox(width: 7),
-      Expanded(child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800,
-                  color: dark)),
-          EmojiText(label,
-              style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600,
-                  color: accent.withValues(alpha: 0.70))),
-        ],
-      )),
-    ]),
+    child: Row(
+      children: [
+        EmojiText(emoji, style: const TextStyle(fontSize: 16)),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: dark,
+                ),
+              ),
+              EmojiText(
+                label,
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                  color: accent.withValues(alpha: 0.70),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -1006,20 +1202,30 @@ String _catName(String cat) {
   final parts = cat.trim().split(' ');
   return parts.length > 1 ? parts.skip(1).join(' ') : cat;
 }
+
 String _diffEmoji(String k) {
   switch (k) {
-    case 'mudah':  return '😊';
-    case 'sedang': return '🤔';
-    case 'sulit':  return '🔥';
-    default:       return '❓';
+    case 'mudah':
+      return '😊';
+    case 'sedang':
+      return '🤔';
+    case 'sulit':
+      return '🔥';
+    default:
+      return '❓';
   }
 }
+
 String _diffName(String k) {
   switch (k) {
-    case 'mudah':  return 'Mudah';
-    case 'sedang': return 'Sedang';
-    case 'sulit':  return 'Sulit';
-    default:       return k;
+    case 'mudah':
+      return 'Mudah';
+    case 'sedang':
+      return 'Sedang';
+    case 'sulit':
+      return 'Sulit';
+    default:
+      return k;
   }
 }
 
@@ -1038,8 +1244,16 @@ class _DiamondPainter extends CustomPainter {
       ..strokeWidth = 0.7;
     const step = 20.0;
     for (double x = -step; x < size.width + step; x += step) {
-      canvas.drawLine(Offset(x, 0), Offset(x + size.height, size.height), paint);
-      canvas.drawLine(Offset(x, 0), Offset(x - size.height, size.height), paint);
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x + size.height, size.height),
+        paint,
+      );
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x - size.height, size.height),
+        paint,
+      );
     }
   }
 
@@ -1077,21 +1291,27 @@ class _Chip extends StatelessWidget {
         color: solid ? color : color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(3),
         border: Border.all(
-            color: solid ? dark : color.withValues(alpha: 0.55), width: 1.3),
+          color: solid ? dark : color.withValues(alpha: 0.55),
+          width: 1.3,
+        ),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[
-          AppIcon(icon, size: 11, color: fg),
-          const SizedBox(width: 3),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            AppIcon(icon, size: 11, color: fg),
+            const SizedBox(width: 3),
+          ],
+          EmojiText(
+            label,
+            style: WD.heading(size: 14, color: fg, weight: FontWeight.w700),
+          ),
+          if (trailing != null) ...[
+            const SizedBox(width: 3),
+            AppIcon(trailing, size: 9, color: fg.withValues(alpha: 0.7)),
+          ],
         ],
-        EmojiText(label,
-            style: WD.heading(size: 14, color: fg, weight: FontWeight.w700)),
-        if (trailing != null) ...[
-          const SizedBox(width: 3),
-          AppIcon(trailing, size: 9,
-              color: fg.withValues(alpha: 0.7)),
-        ],
-      ]),
+      ),
     );
   }
 }
@@ -1124,90 +1344,136 @@ class _PwField extends StatelessWidget {
         ? AppTheme.error.withValues(alpha: 0.5)
         : accent.withValues(alpha: 0.35);
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      // Label
-      Row(children: [
-        AppIcon(hasError ? Icons.warning_amber_rounded : Icons.lock_rounded,
-            size: 13, color: hasError ? AppTheme.error : accent),
-        const SizedBox(width: 5),
-        Text(
-          hasError ? 'Sandi salah — coba lagi' : 'Masukkan kata sandi',
-          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700,
-              color: hasError ? AppTheme.error : accent),
-        ),
-        if (onCancel != null) ...[
-          const Spacer(),
-          GestureDetector(
-            onTap: onCancel,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const AppIcon(Icons.close_rounded,
-                  size: 12, color: AppTheme.textHint),
-              const SizedBox(width: 3),
-              const Text('Batal',
-                  style: TextStyle(fontSize: 11.5,
-                      color: AppTheme.textHint, fontWeight: FontWeight.w600)),
-            ]),
-          ),
-        ],
-      ]),
-      const SizedBox(height: 7),
-
-      // Field
-      AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        height: 50,
-        decoration: BoxDecoration(
-          color: WD.paperLight,
-          borderRadius: BorderRadius.circular(3),
-          border: Border.all(color: borderCol, width: hasError ? 2.0 : 1.5),
-          boxShadow: hasError
-              ? [BoxShadow(color: AppTheme.error.withValues(alpha: 0.10),
-              blurRadius: 10)]
-              : [BoxShadow(color: accent.withValues(alpha: 0.08),
-              blurRadius: 8)],
-        ),
-        child: TextField(
-          controller: ctrl,
-          obscureText: !visible,
-          autofocus: true,
-          enabled: !isChecking,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => isChecking ? null : onSubmit(),
-          style: const TextStyle(
-              fontSize: 16, fontWeight: FontWeight.w700,
-              letterSpacing: 2.0, color: AppTheme.textPrimary),
-          decoration: InputDecoration(
-            hintText: '••••••••',
-            hintStyle: const TextStyle(
-                color: AppTheme.textMuted, letterSpacing: 2,
-                fontWeight: FontWeight.w400),
-            border: InputBorder.none,
-            contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-            prefixIcon: Padding(
-              padding: const EdgeInsets.only(left: 14, right: 8),
-              child: AppIcon(Icons.vpn_key_rounded,
-                  size: 16, color: accent.withValues(alpha: 0.7)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Label
+        Row(
+          children: [
+            AppIcon(
+              hasError ? Icons.warning_amber_rounded : Icons.lock_rounded,
+              size: 13,
+              color: hasError ? AppTheme.error : accent,
             ),
-            prefixIconConstraints:
-            const BoxConstraints(minWidth: 0, minHeight: 0),
-            suffixIcon: GestureDetector(
-              onTap: isChecking ? null : onToggleVisible,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 12),
+            const SizedBox(width: 5),
+            Text(
+              hasError ? 'Sandi salah — coba lagi' : 'Masukkan kata sandi',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: hasError ? AppTheme.error : accent,
+              ),
+            ),
+            if (onCancel != null) ...[
+              const Spacer(),
+              GestureDetector(
+                onTap: onCancel,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    AppIcon(
+                      Icons.close_rounded,
+                      size: 12,
+                      color: AppTheme.textHint,
+                    ),
+                    SizedBox(width: 3),
+                    Text(
+                      'Batal',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppTheme.textHint,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 7),
+
+        // Field
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          height: 50,
+          decoration: BoxDecoration(
+            color: WD.paperLight,
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(color: borderCol, width: hasError ? 2.0 : 1.5),
+            boxShadow: hasError
+                ? [
+              BoxShadow(
+                color: AppTheme.error.withValues(alpha: 0.10),
+                blurRadius: 10,
+              ),
+            ]
+                : [
+              BoxShadow(
+                color: accent.withValues(alpha: 0.08),
+                blurRadius: 8,
+              ),
+            ],
+          ),
+          child: TextField(
+            controller: ctrl,
+            obscureText: !visible,
+            autofocus: true,
+            enabled: !isChecking,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => isChecking ? null : onSubmit(),
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2.0,
+              color: AppTheme.textPrimary,
+            ),
+            decoration: InputDecoration(
+              hintText: '••••••••',
+              hintStyle: const TextStyle(
+                color: AppTheme.textMuted,
+                letterSpacing: 2,
+                fontWeight: FontWeight.w400,
+              ),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 15,
+              ),
+              prefixIcon: Padding(
+                padding: const EdgeInsets.only(left: 14, right: 8),
                 child: AppIcon(
+                  Icons.vpn_key_rounded,
+                  size: 16,
+                  color: accent.withValues(alpha: 0.7),
+                ),
+              ),
+              prefixIconConstraints: const BoxConstraints(
+                minWidth: 0,
+                minHeight: 0,
+              ),
+              suffixIcon: GestureDetector(
+                onTap: isChecking ? null : onToggleVisible,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: AppIcon(
                     visible
                         ? Icons.visibility_off_rounded
                         : Icons.visibility_rounded,
-                    size: 18, color: AppTheme.textHint),
+                    size: 18,
+                    color: AppTheme.textHint,
+                  ),
+                ),
+              ),
+              suffixIconConstraints: const BoxConstraints(
+                minWidth: 0,
+                minHeight: 0,
               ),
             ),
-            suffixIconConstraints:
-            const BoxConstraints(minWidth: 0, minHeight: 0),
           ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }
 
@@ -1237,26 +1503,38 @@ class _EnterButton extends StatefulWidget {
 class _EnterButtonState extends State<_EnterButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _press;
-  late final Animation<double>   _scale;
+  late final Animation<double> _scale;
 
   @override
   void initState() {
     super.initState();
     _press = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 90));
-    _scale = Tween<double>(begin: 1.0, end: 0.96)
-        .animate(CurvedAnimation(parent: _press, curve: Curves.easeOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 90),
+    );
+    _scale = Tween<double>(
+      begin: 1.0,
+      end: 0.96,
+    ).animate(CurvedAnimation(parent: _press, curve: Curves.easeOut));
   }
 
   @override
-  void dispose() { _press.dispose(); super.dispose(); }
+  void dispose() {
+    _press.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null && !widget.isLoading;
     return GestureDetector(
       onTapDown: enabled ? (_) => _press.forward() : null,
-      onTapUp: enabled ? (_) { _press.reverse(); widget.onTap?.call(); } : null,
+      onTapUp: enabled
+          ? (_) {
+        _press.reverse();
+        widget.onTap?.call();
+      }
+          : null,
       onTapCancel: enabled ? () => _press.reverse() : null,
       child: ScaleTransition(
         scale: _scale,
@@ -1268,30 +1546,51 @@ class _EnterButtonState extends State<_EnterButton>
             color: enabled ? WD.sage : AppTheme.disabled,
             borderRadius: BorderRadius.circular(4),
             border: Border.all(
-                color: enabled ? WD.sageDark : AppTheme.border, width: 1.8),
+              color: enabled ? WD.sageDark : AppTheme.border,
+              width: 1.8,
+            ),
             boxShadow: enabled
-                ? [BoxShadow(color: Colors.black.withValues(alpha: 0.30),
-                blurRadius: 0, offset: const Offset(0, 3))]
+                ? [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.30),
+                blurRadius: 0,
+                offset: const Offset(0, 3),
+              ),
+            ]
                 : null,
           ),
           child: Center(
             child: widget.isLoading
-                ? const SizedBox(width: 22, height: 22,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2.5, color: WD.ink))
-                : Row(mainAxisSize: MainAxisSize.min, children: [
-              AppIcon(widget.icon, size: 20,
-                  color: enabled ? WD.text : AppTheme.disabledText),
-              const SizedBox(width: 8),
-              Flexible(
-                child: EmojiText(widget.label,
+                ? const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: WD.ink,
+              ),
+            )
+                : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppIcon(
+                  widget.icon,
+                  size: 20,
+                  color: enabled ? WD.text : AppTheme.disabledText,
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: EmojiText(
+                    widget.label,
                     overflow: TextOverflow.ellipsis,
                     style: WD.heading(
-                        size: 20,
-                        color: enabled ? WD.text : AppTheme.disabledText,
-                        weight: FontWeight.w800)),
-              ),
-            ]),
+                      size: 20,
+                      color: enabled ? WD.text : AppTheme.disabledText,
+                      weight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1316,15 +1615,29 @@ class _DeleteButton extends StatelessWidget {
         color: AppTheme.error.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(3),
         border: Border.all(
-            color: AppTheme.error.withValues(alpha: 0.6), width: 1.5),
+          color: AppTheme.error.withValues(alpha: 0.6),
+          width: 1.5,
+        ),
       ),
-      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        const AppIcon(Icons.delete_outline_rounded, size: 18, color: AppTheme.error),
-        const SizedBox(width: 6),
-        Text('Hapus Ruangan',
-            style: WD.heading(size: 17, color: AppTheme.error,
-                weight: FontWeight.w700)),
-      ]),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const AppIcon(
+            Icons.delete_outline_rounded,
+            size: 18,
+            color: AppTheme.error,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            'Hapus Ruangan',
+            style: WD.heading(
+              size: 17,
+              color: AppTheme.error,
+              weight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }

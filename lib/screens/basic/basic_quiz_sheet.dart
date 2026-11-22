@@ -56,8 +56,9 @@ class QuizSheet extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= _kDesktopBreakpoint &&
-            constraints.maxHeight >= 500;
+        final isDesktop =
+            constraints.maxWidth >= _kDesktopBreakpoint &&
+                constraints.maxHeight >= 500;
 
         // Komponen Kategori
         final categorySection = Column(
@@ -140,7 +141,8 @@ class QuizSheet extends StatelessWidget {
         final confirmButton = SizedBox(
           width: double.infinity,
           child: BrushButton(
-            label: btnLabel, onPressed: onConfirm,
+            label: btnLabel,
+            onPressed: onConfirm,
             color: btnColor == AppTheme.error ? WD.brick : WD.sage,
             icon: Icons.play_arrow_rounded,
           ),
@@ -152,9 +154,7 @@ class QuizSheet extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 900),
               child: Container(
-                margin: const EdgeInsets.only(
-                  top: 40,
-                ), // Margin atas jika dimunculkan sebagai modal
+                margin: const EdgeInsets.only(top: 40),
                 decoration: const BoxDecoration(
                   color: AppTheme.surface,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
@@ -186,9 +186,9 @@ class QuizSheet extends StatelessWidget {
                               ],
                             ),
                             child: Center(
-                              child: Text(
+                              child: EmojiArt(
                                 title.split(' ').first,
-                                style: const TextStyle(fontSize: 26),
+                                size: 26,
                               ),
                             ),
                           ),
@@ -272,120 +272,123 @@ class QuizSheet extends StatelessWidget {
 
         // ── LAYOUT MOBILE / PONSEL ──
         return Padding(
-            padding: EdgeInsets.only(
-                bottom: MediaQuery.viewInsetsOf(context).bottom),
-            child: Container(
-              constraints: BoxConstraints(
-                maxHeight: constraints.maxHeight.isFinite
-                    ? constraints.maxHeight * 0.96
-                    : MediaQuery.sizeOf(context).height * 0.88,
-              ),
-              decoration: const BoxDecoration(
-                color: AppTheme.surface,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Mobile Handle
-                  Container(
-                    width: 40,
-                    height: 4.5,
-                    margin: const EdgeInsets.only(top: 12, bottom: 4),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [btnColor, darkColor]),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: Container(
+            constraints: BoxConstraints(
+              maxHeight: constraints.maxHeight.isFinite
+                  ? constraints.maxHeight * 0.96
+                  : MediaQuery.sizeOf(context).height * 0.88,
+            ),
+            decoration: const BoxDecoration(
+              color: AppTheme.surface,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Mobile Handle
+                Container(
+                  width: 40,
+                  height: 4.5,
+                  margin: const EdgeInsets.only(top: 12, bottom: 4),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [btnColor, darkColor]),
+                    borderRadius: BorderRadius.circular(3),
                   ),
-                  // Mobile Header
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                    child: Row(
+                ),
+                // Mobile Header
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [btnColor, darkColor],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(4),
+                          boxShadow: [
+                            BoxShadow(
+                              color: darkColor.withValues(alpha: 0.45),
+                              blurRadius: 0,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: EmojiArt(title.split(' ').first, size: 22),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title.split(' ').skip(1).join(' '),
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900,
+                                color: AppTheme.textPrimary,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
+                            EmojiText(
+                              subtitle,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.textHint,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Mobile Content (1 Kolom)
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                    physics: const BouncingScrollPhysics(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          width: 46,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [btnColor, darkColor],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(4),
-                            boxShadow: [
-                              BoxShadow(
-                                color: darkColor.withValues(alpha: 0.45),
-                                blurRadius: 0,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Text(
-                              title.split(' ').first,
-                              style: const TextStyle(fontSize: 22),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                title.split(' ').skip(1).join(' '),
-                                style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w900,
-                                  color: AppTheme.textPrimary,
-                                  letterSpacing: -0.3,
-                                ),
-                              ),
-                              EmojiText(
-                                subtitle,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppTheme.textHint,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        categorySection,
+                        const SizedBox(height: 24),
+                        difficultySection,
+                        if (questionCount != null) ...[
+                          const SizedBox(height: 24),
+                          countSection,
+                        ],
                       ],
                     ),
                   ),
-                  // Mobile Content (1 Kolom)
-                  Flexible(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-                      physics: const BouncingScrollPhysics(),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          categorySection,
-                          const SizedBox(height: 24),
-                          difficultySection,
-                          if (questionCount != null) ...[
-                            const SizedBox(height: 24),
-                            countSection,
-                          ],
-                        ],
-                      ),
-                    ),
+                ),
+                // Tombol aksi utama selalu terlihat (sticky)
+                Container(
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    12,
+                    20,
+                    16 + MediaQuery.paddingOf(context).bottom,
                   ),
-                  // Tombol aksi utama selalu terlihat (sticky)
-                  Container(
-                    padding: EdgeInsets.fromLTRB(
-                        20, 12, 20, 16 + MediaQuery.paddingOf(context).bottom),
-                    decoration: const BoxDecoration(
-                      color: AppTheme.surface,
-                      border: Border(top: BorderSide(color: AppTheme.border)),
-                    ),
-                    child: confirmButton,
+                  decoration: const BoxDecoration(
+                    color: AppTheme.surface,
+                    border: Border(top: BorderSide(color: AppTheme.border)),
                   ),
-                ],
-              ),
-            ));
+                  child: confirmButton,
+                ),
+              ],
+            ),
+          ),
+        );
       },
     );
   }
@@ -455,9 +458,7 @@ class _SChip extends StatelessWidget {
         color: selected ? null : AppTheme.surface,
         borderRadius: BorderRadius.circular(4),
         border: Border.all(
-          color: selected
-              ? dark.withValues(alpha: 0.55)
-              : AppTheme.border,
+          color: selected ? dark.withValues(alpha: 0.55) : AppTheme.border,
           width: 1.5,
         ),
         boxShadow: selected
@@ -502,7 +503,6 @@ class _SDiffCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final parts = label.split(' ');
-    final emoji = parts.first;
     final text = parts.skip(1).join(' ');
     final dark = HSLColor.fromColor(activeColor)
         .withLightness(
@@ -525,9 +525,7 @@ class _SDiffCard extends StatelessWidget {
         color: selected ? null : AppTheme.surface,
         borderRadius: BorderRadius.circular(4),
         border: Border.all(
-          color: selected
-              ? dark.withValues(alpha: 0.55)
-              : AppTheme.border,
+          color: selected ? dark.withValues(alpha: 0.55) : AppTheme.border,
           width: 1.5,
         ),
         boxShadow: selected
@@ -548,7 +546,7 @@ class _SDiffCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          EmojiText(emoji, style: const TextStyle(fontSize: 24)),
+          DifficultyArt(text, width: 54),
           const SizedBox(height: 4),
           Text(
             text,
@@ -628,9 +626,7 @@ class _SCountPicker extends StatelessWidget {
                   color: sel ? null : AppTheme.surface,
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(
-                    color: sel
-                        ? dark.withValues(alpha: 0.55)
-                        : AppTheme.border,
+                    color: sel ? dark.withValues(alpha: 0.55) : AppTheme.border,
                     width: 1.5,
                   ),
                   boxShadow: sel

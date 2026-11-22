@@ -173,6 +173,46 @@ class FoxArt extends StatelessWidget {
       GameArt(GameAssets.foxes[pose]!, width: size, height: size);
 }
 
+/// Bola pilihan jawaban A/B/C/D memakai assets/indikator/melodi-bola*.webp
+class AnswerOrb extends StatelessWidget {
+  const AnswerOrb({
+    super.key,
+    required this.index,
+    required this.letter,
+    this.size = 34,
+  });
+  final int index;
+  final String letter;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = GameAssets.answerOrbs[index % GameAssets.answerOrbs.length];
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          GameArt(asset, width: size, height: size),
+          Text(
+            letter,
+            style: WD.heading(
+              size: size * 0.48,
+              color: Colors.white,
+              weight: FontWeight.w800,
+            ).copyWith(
+              shadows: const [
+                Shadow(color: Colors.black54, blurRadius: 3),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// A subtle image layer keeps the original text and controls readable.
 class ArtPanel extends StatelessWidget {
   const ArtPanel({
@@ -219,7 +259,11 @@ class PlayMedalCollection extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TextBanner(TextBanners.medaliKamu, width: 170, label: 'Medali Main Terus'),
+        const TextBanner(
+          TextBanners.medaliKamu,
+          width: 170,
+          label: 'Medali Main Terus',
+        ),
         const SizedBox(height: 8),
         Text(
           '$totalGames permainan tercatat. Buka medali dengan terus bermain.',
@@ -390,22 +434,27 @@ abstract class UiIcons {
 }
 
 /// Pengganti `Icon`: memakai aset origami bila tersedia, jika tidak jatuh
-/// kembali ke ikon Material. Warna diabaikan untuk aset (sudah berwarna).
+/// kembali ke ikon Material.
 class AppIcon extends StatelessWidget {
-  const AppIcon(this.icon, {super.key, this.size, this.color, this.semanticLabel});
+  const AppIcon(
+      this.icon, {
+        super.key,
+        this.size,
+        this.color,
+        this.semanticLabel,
+        this.forceMaterial = false,
+      });
   final IconData? icon;
   final double? size;
   final Color? color;
   final String? semanticLabel;
+  final bool forceMaterial;
 
   @override
   Widget build(BuildContext context) {
     final data = icon;
     if (data == null) return SizedBox.square(dimension: size ?? 24);
-    // Ikon putih dipakai di atas lingkaran/tombol berwarna: aset berwarna akan
-    // hilang di sana, jadi tetap pakai ikon Material agar kontras terjaga.
-    final onColor = color != null && color!.computeLuminance() > 0.95;
-    final asset = onColor ? null : UiIcons.byMaterial[data];
+    final asset = forceMaterial ? null : UiIcons.byMaterial[data];
     final s = size ?? IconTheme.of(context).size ?? 24;
     if (asset == null) {
       return Icon(data, size: size, color: color, semanticLabel: semanticLabel);
@@ -488,8 +537,8 @@ class DifficultyArt extends StatelessWidget {
     final asset = k.contains('mudah') || k.contains('easy')
         ? UiIcons.mudah
         : k.contains('sedang') || k.contains('medium')
-            ? UiIcons.sedang
-            : UiIcons.susah;
+        ? UiIcons.sedang
+        : UiIcons.susah;
     final ratio = asset == UiIcons.susah ? 307 / 768 : 0.5;
     return GameArt(asset, width: width, height: width * ratio, label: key_);
   }
@@ -525,18 +574,17 @@ class TextBanner extends StatelessWidget {
   final String? label;
   @override
   Widget build(BuildContext context) => Image.asset(
-        AssetResolver.resolve(asset),
-        width: width,
-        fit: BoxFit.contain,
-        cacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).ceil(),
-        filterQuality: FilterQuality.medium,
-        excludeFromSemantics: label == null,
-        semanticLabel: label,
-        errorBuilder: (_, _, _) =>
-            label == null ? const SizedBox.shrink() : Text(label!),
-      );
+    AssetResolver.resolve(asset),
+    width: width,
+    fit: BoxFit.contain,
+    cacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).ceil(),
+    filterQuality: FilterQuality.medium,
+    excludeFromSemantics: label == null,
+    semanticLabel: label,
+    errorBuilder: (_, _, _) =>
+    label == null ? const SizedBox.shrink() : Text(label!),
+  );
 }
-
 
 // ═══════════════════════════════════════════════════════════════
 // EMOJI → ASET. Emoji yang punya padanan aset diganti gambar; sisanya Text.
@@ -658,14 +706,14 @@ class EmojiArt extends StatelessWidget {
 /// Seperti [Text], tetapi emoji yang punya aset diganti gambar secara inline.
 class EmojiText extends StatelessWidget {
   const EmojiText(
-    this.data, {
-    super.key,
-    this.style,
-    this.maxLines,
-    this.overflow,
-    this.textAlign,
-    this.softWrap,
-  });
+      this.data, {
+        super.key,
+        this.style,
+        this.maxLines,
+        this.overflow,
+        this.textAlign,
+        this.softWrap,
+      });
   final String data;
   final TextStyle? style;
   final int? maxLines;
@@ -676,12 +724,14 @@ class EmojiText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!EmojiAssets.hasAny(data)) {
-      return Text(data,
-          style: style,
-          maxLines: maxLines,
-          overflow: overflow,
-          textAlign: textAlign,
-          softWrap: softWrap);
+      return Text(
+        data,
+        style: style,
+        maxLines: maxLines,
+        overflow: overflow,
+        textAlign: textAlign,
+        softWrap: softWrap,
+      );
     }
     final base = DefaultTextStyle.of(context).style.merge(style);
     final size = (base.fontSize ?? 14) * 1.2;
