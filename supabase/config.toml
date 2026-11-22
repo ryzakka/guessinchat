@@ -1,0 +1,4 @@
+[functions.quiz-proxy]
+# The handler validates the user JWT through Supabase Auth and the host-only RPC.
+# This also supports projects using asymmetric JWT signing keys.
+verify_jwt = false

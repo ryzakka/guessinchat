@@ -1,4 +1,4 @@
-// lib/screens/tournament_chat_screen.dart
+// lib/screens/tournament/tournament_screen.dart
 //
 // Screen KHUSUS RUANG TURNAMEN — terpisah dari ChatScreen biasa
 //
@@ -40,6 +40,9 @@ import '../shared/player_profile_sheet.dart';
 import 'package:guessinchat/screens/main/main_shell.dart';
 import 'package:guessinchat/widgets/game_art.dart';
 
+// Alias supaya tipe baris Supabase lebih ringkas
+typedef Rows = List<Map<String, dynamic>>;
+
 // ─────────────────────────────────────────────────────────────
 // TEMA WARNA ARENA TURNAMEN
 // ─────────────────────────────────────────────────────────────
@@ -56,7 +59,6 @@ Color _darken(Color c, [double a = 0.15]) {
   return h.withLightness((h.lightness - a).clamp(0.0, 1.0)).toColor();
 }
 
-
 bool _isWideArena(BuildContext context) => MediaQuery.sizeOf(context).width >= 980;
 bool _isDesktopArena(BuildContext context) => MediaQuery.sizeOf(context).width >= 1180;
 
@@ -68,8 +70,6 @@ double _arenaMaxWidth(BuildContext context) {
 }
 
 bool _useInlineQuizPanel(Size size) {
-  // Di Windows/tablet landscape, panel kuis jangan overlay chat.
-  // Overlay hanya dipakai untuk layar sempit seperti Android portrait.
   return size.width >= 900 && size.height >= 520;
 }
 
@@ -141,12 +141,11 @@ class _TCSState extends State<TournamentScreen>
   late String _userId;
 
   // ── Streams ───────────────────────────────────────────────
-  late final Stream<List<Map<String, dynamic>>> _msgStream;
-  late final Stream<List<Map<String, dynamic>>> _eventStream;
+  late final Stream<Rows> _msgStream;
+  late final Stream<Rows> _eventStream;
 
   // ── Presence (dikelola manual — polling + realtime) ───────
-  // PENTING: tidak pakai .stream() agar tidak bergantung pada filter last_seen
-  List<Map<String, dynamic>> _presenceRows = [];
+  Rows _presenceRows = [];
   Timer?           _presenceTimer;
   RealtimeChannel? _presenceChannel;
 
@@ -163,13 +162,12 @@ class _TCSState extends State<TournamentScreen>
   RealtimeChannel? _roomChannel;
 
   // ── Signal subscription (non-host) ──────────────────────────
-  StreamSubscription<List<Map<String, dynamic>>>? _signalSub;
+  StreamSubscription<Rows>? _signalSub;
 
   // ── Status siap pemain ini ────────────────────────────────
   bool _isReady = false;
 
   // ── Leave room guard ─────────────────────────────────────
-  // Mencegah tombol keluar/back diproses berkali-kali saat cleanup presence berjalan.
   bool _isLeavingRoom = false;
 
   // ── Race overlay ─────────────────────────────────────────
@@ -219,10 +217,10 @@ class _TCSState extends State<TournamentScreen>
 
   @override
   void onTournamentNextQuestion() {
-    if (_showStart) return; // tunggu overlay selesai
+    if (_showStart) return;
     if (isHost) {
       snapshotScoresBeforeRound();
-      nextTournamentQuestion(); // cek antrian dulu, generate jika kosong
+      nextTournamentQuestion();
     }
   }
 
@@ -244,9 +242,6 @@ class _TCSState extends State<TournamentScreen>
   @override
   void onStartTournamentQuestion() {
     if (_showStart) return;
-    // Pre-generate semua soal turnamen sekaligus dalam batch.
-    // Soal pertama langsung insert ke DB, sisanya masuk _questionQueue.
-    // Soal berikutnya diambil dari antrian saat setiap ronde selesai → 0ms jeda Gemini.
     generateAndQueueQuestions(
       count: _tournamentTotal,
       fromTournament: true,
@@ -278,20 +273,15 @@ class _TCSState extends State<TournamentScreen>
   @override List<String> get onlinePlayers =>
       _presenceRows.map((r) => r['player_name'] as String? ?? '').toList();
 
-  /// Ruang turnamen: tampilkan opsi "Mode Turnamen" di menu host.
   @override bool get showTournamentMenuOption => true;
 
-  // Langsung mulai turnamen dengan nilai yang sudah diset di ruang tunggu.
-  // Tidak ada panel setup ulang — kategori/kesulitan/total sudah diset host.
   @override
   void onShowTournamentSetup() {
-    // Resolve kategori dari _nextCat (format label: '🌍 Umum')
     String catKey   = _nextCat.isNotEmpty ? _nextCat : '🌍 Umum';
     String catLabel = catKey;
     for (final c in kCategories) {
       if (c.$1 == _nextCat) { catKey = c.$2; catLabel = c.$1; break; }
     }
-    // Resolve kesulitan dari _nextDiff (key: mudah/sedang/sulit)
     String diffLabel = _nextDiff;
     String diffKeyEx = _nextDiff;
     for (final d in kDifficulties) {
@@ -314,7 +304,6 @@ class _TCSState extends State<TournamentScreen>
     });
     resetForNewTournament();
 
-    // Kirim sinyal START ke semua non-host via messages
     final payload = jsonEncode({
       'total': total,
       'category': catLabel,
@@ -351,7 +340,7 @@ class _TCSState extends State<TournamentScreen>
           .select('player_name, score, user_id')
           .eq('room_code', widget.roomCode)
           .order('score', ascending: false);
-      final list = List<Map<String, dynamic>>.from(rows as List);
+      final list = Rows.from(rows as List);
       if (!mounted) return;
       setState(() {
         previousScoreSnapshot = list;
@@ -378,7 +367,7 @@ class _TCSState extends State<TournamentScreen>
           .select('player_name, score, user_id')
           .eq('room_code', widget.roomCode)
           .order('score', ascending: false);
-      final list = List<Map<String, dynamic>>.from(rows as List);
+      final list = Rows.from(rows as List);
       if (!mounted) return;
       setState(() {
         _currRace = list.map((r) => RaceEntry(
@@ -404,7 +393,7 @@ class _TCSState extends State<TournamentScreen>
   // ══════════════════════════════════════════════════════════
   bool get isHost => _hostId.isNotEmpty
       ? _hostId == _userId
-      : _hostName == widget.userName; // fallback untuk room lama tanpa host_id
+      : _hostName == widget.userName;
 
   void _snack(String msg) {
     if (!mounted) return;
@@ -432,9 +421,7 @@ class _TCSState extends State<TournamentScreen>
     return name.isNotEmpty ? name[0].toUpperCase() : '?';
   }
 
-  // ── Pemain aktif = last_seen dalam 45 detik ───────────────
-  // Fallback: jika last_seen null/parse gagal → tetap ditampilkan
-  List<Map<String, dynamic>> get _activePlayers =>
+  Rows get _activePlayers =>
       activePresenceRows(_presenceRows, includeUndated: true);
 
   int get _readyCount =>
@@ -460,7 +447,7 @@ class _TCSState extends State<TournamentScreen>
         .eq('room_code', widget.roomCode)
         .order('created_at', ascending: true);
 
-    initQuiz();               // QuizControllerMixin → upsert presence, subscribe
+    initQuiz();
     GameFeatureService.logRoomVisit(
       roomCode: widget.roomCode,
       userId: _userId,
@@ -472,11 +459,11 @@ class _TCSState extends State<TournamentScreen>
       userId: _userId,
       playerName: widget.userName,
     );
-    _loadHostThenRoomState(); // host harus diketahui dulu sebelum loadRoomState
+    _loadHostThenRoomState();
     _subscribeRoom();
     _loadProfiles();
-    _startPresencePolling();  // tambahan: polling khusus daftar pemain + is_ready
-    _listenSignals();           // non-host: deteksi START/RACE/PODIUM
+    _startPresencePolling();
+    _listenSignals();
     _countGame();
   }
 
@@ -492,9 +479,6 @@ class _TCSState extends State<TournamentScreen>
     super.dispose();
   }
 
-
-  /// Keluar dari room dengan membersihkan presence terlebih dahulu.
-  /// Ini membuat indikator pemain lain berubah realtime, bukan menunggu timeout.
   Future<void> _leaveRoomAndGoHome() async {
     if (_isLeavingRoom) return;
     _isLeavingRoom = true;
@@ -515,13 +499,9 @@ class _TCSState extends State<TournamentScreen>
     );
   }
 
-
   // ══════════════════════════════════════════════════════════
-  // SIGNAL LISTENER (non-host) — deteksi START/RACE/PODIUM
-  // dari room_events secara langsung tanpa bergantung StreamBuilder widget
+  // SIGNAL LISTENER (non-host)
   // ══════════════════════════════════════════════════════════
-  // Flag: true setelah emit pertama diproses, agar signal lama
-  // saat join tidak langsung ditrigger jika turnamen sudah selesai.
   bool _signalBootDone = false;
 
   void _listenSignals() {
@@ -562,10 +542,6 @@ class _TCSState extends State<TournamentScreen>
   // ══════════════════════════════════════════════════════════
   // PRESENCE POLLING (INDEPENDEN)
   // ══════════════════════════════════════════════════════════
-  // QuizControllerMixin sudah handle upsert & ping, tapi untuk
-  // MEMBACA daftar pemain + is_ready kita kelola sendiri agar
-  // tidak tergantung pada get_online_players RPC (yang tidak
-  // mengembalikan kolom is_ready).
   void _startPresencePolling() {
     _refreshPresence();
     _presenceTimer = Timer.periodic(
@@ -587,16 +563,13 @@ class _TCSState extends State<TournamentScreen>
 
   Future<void> _refreshPresence() async {
     try {
-      // Ambil hanya pemain yang benar-benar masih aktif.
-      // Sebelumnya screen turnamen membaca semua row presence, sehingga pemain
-      // yang sudah keluar masih tampak berada di room bila row belum terhapus.
       final rows = await _sb.rpc(
         'get_online_players',
         params: {'p_room_code': widget.roomCode},
       );
       if (!mounted) return;
 
-      final list = List<Map<String, dynamic>>.from(rows as List);
+      final list = Rows.from(rows as List);
       Map<String, dynamic>? mine;
       for (final r in list) {
         final samePlayer = _userId.isNotEmpty
@@ -642,9 +615,6 @@ class _TCSState extends State<TournamentScreen>
   // ══════════════════════════════════════════════════════════
   // ROOM STATE
   // ══════════════════════════════════════════════════════════
-  /// Load host_name dulu, baru load room state.
-  /// Ini penting agar `isHost` sudah benar saat _loadRoomState dieksekusi,
-  /// sehingga blok "tulis default ke DB" berjalan hanya untuk host.
   Future<void> _loadHostThenRoomState() async {
     try {
       final d = await _sb.from('rooms')
@@ -663,8 +633,6 @@ class _TCSState extends State<TournamentScreen>
         .onPostgresChanges(
       event: PostgresChangeEvent.update,
       schema: 'public', table: 'rooms',
-      // Filter by room_code agar payload.newRecord berisi semua kolom
-      // yang relevan dan tidak terpicu oleh update ruangan lain.
       filter: PostgresChangeFilter(
         type: PostgresChangeFilterType.eq,
         column: 'code', value: widget.roomCode,
@@ -686,27 +654,25 @@ class _TCSState extends State<TournamentScreen>
       final dbDiff  = d['next_tournament_difficulty'] as String? ?? '';
       final dbTotal = d['tournament_total'] as int?   ?? 5;
 
-      // Jika host dan ada kolom yang belum diisi DB,
-      // tulis semua default sekarang agar non-host langsung sinkron.
-      // (isHost sudah benar karena dipanggil setelah _loadHostThenRoomState)
       if (isHost && (dbCat.isEmpty || dbDiff.isEmpty)) {
         final defaultCat   = dbCat.isNotEmpty  ? dbCat  : '🌍 Umum';
         final defaultDiff  = dbDiff.isNotEmpty ? dbDiff : 'mudah';
         final defaultTotal = dbTotal > 0        ? dbTotal : 5;
-        // Tulis semua tiga kolom sekaligus agar non-host dapat satu update
         unawaited(_sb.from('rooms').update({
           'next_tournament_category':   defaultCat,
           'next_tournament_difficulty': defaultDiff,
           'tournament_total':           defaultTotal,
         }).eq('code', widget.roomCode));
-        if (mounted) setState(() {
-          _tournamentMode  = d['tournament_mode']  as bool? ?? false;
-          _tournamentTotal = defaultTotal;
-          _tournamentCurr  = d['tournament_current'] as int? ?? 0;
-          _nextCat   = defaultCat;
-          _nextDiff  = defaultDiff;
-          _nextTotal = defaultTotal;
-        });
+        if (mounted) {
+          setState(() {
+            _tournamentMode  = d['tournament_mode']  as bool? ?? false;
+            _tournamentTotal = defaultTotal;
+            _tournamentCurr  = d['tournament_current'] as int? ?? 0;
+            _nextCat   = defaultCat;
+            _nextDiff  = defaultDiff;
+            _nextTotal = defaultTotal;
+          });
+        }
         return;
       }
 
@@ -715,9 +681,6 @@ class _TCSState extends State<TournamentScreen>
       final resolvedDiff = dbDiff.isNotEmpty ? dbDiff : 'mudah';
       final resolvedTotal = dbTotal > 0 ? dbTotal : 5;
 
-      // Jika turnamen sedang berjalan saat rejoin, resolve category/difficulty
-      // ke format yang dipakai QuizControllerMixin agar soal dilanjutkan
-      // dengan kategori & kesulitan yang benar (bukan default Umum/Mudah).
       String catKey   = resolvedCat;
       String catLabel = resolvedCat;
       for (final c in kCategories) {
@@ -736,8 +699,6 @@ class _TCSState extends State<TournamentScreen>
         _nextCat   = resolvedCat;
         _nextDiff  = resolvedDiff;
         _nextTotal = resolvedTotal;
-        // Selalu sinkronkan selectedCategory/Difficulty dari DB
-        // agar soal berikutnya pakai kategori & kesulitan yang tepat.
         selectedCategory        = catKey;
         selectedCategoryLabel   = catLabel;
         selectedDifficulty      = diffKey;
@@ -748,7 +709,6 @@ class _TCSState extends State<TournamentScreen>
   }
 
   Future<void> _updateNextInfo(String cat, String diff, int total) async {
-    // Update state lokal dulu agar UI host langsung responsif
     if (mounted) setState(() { _nextCat = cat; _nextDiff = diff; _nextTotal = total; });
     try {
       await _sb.from('rooms').update({
@@ -756,12 +716,8 @@ class _TCSState extends State<TournamentScreen>
         'next_tournament_difficulty': diff,
         'tournament_total':           total,
       }).eq('code', widget.roomCode).select();
-      // .select() diperlukan agar Supabase Flutter benar-benar
-      // mengeksekusi query (tanpa .select(), beberapa versi SDK
-      // tidak mengirim request jika tidak ada subscriber hasil)
     } catch (e) {
       debugPrint('[updateNextInfo] ERROR: $e');
-      // Tampilkan snackbar agar host tahu ada masalah
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Gagal menyimpan: $e'),
@@ -888,16 +844,13 @@ class _TCSState extends State<TournamentScreen>
 
   void _onPodium(String text, String id) {
     if (isHost || _podiumGuard == id) return;
-    _podiumGuard = id;           // simpan guard — JANGAN di-reset di sini
+    _podiumGuard = id;
     try {
       final p = jsonDecode(text.substring('🏆PODIUM:'.length));
-      final scores = List<Map<String, dynamic>>.from(
-          p['scores'] as List? ?? []);
+      final scores = Rows.from(p['scores'] as List? ?? []);
       final rounds = p['total_rounds'] as int? ?? _tournamentTotal;
       _startGuard = null;
       _raceGuard  = null;
-      // _podiumGuard dibiarkan tetap berisi id agar signal yg sama
-      // tidak ditrigger ulang saat StreamBuilder rebuild
       setState(() { _tournamentMode = false; _tournamentCurr = 0; });
       showTournamentPodium(scores, rounds);
     } catch (e) { debugPrint('_onPodium: $e'); }
@@ -1032,7 +985,7 @@ class _TCSState extends State<TournamentScreen>
                         BoxShadow(color: _kYellDk.withValues(alpha: 0.65), blurRadius: 0, offset: const Offset(0, 3)),
                       ],
                     ),
-                    child: Center(child: Text(widget.roomIcon, style: TextStyle(fontSize: wide ? 23 : 20))),
+                    child: Center(child: EmojiArt(widget.roomIcon, size: wide ? 24 : 20)),
                   ),
                   SizedBox(width: wide ? 14 : 10),
                   Expanded(child: Column(
@@ -1129,17 +1082,7 @@ class _TCSState extends State<TournamentScreen>
   );
 
   // ══════════════════════════════════════════════════════════
-  // WAITING ROOM — Split panel, NO scroll
-  //
-  // Layout portrait:
-  //   ┌──────────────────────────────┐
-  //   │  TOP BAR compact (info+siap) │  ← ~100px
-  //   ├─────────────┬────────────────┤
-  //   │  PEMAIN     │  💬 CHAT live  │  ← Expanded
-  //   │  (grid)     │  + input bar   │
-  //   ├─────────────┴────────────────┤
-  //   │  [Tandai Siap]  [Mulai]      │  ← action bar
-  //   └──────────────────────────────┘
+  // WAITING ROOM
   // ══════════════════════════════════════════════════════════
   Widget _waitingRoom() {
     return LayoutBuilder(builder: (context, constraints) {
@@ -1191,8 +1134,13 @@ class _TCSState extends State<TournamentScreen>
       }
 
       return Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage(AssetResolver.resolve(GameAssets.bg2)),
+            fit: BoxFit.cover,
+            opacity: 0.22,
+          ),
+          gradient: const LinearGradient(
             colors: [AppTheme.podiumBg, AppTheme.podiumBgMid, AppTheme.podiumBgAlt],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -1498,16 +1446,16 @@ class _TCSState extends State<TournamentScreen>
               child: activeQuiz == null
                   ? _activeChat()
                   : ResponsivePaneView(
-                      primaryId: activeQuiz!['id'] ?? 'quiz',
-                      primaryLabel: 'Soal',
-                      dark: true,
-                      accent: _kYellow,
-                      primary: SlideTransition(
-                        position: panelSlide,
-                        child: _quizPanel(docked: true, compact: true),
-                      ),
-                      secondary: _activeChat(),
-                    ),
+                primaryId: activeQuiz!['id'] ?? 'quiz',
+                primaryLabel: 'Soal',
+                dark: true,
+                accent: _kYellow,
+                primary: SlideTransition(
+                  position: panelSlide,
+                  child: _quizPanel(docked: true, compact: true),
+                ),
+                secondary: _activeChat(),
+              ),
             ),
             _InputBar(controller: _msgCtrl, quizOpen: quizOpen, onSend: _sendMessage),
           ]),
@@ -1515,8 +1463,13 @@ class _TCSState extends State<TournamentScreen>
       }
 
       return Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage(AssetResolver.resolve(GameAssets.bg2)),
+            fit: BoxFit.cover,
+            opacity: 0.22,
+          ),
+          gradient: const LinearGradient(
             colors: [AppTheme.podiumBg, AppTheme.podiumBgMid, AppTheme.podiumBgAlt],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -1565,14 +1518,12 @@ class _TCSState extends State<TournamentScreen>
   }
 
   Widget _activeChat() {
-    return StreamBuilder<List<Map<String, dynamic>>>(
+    return StreamBuilder<Rows>(
       stream: _msgStream,
       builder: (_, snap) {
         final raw = snap.data ?? [];
         WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
 
-        // Bot loading dari pesan chat tetap dipertahankan; sinyal turnamen
-        // sekarang dipisah ke tabel room_events agar tidak bercampur dengan chat.
         if (raw.isNotEmpty && !isHost) {
           final last = raw.last;
           final looksLoading = last['is_bot'] == true &&
@@ -1688,7 +1639,7 @@ class _TCSState extends State<TournamentScreen>
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const SizedBox(height: 12),
             Container(width: 36, height: 4,
-                decoration: BoxDecoration(color: Color(0x3DF3EEDF),
+                decoration: BoxDecoration(color: const Color(0x3DF3EEDF),
                     borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 14),
             const Padding(padding: EdgeInsets.symmetric(horizontal: 20),
@@ -1713,7 +1664,7 @@ class _TCSState extends State<TournamentScreen>
                       decoration: BoxDecoration(
                           color: st == n
                               ? _kYellow.withValues(alpha: 0.15)
-                              : Color(0x1AF3EEDF),
+                              : const Color(0x1AF3EEDF),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                               color: st == n
@@ -1723,11 +1674,11 @@ class _TCSState extends State<TournamentScreen>
                       child: Column(children: [
                         Text('$n', style: TextStyle(fontSize: 18,
                             fontWeight: FontWeight.w900,
-                            color: st == n ? _kYellow : Color(0x8AF3EEDF))),
+                            color: st == n ? _kYellow : const Color(0x8AF3EEDF))),
                         Text('soal', style: TextStyle(fontSize: 9,
                             color: st == n
                                 ? _kYellow.withValues(alpha: 0.70)
-                                : Color(0x61F3EEDF))),
+                                : const Color(0x61F3EEDF))),
                       ]),
                     ),
                   ),
@@ -1743,18 +1694,17 @@ class _TCSState extends State<TournamentScreen>
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
                           color: sd == d.$1
-                              ? d.$4.withValues(alpha: 0.18) : Color(0x1AF3EEDF),
+                              ? d.$4.withValues(alpha: 0.18) : const Color(0x1AF3EEDF),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                               color: sd == d.$1 ? d.$4 : Colors.transparent,
                               width: 2)),
                       child: Column(children: [
-                        Text(d.$2,
-                            style: const TextStyle(fontSize: 22)),
+                        DifficultyArt(d.$1, width: 48),
                         const SizedBox(height: 4),
                         Text(d.$3, style: TextStyle(fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: sd == d.$1 ? d.$4 : Color(0x8AF3EEDF))),
+                            color: sd == d.$1 ? d.$4 : const Color(0x8AF3EEDF))),
                       ]),
                     ),
                   ),
@@ -1771,26 +1721,21 @@ class _TCSState extends State<TournamentScreen>
                           horizontal: 12, vertical: 7),
                       decoration: BoxDecoration(
                           color: sel
-                              ? _kYellow.withValues(alpha: 0.15) : Color(0x1AF3EEDF),
+                              ? _kYellow.withValues(alpha: 0.15) : const Color(0x1AF3EEDF),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                               color: sel
                                   ? _kYellow.withValues(alpha: 0.55)
                                   : Colors.transparent)),
-                      child: Text(cat, style: TextStyle(fontSize: 12,
+                      child: EmojiText(cat, style: TextStyle(fontSize: 12,
                           fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
-                          color: sel ? _kYellow : Color(0xB3F3EEDF))),
+                          color: sel ? _kYellow : const Color(0xB3F3EEDF))),
                     ),
                   );
                 }).toList()),
                 const SizedBox(height: 20),
                 GestureDetector(
                   onTap: () async {
-                    // Pop dulu agar sheet tertutup, lalu simpan ke DB.
-                    // PENTING: jangan panggil setState setelah Navigator.pop(ctx)
-                    // karena ctx (StatefulBuilder sheet) sudah di-dispose.
-                    // _updateNextInfo memanggil setState pada _TCSState (bukan ctx)
-                    // sehingga aman dipanggil setelah sheet ditutup.
                     Navigator.pop(ctx);
                     await _updateNextInfo(sc, sd, st);
                   },
@@ -1822,7 +1767,6 @@ class _TCSState extends State<TournamentScreen>
 // WAITING ROOM WIDGETS — Split Panel v2
 // ══════════════════════════════════════════════════════════════
 
-// ── TOP BAR compact: info turnamen + ready progress ───────────
 class _WaitingTopBar extends StatelessWidget {
   final String category, difficulty;
   final int    total, readyCount, totalCount;
@@ -1857,9 +1801,7 @@ class _WaitingTopBar extends StatelessWidget {
             color: AppTheme.surface.withValues(alpha: 0.07))),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        // Baris 1: info kategori + tombol edit
         Row(children: [
-          // Trophy compact + badge
           Container(
             width: 32, height: 32,
             decoration: BoxDecoration(
@@ -1875,11 +1817,10 @@ class _WaitingTopBar extends StatelessWidget {
           ),
           const SizedBox(width: 9),
 
-          // Kategori + difficulty
           Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('$catEmoji  $catName',
+              EmojiText('$catEmoji  $catName',
                   style: const TextStyle(fontSize: 13,
                       fontWeight: FontWeight.w800, color: AppTheme.surface),
                   overflow: TextOverflow.ellipsis),
@@ -1892,7 +1833,6 @@ class _WaitingTopBar extends StatelessWidget {
             ],
           )),
 
-          // Tombol atur (host saja)
           if (isHost && onEditTap != null)
             GestureDetector(
               onTap: onEditTap,
@@ -1918,7 +1858,6 @@ class _WaitingTopBar extends StatelessWidget {
 
         const SizedBox(height: 8),
 
-        // Baris 2: progress bar siap + label
         Row(children: [
           Expanded(
             child: ClipRRect(
@@ -1952,7 +1891,7 @@ class _WaitingTopBar extends StatelessWidget {
           const SizedBox(width: 10),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
-            child: Text(
+            child: EmojiText(
               key: ValueKey('$readyCount/$totalCount'),
               totalCount == 0
                   ? '⏳ Menunggu...'
@@ -1996,9 +1935,8 @@ class _SmallBadge extends StatelessWidget {
   );
 }
 
-// ── PLAYERS PANEL kiri — grid tile compact, no scroll ─────────
 class _PlayersPanel extends StatelessWidget {
-  final List<Map<String, dynamic>> players;
+  final Rows players;
   final String myName;
   final String myUserId;
   final int readyCount, totalCount;
@@ -2062,12 +2000,10 @@ class _PlayersPanel extends StatelessWidget {
         Container(height: 1, color: AppTheme.surface.withValues(alpha: 0.06)),
         Expanded(
           child: players.isEmpty
-              ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            EmojiText('🎮', style: TextStyle(fontSize: 30, color: AppTheme.surface.withValues(alpha: 0.18))),
-            const SizedBox(height: 8),
-            Text('Menunggu pemain...',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.surface.withValues(alpha: 0.30))),
+              ? const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            FoxArt(FoxPose.thinking, size: 64),
+            SizedBox(height: 8),
+            TextBanner(TextBanners.kosong, width: 140, label: 'Menunggu pemain...'),
           ]))
               : LayoutBuilder(builder: (context, c) {
             final useGrid = gridMode && c.maxWidth >= 360;
@@ -2217,9 +2153,8 @@ class _PlayerReadyTile extends StatelessWidget {
   }
 }
 
-// ── CHAT PANEL kanan — scroll internal + input di bawah ───────
 class _WaitingChatPanel extends StatefulWidget {
-  final Stream<List<Map<String, dynamic>>> msgStream;
+  final Stream<Rows> msgStream;
   final String userId, userName;
   final TextEditingController msgCtrl;
   final VoidCallback onSend;
@@ -2256,7 +2191,6 @@ class _WaitingChatPanelState extends State<_WaitingChatPanel> {
   @override
   Widget build(BuildContext context) {
     return Column(children: [
-      // Label header chat
       Container(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
         decoration: BoxDecoration(
@@ -2282,19 +2216,18 @@ class _WaitingChatPanelState extends State<_WaitingChatPanel> {
         ]),
       ),
 
-      // Bubble list — scrollable
       Expanded(
-        child: StreamBuilder<List<Map<String, dynamic>>>(
+        child: StreamBuilder<Rows>(
           stream: widget.msgStream,
           builder: (_, snap) {
-            final raw = (snap.data ?? [])
+            final raw = (snap.data ?? <Map<String, dynamic>>[])
                 .where((m) => m['is_bot'] != true).toList();
 
             if (raw.isEmpty) {
-              return Center(child: Column(
+              return const Center(child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const TextBanner(TextBanners.yukJawab, width: 150,
+                  TextBanner(TextBanners.yukJawab, width: 150,
                       label: 'Yuk mulai jawab soal'),
                 ],
               ));
@@ -2324,7 +2257,6 @@ class _WaitingChatPanelState extends State<_WaitingChatPanel> {
         ),
       ),
 
-      // Input bar
       _ChatInputBar(
         controller: widget.msgCtrl,
         onSend:     widget.onSend,
@@ -2333,7 +2265,6 @@ class _WaitingChatPanelState extends State<_WaitingChatPanel> {
   }
 }
 
-// Input bar ringan khusus panel chat waiting
 class _ChatInputBar extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback onSend;
@@ -2405,21 +2336,6 @@ class _ChatInputBar extends StatelessWidget {
   }
 }
 
-// ── HEADER LAMA (tidak dipakai lagi, tapi tetap ada agar tidak
-// error jika ada referensi lain) ─────────────────────────────
-class _WaitingHeader extends StatefulWidget {
-  final int totalCount, readyCount;
-  const _WaitingHeader({required this.totalCount, required this.readyCount});
-  @override State<_WaitingHeader> createState() => _WaitingHeaderState();
-}
-class _WaitingHeaderState extends State<_WaitingHeader> {
-  @override void dispose() { super.dispose(); }
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
-}
-
-// ── ACTION BAR ────────────────────────────────────────────────
 class _ActionBar extends StatelessWidget {
   final bool isHost, isReady, canStart;
   final int readyCount, totalCount;
@@ -2508,7 +2424,6 @@ class _ActionBar extends StatelessWidget {
   }
 }
 
-// ── PILL BUTTON ───────────────────────────────────────────────
 class _PillBtn extends StatefulWidget {
   final String label;
   final List<Color> colors;
@@ -2580,14 +2495,14 @@ class _PillBtnState extends State<_PillBtn>
                 ),
               ),
             Center(child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: EmojiText(widget.label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800,
-                    color: widget.textColor ?? AppTheme.surface,
-                    letterSpacing: 0.2)))),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: EmojiText(widget.label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800,
+                        color: widget.textColor ?? AppTheme.surface,
+                        letterSpacing: 0.2)))),
           ]),
         ),
       ),
@@ -2595,7 +2510,6 @@ class _PillBtnState extends State<_PillBtn>
   }
 }
 
-// ── WAITING CHAT BUBBLE ───────────────────────────────────────
 class _WaitingBubble extends StatelessWidget {
   final ChatMessage msg;
   final bool isMe;
@@ -2651,7 +2565,6 @@ class _WaitingBubble extends StatelessWidget {
     ),
   );
 }
-
 
 // ══════════════════════════════════════════════════════════════
 // ACTIVE ARENA WIDGETS
@@ -2908,7 +2821,6 @@ class _InputBarState extends State<_InputBar> {
   }
 }
 
-
 class _TournamentBriefCard extends StatelessWidget {
   final String category, difficulty;
   final int total, readyCount, totalCount;
@@ -2954,7 +2866,7 @@ class _TournamentBriefCard extends StatelessWidget {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('Arena berikutnya', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0x61F3EEDF), letterSpacing: 0.8)),
             const SizedBox(height: 4),
-            Text('$catEmoji $catName',
+            EmojiText('$catEmoji $catName',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppTheme.surface, letterSpacing: -0.2)),
@@ -3004,7 +2916,7 @@ class _BriefMetric extends StatelessWidget {
 }
 
 class _ArenaParticipantsPanel extends StatelessWidget {
-  final List<Map<String, dynamic>> players;
+  final Rows players;
   final Map<String, int> scores;
   final String myName, myUserId;
   final Color Function(String) avatarColor;
@@ -3143,8 +3055,6 @@ class _HeaderMetric extends StatelessWidget {
   );
 }
 
-
-
 class _StatePill extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -3188,14 +3098,12 @@ class _Btn extends StatelessWidget {
             border: Border.all(color: ac.withValues(alpha: 0.25))),
         child: Center(child: emoji != null
             ? EmojiText(emoji!, style: const TextStyle(fontSize: 18))
-            : AppIcon(icon, size: 18,
+            : AppIcon(icon!, size: 18,
             color: iconColor ?? AppTheme.surface.withValues(alpha: 0.75))),
       ),
     );
   }
 }
-
-
 
 class _BotBanner extends StatelessWidget {
   @override

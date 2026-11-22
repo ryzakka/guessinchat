@@ -13,10 +13,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'package:guessinchat/config/api_config.dart';
+import 'package:guessinchat/services/quiz_ai_service.dart';
 import 'package:guessinchat/widgets/quiz_effects_overlay.dart';
 import 'quiz_constants.dart';
 import 'game_feature_service.dart';
@@ -1227,100 +1226,13 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
   }
 
   /// Panggil Gemini untuk generate [n] soal sekaligus. Return list of parsed maps.
-  Future<List<Map<String, dynamic>>> _callGeminiBatch(int n) async {
-    final prompt = n == 1
-        ? '''
-Kamu adalah pembuat soal kuis seru untuk game multiplayer.
-Buat 1 soal trivia pilihan ganda dalam bahasa Indonesia.
-Kategori: $selectedCategory
-Tingkat kesulitan: $selectedDifficulty
-
-PENTING: Balas HANYA dengan JSON murni (object tunggal, bukan array).
-Format:
-{
-  "question": "Pertanyaannya?",
-  "options": {"A": "...", "B": "...", "C": "...", "D": "..."},
-  "correct_key": "B"
-}'''
-        : '''
-Kamu adalah pembuat soal kuis seru untuk game multiplayer.
-Buat tepat $n soal trivia pilihan ganda BERBEDA dalam bahasa Indonesia.
-Kategori: $selectedCategory
-Tingkat kesulitan: $selectedDifficulty
-
-PENTING: Balas HANYA dengan JSON array murni tanpa markdown, tanpa backtick, tanpa komentar.
-Format persis seperti ini (array berisi $n objek):
-[
-  {
-    "question": "Pertanyaan 1?",
-    "options": {"A": "...", "B": "...", "C": "...", "D": "..."},
-    "correct_key": "A"
-  },
-  {
-    "question": "Pertanyaan 2?",
-    "options": {"A": "...", "B": "...", "C": "...", "D": "..."},
-    "correct_key": "C"
-  }
-]''';
-
-    const geminiModels = [
-      'gemini-2.0-flash',
-      'gemini-2.5-flash-lite',
-      'gemini-2.5-flash',
-    ];
-
-    String rawJson = '';
-    outer:
-    for (final model in geminiModels) {
-      for (final apiKey in ApiConfig.geminiApiKeys) {
-        if (apiKey.trim().isEmpty || apiKey.startsWith('MASUKKAN_')) continue;
-        try {
-          final response = await http.post(
-            Uri.parse(
-                'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey'),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({
-              "contents": [{"parts": [{"text": prompt}]}],
-              "generationConfig": {"temperature": 0.9, "responseMimeType": "application/json"},
-            }),
-          );
-          debugPrint('Gemini batch[$n] [$model] status=${response.statusCode}');
-          if (response.statusCode == 200) {
-            final data = jsonDecode(response.body);
-            rawJson = (data['candidates']?[0]?['content']?['parts']?[0]?['text'] as String?) ?? '';
-            if (rawJson.isNotEmpty) break outer;
-          }
-        } catch (e) {
-          debugPrint('Gemini [$model] exception: $e');
-        }
-      }
-    }
-
-    if (rawJson.isEmpty) return [];
-
-    rawJson = rawJson.replaceAll(RegExp(r'```json|```'), '').trim();
-
-    try {
-      if (n == 1) {
-        // Response adalah object tunggal
-        final obj = jsonDecode(rawJson) as Map<String, dynamic>;
-        return [obj];
-      } else {
-        // Response bisa array atau object tunggal (fallback)
-        final decoded = jsonDecode(rawJson);
-        if (decoded is List) {
-          return decoded.cast<Map<String, dynamic>>();
-        } else if (decoded is Map<String, dynamic>) {
-          // Model kadang kirim object tunggal meski diminta array — wrap jadi list
-          return [decoded];
-        }
-      }
-    } catch (e) {
-      debugPrint('Parse JSON error: $e\nraw: $rawJson');
-    }
-
-    return [];
-  }
+  Future<List<Map<String, dynamic>>> _callGeminiBatch(int n) =>
+      QuizAiService(_sb).generate(
+        roomCode: roomCode,
+        category: selectedCategory,
+        difficultyKey: selectedDifficultyKey,
+        count: n,
+      );
 
   /// Ambil soal berikutnya dari antrian dan insert ke DB.
   /// [fromTournament] = true → naikkan tournamentCurrent seperti getQuizQuestion.

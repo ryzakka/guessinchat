@@ -3,10 +3,6 @@ setlocal
 pushd "%~dp0"
 where flutter >nul 2>&1
 if errorlevel 1 goto no_flutter
-if not exist "lib\config\api_config.dart" (
-  echo Konfigurasi lokal belum ada. Salin api_config.example.dart sebagai api_config.dart dan isi konfigurasi Anda.
-  goto failed
-)
 echo [1/3] Memeriksa paket Flutter...
 call flutter pub get
 if errorlevel 1 goto failed

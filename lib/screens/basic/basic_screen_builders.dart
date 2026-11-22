@@ -1,4 +1,4 @@
-// lib/screens/chat/chat_screen_builders.dart
+// lib/screens/basic/basic_screen_builders.dart
 //
 // ╔══════════════════════════════════════════════════════════╗
 // ║  QUIZ ARENA — Screen Builders v4 🎮                      ║
@@ -30,7 +30,6 @@ Color _lighten(Color c, [double amt = 0.12]) =>
         .toColor();
 
 extension BasicScreenBuilders on BasicChatScreenState {
-
   // ═══════════════════════════════════════════════════════════
   // APP BAR — thick accent stripe + animated room icon
   // ═══════════════════════════════════════════════════════════
@@ -42,7 +41,6 @@ extension BasicScreenBuilders on BasicChatScreenState {
       accent = AppTheme.primary;
     }
     final dark = _darken(accent);
-    final light = _lighten(accent, 0.08);
     final compact = MediaQuery.sizeOf(context).width < 420;
 
     return PreferredSize(
@@ -55,79 +53,93 @@ extension BasicScreenBuilders on BasicChatScreenState {
           ),
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withValues(alpha: 0.35),
-                blurRadius: 10,
-                offset: const Offset(0, 4)),
+              color: Colors.black.withValues(alpha: 0.35),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
           ],
         ),
         child: SafeArea(
           bottom: false,
-          child: Column(children: [
-            // Garis tinta tipis berwarna aksen ruangan (pengganti strip gradien)
-            Container(height: 3, color: accent.withValues(alpha: 0.75)),
-            SizedBox(
-              height: 64,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Row(children: [
-                  // Back button
-                  _NavButton(
-                    icon: Icons.logout_rounded,
-                    onTap: leaveRoomAndGoHome,
-                  ),
-                  const SizedBox(width: 8),
-
-                  // Room icon — glossy tile
-                  if (!compact) ...[
-                    _GlossyIcon(emoji: roomIcon, accent: accent, dark: dark),
-                    const SizedBox(width: 10),
-                  ],
-
-                  // Room info — tap for player list
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: showPlayersPanel,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                            Flexible(
-                              child: Text(roomName,
-                                  style: WD.heading(size: 20),
-                                  overflow: TextOverflow.ellipsis),
-                            ),
-                            if (hostName.isNotEmpty && !compact) ...[
-                              const SizedBox(width: 7),
-                              _HostBadge(name: hostName),
-                            ],
-                          ]),
-                          const SizedBox(height: 3),
-                          buildPlayerStackIndicator(),
-                        ],
+          child: Column(
+            children: [
+              // Garis tinta tipis berwarna aksen ruangan (pengganti strip gradien)
+              Container(height: 3, color: accent.withValues(alpha: 0.75)),
+              SizedBox(
+                height: 64,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Row(
+                    children: [
+                      // Back button
+                      _NavButton(
+                        icon: Icons.logout_rounded,
+                        onTap: leaveRoomAndGoHome,
                       ),
-                    ),
-                  ),
+                      const SizedBox(width: 8),
 
-                  const SizedBox(width: 4),
-                  // Ruang biasa: tidak ada tombol 🏆 tournament
-                  if (isHost) ...[
-                    const SizedBox(width: 4),
-                    _NavButton(emoji: '⚙️', onTap: showHostMenu),
-                  ],
-                  const SizedBox(width: 4),
-                  _NavButton(
-                    icon: Icons.leaderboard_rounded,
-                    iconColor: accent,
-                    onTap: showScoreboard,
-                    accent: accent,
+                      // Room icon — glossy tile
+                      if (!compact) ...[
+                        _GlossyIcon(
+                          emoji: roomIcon,
+                          accent: accent,
+                          dark: dark,
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+
+                      // Room info — tap for player list
+                      Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: showPlayersPanel,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      roomName,
+                                      style: WD.heading(size: 20),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  if (hostName.isNotEmpty && !compact) ...[
+                                    const SizedBox(width: 7),
+                                    _HostBadge(name: hostName),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 3),
+                              buildPlayerStackIndicator(),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(width: 4),
+                      // Ruang biasa: tidak ada tombol 🏆 tournament
+                      if (isHost) ...[
+                        const SizedBox(width: 4),
+                        _NavButton(emoji: '⚙️', onTap: showHostMenu),
+                      ],
+                      const SizedBox(width: 4),
+                      _NavButton(
+                        icon: Icons.leaderboard_rounded,
+                        iconColor: accent,
+                        onTap: showScoreboard,
+                        accent: accent,
+                      ),
+                      const SizedBox(width: 2),
+                    ],
                   ),
-                  const SizedBox(width: 2),
-                ]),
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -137,19 +149,25 @@ extension BasicScreenBuilders on BasicChatScreenState {
   Widget buildPlayerStackIndicator() {
     if (MediaQuery.sizeOf(context).width < 420) {
       return Text(
-        onlinePlayers.isEmpty ? 'Menghubungkan…' : '${onlinePlayers.length} pemain online',
+        onlinePlayers.isEmpty
+            ? 'Menghubungkan…'
+            : '${onlinePlayers.length} pemain online',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
       );
     }
     if (onlinePlayers.isEmpty) {
-      return Row(children: [
-        _PulseDot(color: AppTheme.textMuted),
-        const SizedBox(width: 5),
-        const Text('Menghubungkan...',
-            style: TextStyle(fontSize: 11, color: AppTheme.textHint)),
-      ]);
+      return Row(
+        children: [
+          _PulseDot(color: AppTheme.textMuted),
+          const SizedBox(width: 5),
+          const Text(
+            'Menghubungkan...',
+            style: TextStyle(fontSize: 11, color: AppTheme.textHint),
+          ),
+        ],
+      );
     }
 
     const maxShow = 4;
@@ -158,67 +176,94 @@ extension BasicScreenBuilders on BasicChatScreenState {
     const sz = 22.0;
     const gap = 14.0;
 
-    return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-      SizedBox(
-        width: sz + (shown.length - 1) * gap + (extra > 0 ? gap + 22 : 0),
-        height: sz,
-        child: Stack(children: [
-          ...shown.asMap().entries.map((e) {
-            final col = avatarColorForSender(e.value);
-            final ini = initialsFor(e.value);
-            final isEmoji = ini.runes.length == 1 && ini.codeUnitAt(0) > 255;
-            return Positioned(
-              left: e.key * gap,
-              child: Container(
-                width: sz,
-                height: sz,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [col, _darken(col)],
-                      begin: Alignment.topLeft, end: Alignment.bottomRight),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                  boxShadow: [
-                    BoxShadow(color: col.withValues(alpha: 0.35),
-                        blurRadius: 4, offset: const Offset(0, 1.5))
-                  ],
-                ),
-                child: Center(
-                  child: Text(ini,
-                      style: TextStyle(
-                          fontSize: isEmoji ? 11 : 7.5,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: sz + (shown.length - 1) * gap + (extra > 0 ? gap + 22 : 0),
+          height: sz,
+          child: Stack(
+            children: [
+              ...shown.asMap().entries.map((e) {
+                final col = avatarColorForSender(e.value);
+                final ini = initialsFor(e.value);
+                final isEmoji =
+                    ini.runes.length == 1 && ini.codeUnitAt(0) > 255;
+                return Positioned(
+                  left: e.key * gap,
+                  child: Container(
+                    width: sz,
+                    height: sz,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [col, _darken(col)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: col.withValues(alpha: 0.35),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1.5),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: isEmoji
+                          ? EmojiArt(ini, size: 11)
+                          : Text(
+                        ini,
+                        style: const TextStyle(
+                          fontSize: 7.5,
                           fontWeight: FontWeight.w800,
-                          color: Colors.white)),
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+              if (extra > 0)
+                Positioned(
+                  left: shown.length * gap,
+                  child: Container(
+                    width: sz + 8,
+                    height: sz,
+                    decoration: BoxDecoration(
+                      color: AppTheme.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(sz),
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: Center(
+                      child: Text(
+                        '+$extra',
+                        style: const TextStyle(
+                          fontSize: 7.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            );
-          }),
-          if (extra > 0)
-            Positioned(
-              left: shown.length * gap,
-              child: Container(
-                width: sz + 8,
-                height: sz,
-                decoration: BoxDecoration(
-                  color: AppTheme.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(sz),
-                  border: Border.all(color: Colors.white, width: 2),
-                ),
-                child: Center(
-                  child: Text('+$extra',
-                      style: const TextStyle(fontSize: 7.5,
-                          fontWeight: FontWeight.w800, color: AppTheme.textSecondary)),
-                ),
-              ),
-            ),
-        ]),
-      ),
-      const SizedBox(width: 7),
-      _PulseDot(color: AppTheme.online),
-      const SizedBox(width: 4),
-      Text('${onlinePlayers.length} online',
+            ],
+          ),
+        ),
+        const SizedBox(width: 7),
+        _PulseDot(color: AppTheme.online),
+        const SizedBox(width: 4),
+        Text(
+          '${onlinePlayers.length} online',
           style: const TextStyle(
-              fontSize: 11, color: AppTheme.textSecondary, fontWeight: FontWeight.w600)),
-    ]);
+            fontSize: 11,
+            color: AppTheme.textSecondary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
   }
 
   // ═══════════════════════════════════════════════════════════
@@ -240,121 +285,155 @@ extension BasicScreenBuilders on BasicChatScreenState {
   // MESSAGE LIST
   // ═══════════════════════════════════════════════════════════
   Widget buildMessageList() {
-    return StreamBuilder<List<Map<String, dynamic>>>(
-      stream: messagesStream,
-      builder: (ctx, snap) {
-        if (snap.connectionState == ConnectionState.waiting) {
-          return Center(
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+    return StreamBuilder<List>(
+    stream: messagesStream,
+    builder: (ctx, snap) {
+      if (snap.connectionState == ConnectionState.waiting) {
+        return Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
               _SpinningLoader(),
               const SizedBox(height: 16),
-              const TextBanner(TextBanners.memuat, width: 200,
-                  label: 'Memuat arena...'),
-            ]),
-          );
-        }
+              const TextBanner(
+                TextBanners.memuat,
+                width: 200,
+                label: 'Memuat arena...',
+              ),
+            ],
+          ),
+        );
+      }
 
-        final rawMessages = snap.data ?? [];
-        WidgetsBinding.instance.addPostFrameCallback((_) => scrollToBottom());
+      final rawMessages = snap.data ?? [];
+      WidgetsBinding.instance.addPostFrameCallback((_) => scrollToBottom());
 
-        if (rawMessages.isNotEmpty) {
-          if (!isHost) {
-            final last = rawMessages.last;
-            final isBot = last['is_bot'] == true;
-            final lastText = (last['text'] as String? ?? '').toLowerCase();
-            final looksLoading = isBot && lastText.contains('menyiapkan soal');
-            final shouldLoad = looksLoading && activeQuiz == null;
-            if (shouldLoad != nonHostBotLoading) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) setNonHostBotLoading(shouldLoad);
-              });
-            }
-          }
-          // Ruang biasa: hanya deteksi sinyal REQUEST kuis dari non-host ke host
-          // (tidak ada sinyal PODIUM/START/RACE — itu khusus ruang turnamen)
-          if (isHost) {
-            for (int i = rawMessages.length - 1; i >= 0; i--) {
-              final t = rawMessages[i]['text'] as String? ?? '';
-              if (t.startsWith('🎯REQUEST:')) {
-                final msgId = rawMessages[i]['id']?.toString() ?? t;
-                WidgetsBinding.instance
-                    .addPostFrameCallback((_) => handleQuizRequestMessage(t, msgId));
-                break;
-              }
-            }
+      if (rawMessages.isNotEmpty) {
+        if (!isHost) {
+          final last = rawMessages.last;
+          final isBot = last['is_bot'] == true;
+          final lastText = (last['text'] as String? ?? '').toLowerCase();
+          final looksLoading = isBot && lastText.contains('menyiapkan soal');
+          final shouldLoad = looksLoading && activeQuiz == null;
+          if (shouldLoad != nonHostBotLoading) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) setNonHostBotLoading(shouldLoad);
+            });
           }
         }
+        // Ruang biasa: hanya deteksi sinyal REQUEST kuis dari non-host ke host
+        // (tidak ada sinyal PODIUM/START/RACE — itu khusus ruang turnamen)
+        if (isHost) {
+          for (int i = rawMessages.length - 1; i >= 0; i--) {
+            final t = rawMessages[i]['text'] as String? ?? '';
+            if (t.startsWith('🎯REQUEST:')) {
+              final msgId = rawMessages[i]['id']?.toString() ?? t;
+              WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => handleQuizRequestMessage(t, msgId),
+              );
+              break;
+            }
+          }
+        }
+      }
 
-        // Empty state — more playful
-        if (rawMessages.isEmpty) {
-          return Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(12),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
+      // Empty state — more playful
+      if (rawMessages.isEmpty) {
+        return Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 _FloatingEmptyState(),
                 const SizedBox(height: 20),
-                const Text('Arena masih sepi!',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900,
-                        color: AppTheme.textPrimary, letterSpacing: -0.5)),
+                const Text(
+                  'Arena masih sepi!',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: AppTheme.textPrimary,
+                    letterSpacing: -0.5,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      AppTheme.primary.withValues(alpha: 0.08),
-                      AppTheme.primaryLight.withValues(alpha: 0.04),
-                    ]),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppTheme.primary.withValues(alpha: 0.15)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
                   ),
-                  child: const EmojiText('Mulai obrolan atau tekan 🎯 untuk kuis!',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: AppTheme.primaryDark,
-                          fontWeight: FontWeight.w600)),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppTheme.primary.withValues(alpha: 0.08),
+                        AppTheme.primaryLight.withValues(alpha: 0.04),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppTheme.primary.withValues(alpha: 0.15),
+                    ),
+                  ),
+                  child: const EmojiText(
+                    'Mulai obrolan atau tekan 🎯 untuk kuis!',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppTheme.primaryDark,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
-              ]),
+              ],
             ),
-          );
-        }
+          ),
+        );
+      }
 
-        final messages = rawMessages.map((m) => ChatMessage.fromJson(m)).toList();
+      final messages =
+      rawMessages.map((m) => ChatMessage.fromJson(m)).toList();
 
-        // Lebar pesan dibatasi agar nyaman dibaca di layar lebar
-        return Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: ListView.builder(
-              controller: scrollController,
-              padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
-              itemCount: messages.length,
-              itemBuilder: (ctx, i) {
-                final msg = messages[i];
-                if (msg.isBot) {
-                  if (msg.text.startsWith('📊RESULT:')) {
-                    return QuizResultBubble(rawText: msg.text);
-                  }
-                  return const SizedBox.shrink();
+      // Lebar pesan dibatasi agar nyaman dibaca di layar lebar
+      return Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: ListView.builder(
+            controller: scrollController,
+            padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+            itemCount: messages.length,
+            itemBuilder: (ctx, i) {
+              final msg = messages[i];
+              if (msg.isBot) {
+                if (msg.text.startsWith('📊RESULT:')) {
+                  return QuizResultBubble(rawText: msg.text);
                 }
-                final isMe = currentUserId.isNotEmpty
-                    ? msg.isMe(currentUserId)
-                    : (msg.sender == userName && !msg.isBot);
+                return const SizedBox.shrink();
+              }
+              final isMe = currentUserId.isNotEmpty
+                  ? msg.isMe(currentUserId)
+                  : (msg.sender == userName && !msg.isBot);
 
-                final prevMsg = i > 0 ? messages[i - 1] : null;
-                final nextMsg = i < messages.length - 1 ? messages[i + 1] : null;
-                final sameAsPrev = prevMsg != null &&
-                    !prevMsg.isBot &&
-                    prevMsg.sender == msg.sender &&
-                    msg.createdAt.difference(prevMsg.createdAt).inMinutes < 3;
-                final sameAsNext = nextMsg != null &&
-                    !nextMsg.isBot &&
-                    nextMsg.sender == msg.sender &&
-                    nextMsg.createdAt.difference(msg.createdAt).inMinutes < 3;
-                final showDate = i == 0 ||
-                    !_sameDay(messages[i - 1].createdAt, msg.createdAt);
-                final topGap = (!sameAsPrev && i > 0) ? 6.0 : 0.0;
+              final prevMsg = i > 0 ? messages[i - 1] : null;
+              final nextMsg =
+              i < messages.length - 1 ? messages[i + 1] : null;
+              final sameAsPrev =
+                  prevMsg != null &&
+                      !prevMsg.isBot &&
+                      prevMsg.sender == msg.sender &&
+                      msg.createdAt.difference(prevMsg.createdAt).inMinutes < 3;
+              final sameAsNext =
+                  nextMsg != null &&
+                      !nextMsg.isBot &&
+                      nextMsg.sender == msg.sender &&
+                      nextMsg.createdAt.difference(msg.createdAt).inMinutes < 3;
+              final showDate =
+                  i == 0 ||
+                      !_sameDay(messages[i - 1].createdAt, msg.createdAt);
+              final topGap = (!sameAsPrev && i > 0) ? 6.0 : 0.0;
 
-                return Column(children: [
+              return Column(
+                children: [
                   if (showDate) _DateDivider(date: msg.createdAt),
                   if (topGap > 0) SizedBox(height: topGap),
                   MessageBubble(
@@ -363,16 +442,18 @@ extension BasicScreenBuilders on BasicChatScreenState {
                     avatarColor: avatarColorForSender(msg.sender),
                     initials: initialsFor(msg.sender),
                     avatarFrame: avatarFrameForSender(msg.sender),
-                    onAvatarTap: () => showPlayerProfileFromChat(msg.sender, msg.senderId),
+                    onAvatarTap: () =>
+                        showPlayerProfileFromChat(msg.sender, msg.senderId),
                     isGrouped: sameAsPrev,
                     isLastInGroup: !sameAsNext,
                   ),
-                ]);
-              },
-            ),
+                ],
+              );
+            },
           ),
-        );
-      },
+        ),
+      );
+    },
     );
   }
 
@@ -395,31 +476,46 @@ extension BasicScreenBuilders on BasicChatScreenState {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [
-          accent.withValues(alpha: 0.10),
-          accent.withValues(alpha: 0.04),
-        ]),
-        border: Border(bottom: BorderSide(color: accent.withValues(alpha: 0.22), width: 1.5)),
+        gradient: LinearGradient(
+          colors: [
+            accent.withValues(alpha: 0.10),
+            accent.withValues(alpha: 0.04),
+          ],
+        ),
+        border: Border(
+          bottom: BorderSide(color: accent.withValues(alpha: 0.22), width: 1.5),
+        ),
         boxShadow: [
-          BoxShadow(color: accent.withValues(alpha: 0.10),
-              blurRadius: 12, offset: const Offset(0, 3))
+          BoxShadow(
+            color: accent.withValues(alpha: 0.10),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
         ],
       ),
-      child: Row(children: [
-        // AI icon — glossy
-        _GlossyIcon(emoji: '✨', accent: accent, dark: dark, size: 36),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const TextBanner(TextBanners.aiBerpikir, width: 130,
-                label: 'AI sedang menyiapkan soal...'),
-            const SizedBox(height: 6),
-            _BouncingDots(color: accent),
-          ]),
-        ),
-        // Pulsing brain
-        _PulsingEmoji(emoji: '🧠', size: 24),
-      ]),
+      child: Row(
+        children: [
+          // AI icon — glossy
+          _GlossyIcon(emoji: '✨', accent: accent, dark: dark, size: 36),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const TextBanner(
+                  TextBanners.aiBerpikir,
+                  width: 130,
+                  label: 'AI sedang menyiapkan soal...',
+                ),
+                const SizedBox(height: 6),
+                _BouncingDots(color: accent),
+              ],
+            ),
+          ),
+          // Pulsing brain
+          const _PulsingEmoji(emoji: '🧠', size: 24),
+        ],
+      ),
     );
   }
 
@@ -428,8 +524,8 @@ extension BasicScreenBuilders on BasicChatScreenState {
   // ═══════════════════════════════════════════════════════════
   Widget buildQuizPanel() {
     final quiz = activeQuiz!;
-    final difficulty = (quiz['difficulty'] as String? ?? selectedDifficultyKey)
-        .toLowerCase();
+    final difficulty =
+    (quiz['difficulty'] as String? ?? selectedDifficultyKey).toLowerCase();
     final label = switch (difficulty) {
       'sulit' => 'Sulit',
       'sedang' => 'Sedang',
@@ -482,8 +578,9 @@ class _LiveQuizBannerState extends State<_LiveQuizBanner>
   void initState() {
     super.initState();
     _pulse = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1400))
-      ..repeat(reverse: true);
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    )..repeat(reverse: true);
   }
 
   @override
@@ -500,115 +597,71 @@ class _LiveQuizBannerState extends State<_LiveQuizBanner>
       builder: (_, __) => Container(
         padding: const EdgeInsets.fromLTRB(14, 9, 14, 10),
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [
-            widget.accent.withValues(alpha: 0.10),
-            widget.accent.withValues(alpha: 0.03),
-          ]),
-          border: Border(bottom: BorderSide(
-              color: widget.accent.withValues(alpha: 0.22), width: 1.5)),
+          gradient: LinearGradient(
+            colors: [
+              widget.accent.withValues(alpha: 0.10),
+              widget.accent.withValues(alpha: 0.03),
+            ],
+          ),
+          border: Border(
+            bottom: BorderSide(
+              color: widget.accent.withValues(alpha: 0.22),
+              width: 1.5,
+            ),
+          ),
         ),
-        child: Row(children: [
-          // Live dot
-          Container(
-            width: 10 + _pulse.value * 3,
-            height: 10 + _pulse.value * 3,
-            decoration: BoxDecoration(
-              color: AppTheme.error,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                    color: AppTheme.error.withValues(alpha: 0.3 + _pulse.value * 0.35),
-                    blurRadius: 6 + _pulse.value * 4, spreadRadius: 1)
-              ],
+        child: Row(
+          children: [
+            // Live dot
+            Container(
+              width: 10 + _pulse.value * 3,
+              height: 10 + _pulse.value * 3,
+              decoration: BoxDecoration(
+                color: AppTheme.error,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTheme.error.withValues(
+                      alpha: 0.3 + _pulse.value * 0.35,
+                    ),
+                    blurRadius: 6 + _pulse.value * 4,
+                    spreadRadius: 1,
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-            decoration: BoxDecoration(
-              color: AppTheme.error.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: const Text('LIVE',
-                style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900,
-                    color: AppTheme.error, letterSpacing: 1.2)),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: EmojiText('⚡ Kuis sedang berlangsung!',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700,
-                    color: dark, letterSpacing: 0.1)),
-          ),
-        ]),
-      ),
-    );
-  }
-}
-
-/// Waiting for other players widget
-class _WaitingForPlayers extends StatefulWidget {
-  final Color accent;
-  const _WaitingForPlayers({required this.accent});
-
-  @override
-  State<_WaitingForPlayers> createState() => _WaitingForPlayersState();
-}
-
-class _WaitingForPlayersState extends State<_WaitingForPlayers>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1200))
-      ..repeat();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [
-          widget.accent.withValues(alpha: 0.07),
-          widget.accent.withValues(alpha: 0.02),
-        ]),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: widget.accent.withValues(alpha: 0.18)),
-      ),
-      child: Row(children: [
-        AnimatedBuilder(
-          animation: _ctrl,
-          builder: (_, __) {
-            return Row(mainAxisSize: MainAxisSize.min, children: List.generate(3, (i) {
-              final offset = sin((_ctrl.value * 2 * pi) - (i * pi / 3)).clamp(-1.0, 1.0);
-              return Container(
-                margin: const EdgeInsets.only(right: 4),
-                width: 7, height: 7,
-                decoration: BoxDecoration(
-                  color: widget.accent.withValues(alpha: 0.3 + (offset + 1) / 2 * 0.7),
-                  shape: BoxShape.circle,
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppTheme.error.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Text(
+                'LIVE',
+                style: TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w900,
+                  color: AppTheme.error,
+                  letterSpacing: 1.2,
                 ),
-                transform: Matrix4.translationValues(0, -offset * 4, 0),
-              );
-            }));
-          },
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: EmojiText(
+                '⚡ Kuis sedang berlangsung!',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: dark,
+                  letterSpacing: 0.1,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 10),
-        Text('Jawaban terkirim! Menunggu pemain lain...',
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600,
-                color: _darken(widget.accent).withValues(alpha: 0.75))),
-        const Spacer(),
-        const EmojiText('✅', style: TextStyle(fontSize: 16)),
-      ]),
+      ),
     );
   }
 }
@@ -620,40 +673,64 @@ class _GlossyIcon extends StatelessWidget {
   final Color dark;
   final double size;
 
-  const _GlossyIcon(
-      {required this.emoji, required this.accent, required this.dark, this.size = 44});
+  const _GlossyIcon({
+    required this.emoji,
+    required this.accent,
+    required this.dark,
+    this.size = 44,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: size, height: size,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [accent, dark],
-            begin: Alignment.topLeft, end: Alignment.bottomRight),
+        gradient: LinearGradient(
+          colors: [accent, dark],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(size * 0.3),
         boxShadow: [
-          BoxShadow(color: dark.withValues(alpha: 0.5),
-              blurRadius: 0, offset: const Offset(0, 3)),
-          BoxShadow(color: accent.withValues(alpha: 0.3),
-              blurRadius: 10, offset: const Offset(0, 4)),
+          BoxShadow(
+            color: dark.withValues(alpha: 0.5),
+            blurRadius: 0,
+            offset: const Offset(0, 3),
+          ),
+          BoxShadow(
+            color: accent.withValues(alpha: 0.3),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
-      child: Stack(children: [
-        Positioned(
-          top: 0, left: 0, right: 0,
-          child: Container(
-            height: size * 0.4,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [
-                Colors.white.withValues(alpha: 0.3),
-                Colors.white.withValues(alpha: 0.0),
-              ], begin: Alignment.topCenter, end: Alignment.bottomCenter),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(size * 0.3)),
+      child: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: Container(
+              height: size * 0.4,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: 0.3),
+                    Colors.white.withValues(alpha: 0.0),
+                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(size * 0.3),
+                ),
+              ),
             ),
           ),
-        ),
-        Center(child: EmojiText(emoji, style: TextStyle(fontSize: size * 0.44))),
-      ]),
+          Center(child: EmojiArt(emoji, size: size * 0.48)),
+        ],
+      ),
     );
   }
 }
@@ -668,7 +745,10 @@ class _NavButton extends StatefulWidget {
 
   const _NavButton({
     required this.onTap,
-    this.icon, this.iconColor, this.emoji, this.accent,
+    this.icon,
+    this.iconColor,
+    this.emoji,
+    this.accent,
   });
 
   @override
@@ -683,9 +763,14 @@ class _NavButtonState extends State<_NavButton>
   @override
   void initState() {
     super.initState();
-    _press = AnimationController(vsync: this, duration: const Duration(milliseconds: 80));
-    _scale = Tween<double>(begin: 1.0, end: 0.88)
-        .animate(CurvedAnimation(parent: _press, curve: Curves.easeOut));
+    _press = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 80),
+    );
+    _scale = Tween<double>(
+      begin: 1.0,
+      end: 0.88,
+    ).animate(CurvedAnimation(parent: _press, curve: Curves.easeOut));
   }
 
   @override
@@ -710,12 +795,17 @@ class _NavButtonState extends State<_NavButton>
       child: ScaleTransition(
         scale: _scale,
         child: Container(
-          width: 44, height: 44,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
-            color: hasAccent ? ac.withValues(alpha: 0.08) : const Color(0xFFF5F7FA),
+            color: hasAccent
+                ? ac.withValues(alpha: 0.08)
+                : const Color(0xFFF5F7FA),
             borderRadius: BorderRadius.circular(13),
             border: Border.all(
-              color: hasAccent ? ac.withValues(alpha: 0.25) : const Color(0xFFE2E8F0),
+              color: hasAccent
+                  ? ac.withValues(alpha: 0.25)
+                  : const Color(0xFFE2E8F0),
               width: 1.5,
             ),
             boxShadow: [
@@ -723,15 +813,21 @@ class _NavButtonState extends State<_NavButton>
                 color: hasAccent
                     ? _darken(ac).withValues(alpha: 0.22)
                     : Colors.black.withValues(alpha: 0.05),
-                blurRadius: 0, offset: const Offset(0, 2),
+                blurRadius: 0,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
           child: Center(
             child: widget.icon != null
-                ? AppIcon(widget.icon, size: 18,
-                color: widget.iconColor ?? (hasAccent ? ac : AppTheme.textPrimary))
-                : Text(widget.emoji ?? '', style: const TextStyle(fontSize: 18)),
+                ? AppIcon(
+              widget.icon,
+              size: 18,
+              color:
+              widget.iconColor ??
+                  (hasAccent ? ac : AppTheme.textPrimary),
+            )
+                : EmojiArt(widget.emoji ?? '', size: 20),
           ),
         ),
       ),
@@ -748,24 +844,37 @@ class _HostBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
     decoration: BoxDecoration(
-      gradient: LinearGradient(colors: [
-        AppTheme.warningAmber.withValues(alpha: 0.18),
-        AppTheme.warningAmber.withValues(alpha: 0.08),
-      ]),
+      gradient: LinearGradient(
+        colors: [
+          AppTheme.warningAmber.withValues(alpha: 0.18),
+          AppTheme.warningAmber.withValues(alpha: 0.08),
+        ],
+      ),
       borderRadius: BorderRadius.circular(7),
       border: Border.all(color: AppTheme.warningAmber.withValues(alpha: 0.38)),
       boxShadow: [
-        BoxShadow(color: AppTheme.warningAmber.withValues(alpha: 0.22),
-            blurRadius: 0, offset: const Offset(0, 1.5))
+        BoxShadow(
+          color: AppTheme.warningAmber.withValues(alpha: 0.22),
+          blurRadius: 0,
+          offset: const Offset(0, 1.5),
+        ),
       ],
     ),
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      const EmojiText('👑', style: TextStyle(fontSize: 9)),
-      const SizedBox(width: 3),
-      Text(name,
-          style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800,
-              color: AppTheme.warningBrown)),
-    ]),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const EmojiText('👑', style: TextStyle(fontSize: 9)),
+        const SizedBox(width: 3),
+        Text(
+          name,
+          style: const TextStyle(
+            fontSize: 9,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.warningBrown,
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -778,31 +887,44 @@ class _PulseDot extends StatefulWidget {
   State<_PulseDot> createState() => _PulseDotState();
 }
 
-class _PulseDotState extends State<_PulseDot> with SingleTickerProviderStateMixin {
+class _PulseDotState extends State<_PulseDot>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c;
   late final Animation<double> _a;
 
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 950))
-      ..repeat(reverse: true);
-    _a = Tween<double>(begin: 0.3, end: 1.0)
-        .animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut));
+    _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 950),
+    )..repeat(reverse: true);
+    _a = Tween<double>(
+      begin: 0.3,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut));
   }
 
   @override
-  void dispose() { _c.dispose(); super.dispose(); }
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => FadeTransition(
     opacity: _a,
     child: Container(
-        width: 7, height: 7,
-        decoration: BoxDecoration(
-          color: widget.color, shape: BoxShape.circle,
-          boxShadow: [BoxShadow(color: widget.color.withValues(alpha: 0.5), blurRadius: 4)],
-        )),
+      width: 7,
+      height: 7,
+      decoration: BoxDecoration(
+        color: widget.color,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(color: widget.color.withValues(alpha: 0.5), blurRadius: 4),
+        ],
+      ),
+    ),
   );
 }
 
@@ -824,30 +946,42 @@ class _DateDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 14),
-      child: Row(children: [
-        Expanded(child: Divider(
-            color: AppTheme.border.withValues(alpha: 0.6), thickness: 1)),
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF1F5F9),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppTheme.border),
+      child: Row(
+        children: [
+          Expanded(
+            child: Divider(
+              color: AppTheme.border.withValues(alpha: 0.6),
+              thickness: 1,
+            ),
           ),
-          child: Text(_label(),
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600,
-                  color: AppTheme.textHint)),
-        ),
-        Expanded(child: Divider(
-            color: AppTheme.border.withValues(alpha: 0.6), thickness: 1)),
-      ]),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppTheme.border),
+            ),
+            child: Text(
+              _label(),
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textHint,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Divider(
+              color: AppTheme.border.withValues(alpha: 0.6),
+              thickness: 1,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
-
-/// Quiz chip label
-
 
 /// Bouncing dots loader
 class _BouncingDots extends StatefulWidget {
@@ -866,12 +1000,16 @@ class _BouncingDotsState extends State<_BouncingDots>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1200))
-      ..repeat();
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
   }
 
   @override
-  void dispose() { _ctrl.dispose(); super.dispose(); }
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -880,12 +1018,16 @@ class _BouncingDotsState extends State<_BouncingDots>
       builder: (_, __) => Row(
         mainAxisSize: MainAxisSize.min,
         children: List.generate(4, (i) {
-          final offset = sin((_ctrl.value * 2 * pi) - (i * pi / 3)).clamp(-1.0, 1.0);
+          final offset =
+          sin((_ctrl.value * 2 * pi) - (i * pi / 3)).clamp(-1.0, 1.0);
           return Container(
             margin: const EdgeInsets.only(right: 4),
-            width: 7, height: 7,
+            width: 7,
+            height: 7,
             decoration: BoxDecoration(
-              color: widget.color.withValues(alpha: 0.3 + (offset + 1) / 2 * 0.7),
+              color: widget.color.withValues(
+                alpha: 0.3 + (offset + 1) / 2 * 0.7,
+              ),
               shape: BoxShape.circle,
             ),
             transform: Matrix4.translationValues(0, -offset * 4, 0),
@@ -910,32 +1052,42 @@ class _SpinningLoaderState extends State<_SpinningLoader>
   void initState() {
     super.initState();
     _spin = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1200))
-      ..repeat();
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
   }
 
   @override
-  void dispose() { _spin.dispose(); super.dispose(); }
+  void dispose() {
+    _spin.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _spin,
-      builder: (_, child) => Transform.rotate(
-        angle: _spin.value * 2 * pi,
-        child: child,
-      ),
+      builder: (_, child) =>
+          Transform.rotate(angle: _spin.value * 2 * pi, child: child),
       child: Container(
-        width: 60, height: 60,
+        width: 60,
+        height: 60,
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [
-            AppTheme.primary.withValues(alpha: 0.12),
-            AppTheme.primaryLight.withValues(alpha: 0.05),
-          ]),
+          gradient: LinearGradient(
+            colors: [
+              AppTheme.primary.withValues(alpha: 0.12),
+              AppTheme.primaryLight.withValues(alpha: 0.05),
+            ],
+          ),
           shape: BoxShape.circle,
-          border: Border.all(color: AppTheme.primary.withValues(alpha: 0.2), width: 2),
+          border: Border.all(
+            color: AppTheme.primary.withValues(alpha: 0.2),
+            width: 2,
+          ),
         ),
-        child: const Center(child: EmojiText('⚡', style: TextStyle(fontSize: 26))),
+        child: const Center(
+          child: EmojiText('⚡', style: TextStyle(fontSize: 26)),
+        ),
       ),
     );
   }
@@ -956,38 +1108,53 @@ class _FloatingEmptyStateState extends State<_FloatingEmptyState>
   void initState() {
     super.initState();
     _float = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 2400))
-      ..repeat(reverse: true);
-    _offset = Tween<double>(begin: -8.0, end: 8.0)
-        .animate(CurvedAnimation(parent: _float, curve: Curves.easeInOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    )..repeat(reverse: true);
+    _offset = Tween<double>(
+      begin: -8.0,
+      end: 8.0,
+    ).animate(CurvedAnimation(parent: _float, curve: Curves.easeInOut));
   }
 
   @override
-  void dispose() { _float.dispose(); super.dispose(); }
+  void dispose() {
+    _float.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _offset,
-      builder: (_, child) => Transform.translate(
-        offset: Offset(0, _offset.value),
-        child: child,
-      ),
+      builder: (_, child) =>
+          Transform.translate(offset: Offset(0, _offset.value), child: child),
       child: Container(
-        width: 96, height: 96,
+        width: 108,
+        height: 108,
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [
-            AppTheme.primary.withValues(alpha: 0.10),
-            AppTheme.primaryLight.withValues(alpha: 0.04),
-          ], begin: Alignment.topLeft, end: Alignment.bottomRight),
+          gradient: LinearGradient(
+            colors: [
+              AppTheme.primary.withValues(alpha: 0.10),
+              AppTheme.primaryLight.withValues(alpha: 0.04),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
           shape: BoxShape.circle,
-          border: Border.all(color: AppTheme.primary.withValues(alpha: 0.14), width: 2),
+          border: Border.all(
+            color: AppTheme.primary.withValues(alpha: 0.14),
+            width: 2,
+          ),
           boxShadow: [
-            BoxShadow(color: AppTheme.primary.withValues(alpha: 0.12),
-                blurRadius: 24, spreadRadius: 4)
+            BoxShadow(
+              color: AppTheme.primary.withValues(alpha: 0.12),
+              blurRadius: 24,
+              spreadRadius: 4,
+            ),
           ],
         ),
-        child: const Center(child: EmojiText('🎮', style: TextStyle(fontSize: 42))),
+        child: const Center(child: FoxArt(FoxPose.happy, size: 78)),
       ),
     );
   }
@@ -1012,14 +1179,20 @@ class _PulsingEmojiState extends State<_PulsingEmoji>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1400))
-      ..repeat(reverse: true);
-    _scale = Tween<double>(begin: 0.85, end: 1.15)
-        .animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    )..repeat(reverse: true);
+    _scale = Tween<double>(
+      begin: 0.85,
+      end: 1.15,
+    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
   }
 
   @override
-  void dispose() { _ctrl.dispose(); super.dispose(); }
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => ScaleTransition(

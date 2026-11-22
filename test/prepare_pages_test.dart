@@ -63,6 +63,15 @@ void main() {
     expect(File('${root.path}/site/important.txt').readAsStringSync(), 'keep');
   });
 
+  test('Refuses a secret-bearing build before replacing the previous site', () async {
+    await preparePages(root);
+    final previous = File('${root.path}/site/main.dart.js').readAsStringSync();
+    final synthetic = 'AIza${List.filled(35, 'z').join()}';
+    await File('${root.path}/build/web/main.dart.js').writeAsString(synthetic);
+    await expectLater(preparePages(root), throwsStateError);
+    expect(File('${root.path}/site/main.dart.js').readAsStringSync(), previous);
+  });
+
   test('Refuses to overwrite a nested Git repository', () async {
     await preparePages(root);
     await Directory('${root.path}/site/.git').create();

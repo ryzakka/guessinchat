@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'assert_no_client_secrets.dart';
 
 const _marker = '.guessinchat_pages_output';
 const _maxFileBytes = 25 * 1024 * 1024;
@@ -40,6 +41,7 @@ Future<void> preparePages(Directory project) async {
   if (requiredCopies.length > 20000) {
     throw StateError('Hasil build melebihi 20.000 berkas.');
   }
+  await assertNoClientSecrets(build);
   // A unique sibling directory allows rename/rollback on the same volume.
   final stage = await project.createTemp('.pages-staging-');
   final previous = Directory('${stage.path}.previous');

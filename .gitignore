@@ -58,6 +58,9 @@ build/
 .env.*
 .dev.vars
 lib/config/api_config.dart
+supabase/.temp/
+supabase/functions/.env
+supabase/functions/.env.*
 .pages-staging-*/
 # Hasil siap deploy harus ikut Git (jangan abaikan site/).
 !site/

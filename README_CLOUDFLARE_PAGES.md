@@ -9,9 +9,9 @@ Ekstrak ke folder proyek yang berisi `pubspec.yaml`, lalu gabungkan foldernya.
 Pasang Flutter yang mendukung Dart 3.10.8 atau lebih baru (paket diuji dengan
 Flutter 3.38.9). `flutter` dan `dart` harus tersedia di PATH.
 
-Jika `lib/config/api_config.dart` belum ada, salin
-`lib/config/api_config.example.dart` menjadi `api_config.dart` dan atur kunci
-lokal Anda. Konfigurasi lokal yang sudah ada tidak ditimpa oleh paket kecil ini.
+Kunci Gemini kini disimpan di Supabase Edge Function Secrets. Ikuti
+`SETUP_PROXY_AI.md` sekali untuk memasang SQL, function `quiz-proxy`, dan kunci
+server. Flutter tidak lagi membutuhkan `lib/config/api_config.dart`.
 
 ## 2. Build di Windows
 
@@ -88,18 +88,14 @@ Tidak perlu memasang Flutter di Cloudflare atau menambahkan perintah build Flutt
 ## Tentang Supabase dan kunci Gemini
 
 Backend Supabase tetap dipakai untuk autentikasi, ruang, chat, dan kuis.
-Aktifkan Anonymous Sign-Ins pada proyek Supabase jika menggunakan login anonim
-seperti aplikasi ini. Atur URL situs/redirect Supabase jika nanti menggunakan
-OAuth atau magic link; login anonim tidak memakai redirect OAuth.
+Aktifkan Anonymous Sign-Ins jika aplikasi menggunakan login anonim.
+Pembuatan soal memakai Edge Function `quiz-proxy`; kunci Gemini hanya berada
+pada Secrets di Supabase. Jangan masukkan kunci provider ke sumber Flutter,
+aset web, atau `--dart-define`.
 
-**Kunci Gemini yang dipakai langsung oleh Flutter web dapat dibaca pengunjung
-dari JavaScript atau permintaan jaringan.** Mengabaikan api_config.dart dari
-Git atau memakai repositori privat tidak menyembunyikan kunci dalam hasil build.
-Untuk penggunaan publik, pindahkan panggilan Gemini ke backend/proxy dan simpan
-kunci di sana. Paket ini menyiapkan build/deployment; belum memindahkan API Gemini.
-
-Jika file kunci pernah masuk ke riwayat Git publik, mengabaikannya sekarang tidak
-menghapus riwayat tersebut; ganti kunci yang sudah terpapar.
+Skrip penyiapan `site` menolak hasil build yang masih mengandung pola kunci
+Google atau kunci privat Supabase. Untuk GH013, lihat `SETUP_PROXY_AI.md`:
+setelah build dibersihkan, commit yang memuat kunci juga perlu diperbaiki.
 
 ## Jika deployment bermasalah
 

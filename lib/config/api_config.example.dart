@@ -1,6 +1,6 @@
-// Salin sebagai api_config.dart hanya jika berkas lokal itu belum ada.
-// Kunci yang dimasukkan langsung ke Flutter web dapat dibaca pengunjung.
-// Gunakan backend/proxy untuk menyimpan kunci rahasia pada deployment publik.
+// Konfigurasi ini tidak lagi diimpor oleh aplikasi.
+// Simpan GEMINI_API_KEY hanya di Supabase Edge Function Secrets.
+// Jangan masukkan kunci provider ke Flutter atau --dart-define.
 class ApiConfig {
   static const List<String> geminiApiKeys = <String>[];
 }

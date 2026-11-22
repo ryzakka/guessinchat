@@ -27,8 +27,7 @@ Future<void> showCreateRoomSheet({
       String icon,
       String color, {
       bool isTournamentRoom,
-      })
-  onCreated,
+      }) onCreated,
 }) {
   return showModalBottomSheet(
     context: context,
@@ -148,8 +147,7 @@ class CreateRoomSheet extends StatefulWidget {
       String icon,
       String color, {
       bool isTournamentRoom,
-      })
-  onCreated;
+      }) onCreated;
   const CreateRoomSheet({
     super.key,
     required this.profile,
@@ -235,7 +233,10 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
 
   void _snack(String msg) => ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: EmojiText(msg, style: const TextStyle(fontWeight: FontWeight.w600)),
+      content: EmojiText(
+        msg,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppTheme.primaryDark,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
@@ -272,7 +273,8 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
 
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     final rand = math.Random.secure();
-    final code = 'RM-${List.generate(6, (_) => chars[rand.nextInt(chars.length)]).join()}';
+    final code =
+        'RM-${List.generate(6, (_) => chars[rand.nextInt(chars.length)]).join()}';
     final newRoom = Room(
       id: '',
       code: code,
@@ -326,39 +328,42 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
-      child: LayoutBuilder(builder: (context, constraints) {
-        final availableHeight = constraints.maxHeight;
-        final isDesktop = constraints.maxWidth >= _kDesktopBreakpoint &&
-            availableHeight >= 540;
-        final sheetHeight = (availableHeight * 0.96).clamp(0.0, 760.0);
-        return Align(
-          alignment: isDesktop ? Alignment.center : Alignment.bottomCenter,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: isDesktop ? 1040 : double.infinity,
-              maxHeight: sheetHeight,
-            ),
-            child: Container(
-              height: sheetHeight,
-              decoration: BoxDecoration(
-                color: AppTheme.background,
-                border: Border.all(color: WD.edge, width: 1.5),
-                borderRadius: isDesktop
-                    ? BorderRadius.circular(6)
-                    : const BorderRadius.vertical(top: Radius.circular(10)),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final availableHeight = constraints.maxHeight;
+          final isDesktop =
+              constraints.maxWidth >= _kDesktopBreakpoint &&
+                  availableHeight >= 540;
+          final sheetHeight = (availableHeight * 0.96).clamp(0.0, 760.0);
+          return Align(
+            alignment: isDesktop ? Alignment.center : Alignment.bottomCenter,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: isDesktop ? 1040 : double.infinity,
+                maxHeight: sheetHeight,
               ),
-              child: ClipRRect(
-                borderRadius: isDesktop
-                    ? BorderRadius.circular(6)
-                    : const BorderRadius.vertical(top: Radius.circular(10)),
-                child: _step == 0
-                    ? _buildTypeSelector(isDesktop)
-                    : _buildDetailForm(isDesktop),
+              child: Container(
+                height: sheetHeight,
+                decoration: BoxDecoration(
+                  color: AppTheme.background,
+                  border: Border.all(color: WD.edge, width: 1.5),
+                  borderRadius: isDesktop
+                      ? BorderRadius.circular(6)
+                      : const BorderRadius.vertical(top: Radius.circular(10)),
+                ),
+                child: ClipRRect(
+                  borderRadius: isDesktop
+                      ? BorderRadius.circular(6)
+                      : const BorderRadius.vertical(top: Radius.circular(10)),
+                  child: _step == 0
+                      ? _buildTypeSelector(isDesktop)
+                      : _buildDetailForm(isDesktop),
+                ),
               ),
             ),
-          ),
-        );
-      }),
+          );
+        },
+      ),
     );
   }
 
@@ -399,7 +404,9 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
                     Text(
                       'Pilih Tipe Arena',
                       style: WD.heading(
-                          size: isDesktop ? 32 : 26, weight: FontWeight.w800),
+                        size: isDesktop ? 32 : 26,
+                        weight: FontWeight.w800,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -471,7 +478,11 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
                   physics: const BouncingScrollPhysics(),
                   child: stackCards
                       ? Column(
-                    children: [cardBiasa, const SizedBox(height: 16), cardTurnamen],
+                    children: [
+                      cardBiasa,
+                      const SizedBox(height: 16),
+                      cardTurnamen,
+                    ],
                   )
                       : Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -489,7 +500,10 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
           Flexible(
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
-                16, 20, 16, MediaQuery.paddingOf(context).bottom + 24,
+                16,
+                20,
+                16,
+                MediaQuery.paddingOf(context).bottom + 24,
               ),
               child: Column(
                 children: [cardBiasa, const SizedBox(height: 14), cardTurnamen],
@@ -592,33 +606,38 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
       const SizedBox(height: 16),
       const _SectionLabel('Mode & Fitur'),
       _SectionCard(
-        child: Column(children: [
-          _FeatureChoiceGrid(
-            selected: _roomMode,
-            items: const [
-              ('regular', '🎮', 'Reguler'),
-              ('duel', '⚔️', 'Duel 1v1'),
-            ],
-            accent: _accent,
-            onSelect: (v) => setState(() => _roomMode = v),
-          ),
-          const SizedBox(height: 10),
-          _Toggle(
-            icon: Icons.bolt_rounded,
-            label: _powerupsEnabled ? 'Power-up aktif' : 'Power-up mati',
-            active: _powerupsEnabled,
-            accent: _accent,
-            onTap: () => setState(() => _powerupsEnabled = !_powerupsEnabled),
-          ),
-          const SizedBox(height: 8),
-          _Toggle(
-            icon: Icons.visibility_rounded,
-            label: _spectatorsEnabled ? 'Spectator boleh masuk' : 'Tanpa spectator',
-            active: _spectatorsEnabled,
-            accent: _accent,
-            onTap: () => setState(() => _spectatorsEnabled = !_spectatorsEnabled),
-          ),
-        ]),
+        child: Column(
+          children: [
+            _FeatureChoiceGrid(
+              selected: _roomMode,
+              items: const [
+                ('regular', '🎮', 'Reguler'),
+                ('duel', '⚔️', 'Duel 1v1'),
+              ],
+              accent: _accent,
+              onSelect: (v) => setState(() => _roomMode = v),
+            ),
+            const SizedBox(height: 10),
+            _Toggle(
+              icon: Icons.bolt_rounded,
+              label: _powerupsEnabled ? 'Power-up aktif' : 'Power-up mati',
+              active: _powerupsEnabled,
+              accent: _accent,
+              onTap: () => setState(() => _powerupsEnabled = !_powerupsEnabled),
+            ),
+            const SizedBox(height: 8),
+            _Toggle(
+              icon: Icons.visibility_rounded,
+              label: _spectatorsEnabled
+                  ? 'Spectator boleh masuk'
+                  : 'Tanpa spectator',
+              active: _spectatorsEnabled,
+              accent: _accent,
+              onTap: () =>
+                  setState(() => _spectatorsEnabled = !_spectatorsEnabled),
+            ),
+          ],
+        ),
       ),
       const SizedBox(height: 16),
       const _SectionLabel('Keamanan'),
@@ -790,12 +809,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
                   ),
                 ),
                 ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    16,
-                    16,
-                    16,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                   physics: const BouncingScrollPhysics(),
                   children: [
                     _PreviewCard(
@@ -933,8 +947,10 @@ class _TypeCardState extends State<_TypeCard>
                       color: Colors.white,
                       border: Border.all(color: accent, width: 2),
                     ),
-                    child: EmojiText(widget.emoji,
-                        style: const TextStyle(fontSize: 26)),
+                    child: EmojiText(
+                      widget.emoji,
+                      style: const TextStyle(fontSize: 26),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -945,15 +961,13 @@ class _TypeCardState extends State<_TypeCard>
                           widget.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: WD.heading(
-                              size: 24, weight: FontWeight.w800),
+                          style: WD.heading(size: 24, weight: FontWeight.w800),
                         ),
                         EmojiText(
                           widget.subtitle,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: WD.typed(
-                              size: 11, color: AppTheme.textHint),
+                          style: WD.typed(size: 11, color: AppTheme.textHint),
                         ),
                       ],
                     ),
@@ -964,19 +978,20 @@ class _TypeCardState extends State<_TypeCard>
                       angle: -math.pi / 80,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 7, vertical: 2),
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
-                          border:
-                          Border.all(color: WD.brickDark, width: 1.6),
+                          border: Border.all(color: WD.brickDark, width: 1.6),
                           borderRadius: BorderRadius.circular(3),
                         ),
                         child: Text(
                           widget.badge!,
                           style: WD.heading(
-                              size: 13,
-                              color: WD.brickDark,
-                              weight: FontWeight.w800)
-                              .copyWith(letterSpacing: 1.1),
+                            size: 13,
+                            color: WD.brickDark,
+                            weight: FontWeight.w800,
+                          ).copyWith(letterSpacing: 1.1),
                         ),
                       ),
                     )
@@ -990,7 +1005,7 @@ class _TypeCardState extends State<_TypeCard>
               ...widget.features.map(
                     (f) => Padding(
                   padding: const EdgeInsets.only(bottom: 5),
-                  child: Text(f, style: WD.typed(size: 12)),
+                  child: EmojiText(f, style: WD.typed(size: 12)),
                 ),
               ),
             ],
@@ -1123,7 +1138,7 @@ class _DetailHeader extends StatelessWidget {
                   ),
                 ),
                 child: Center(
-                  child: EmojiText(icon, style: const TextStyle(fontSize: 20)),
+                  child: EmojiArt(icon, size: 22),
                 ),
               ),
             ],
@@ -1216,7 +1231,7 @@ class _PreviewCard extends StatelessWidget {
                 ),
               ],
             ),
-            child: EmojiText(icon, style: const TextStyle(fontSize: 28)),
+            child: EmojiArt(icon, size: 28),
           ),
           const SizedBox(width: 13),
           Expanded(
@@ -1227,8 +1242,10 @@ class _PreviewCard extends StatelessWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: WD.heading(size: 24, weight: FontWeight.w800)
-                      .copyWith(height: 1.1),
+                  style: WD.heading(
+                    size: 24,
+                    weight: FontWeight.w800,
+                  ).copyWith(height: 1.1),
                 ),
                 const SizedBox(height: 6),
                 Wrap(
@@ -1290,22 +1307,27 @@ class _FeatureChoiceGrid extends StatelessWidget {
               color: active ? const Color(0xFFDCE6C8) : WD.paperLight,
               borderRadius: BorderRadius.circular(3),
               border: Border.all(
-                color: active ? accent.withValues(alpha: 0.55) : AppTheme.border,
+                color: active
+                    ? accent.withValues(alpha: 0.55)
+                    : AppTheme.border,
                 width: active ? 1.6 : 1.1,
               ),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              EmojiArt(item.$2, size: 17),
-              const SizedBox(width: 6),
-              Text(
-                item.$3,
-                style: WD.heading(
-                  size: 16,
-                  weight: FontWeight.w700,
-                  color: active ? accent : AppTheme.textSecondary,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                EmojiArt(item.$2, size: 17),
+                const SizedBox(width: 6),
+                Text(
+                  item.$3,
+                  style: WD.heading(
+                    size: 16,
+                    weight: FontWeight.w700,
+                    color: active ? accent : AppTheme.textSecondary,
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
         );
       }).toList(),
@@ -1328,20 +1350,6 @@ class _MiniTag extends StatelessWidget {
       style: WD.heading(size: 14, color: WD.ink, weight: FontWeight.w600),
     ),
   );
-}
-
-class _DotPatternPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()..color = Colors.white.withValues(alpha: 0.08);
-    const gap = 14.0;
-    for (double x = gap / 2; x < size.width; x += gap)
-      for (double y = gap / 2; y < size.height; y += gap)
-        canvas.drawCircle(Offset(x, y), 1.2, p);
-  }
-
-  @override
-  bool shouldRepaint(_) => false;
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -1475,7 +1483,11 @@ class _ColorGrid extends StatelessWidget {
               ],
             ),
             child: sel
-                ? const AppIcon(Icons.check_rounded, color: Colors.white, size: 16)
+                ? const AppIcon(
+              Icons.check_rounded,
+              color: Colors.white,
+              size: 16,
+            )
                 : null,
           ),
         );
@@ -1515,7 +1527,7 @@ class _CatGrid extends StatelessWidget {
                 color: sel ? accent.withValues(alpha: 0.4) : Colors.transparent,
               ),
             ),
-            child: Text(
+            child: EmojiText(
               cat,
               style: WD.heading(
                 size: 15,
@@ -1628,7 +1640,7 @@ class _CreateButtonState extends State<_CreateButton>
                 : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                EmojiText(widget.icon, style: const TextStyle(fontSize: 19)),
+                EmojiArt(widget.icon, size: 20),
                 const SizedBox(width: 9),
                 Flexible(
                   child: Text(
@@ -1665,9 +1677,11 @@ class _SectionLabel extends StatelessWidget {
       children: [
         Text(
           text.toUpperCase(),
-          style: WD.heading(size: 14, color: AppTheme.textSecondary,
-              weight: FontWeight.w700)
-              .copyWith(letterSpacing: 1.2),
+          style: WD.heading(
+            size: 14,
+            color: AppTheme.textSecondary,
+            weight: FontWeight.w700,
+          ).copyWith(letterSpacing: 1.2),
         ),
         if (trailing != null) ...[const Spacer(), trailing!],
       ],

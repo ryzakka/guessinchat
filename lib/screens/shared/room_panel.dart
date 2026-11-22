@@ -1,10 +1,10 @@
-// lib/screens/chat/room_panel.dart
+// lib/screens/shared/room_panel.dart
 //
 // ╔══════════════════════════════════════════════════════════╗
-// ║  SUNNY QUIZ ARENA — Room Info Panel v4.1                ║
+// ║  SUNNY QUIZ ARENA — Room Info Panel v4.2                ║
 // ║  Tab Peserta · Tab Papan Skor                            ║
 // ║  Redesign: BOMBASTIC · Gamifikasi · Interaktif · Cerah  ║
-// ║  FIX: Sinkronisasi Skema DB (Scores, Presence, Profile) ║
+// ║  FIX: Sinkronisasi Skema DB + Aset Lengkap              ║
 // ╚══════════════════════════════════════════════════════════╝
 
 import 'package:flutter/material.dart';
@@ -51,7 +51,7 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
   final _sb = Supabase.instance.client;
   late final TabController _tabCtrl;
 
-  List<Map<String, dynamic>> _members = [];
+  List _members = [];
   bool _loading = true;
 
   // Animasi masuk
@@ -61,9 +61,14 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
   void initState() {
     super.initState();
     _tabCtrl = TabController(
-        length: 2, vsync: this, initialIndex: widget.initialTab);
+      length: 2,
+      vsync: this,
+      initialIndex: widget.initialTab,
+    );
     _enterCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 600));
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
 
     _fetchData();
   }
@@ -100,8 +105,6 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
         final newKey = keyFor(cleanName, cleanUid);
         final oldNameKey = keyFor(cleanName, '');
 
-        // Jika sebelumnya pemain masuk sebagai name-only lalu kemudian user_id
-        // ditemukan dari presence/scores, pindahkan data lama ke key berbasis uid.
         final existing = playersMap[newKey] ??
             (cleanUid.isNotEmpty ? playersMap.remove(oldNameKey) : null) ??
             <String, dynamic>{
@@ -124,7 +127,6 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
       }
 
       // 0. Masukkan host dan pemain online sebagai basis awal.
-      // Data ini mungkin belum punya user_id; nanti akan diperkaya dari presence/scores.
       if (widget.hostName.isNotEmpty) {
         upsertPlayer(name: widget.hostName);
       }
@@ -221,17 +223,23 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
   Animation<double> _fa(int i) {
     final s = (i * 0.05).clamp(0.0, 0.6);
     return CurvedAnimation(
-        parent: _enterCtrl,
-        curve: Interval(s, (s + 0.4).clamp(0.0, 1.0), curve: Curves.easeOut));
+      parent: _enterCtrl,
+      curve: Interval(s, (s + 0.4).clamp(0.0, 1.0), curve: Curves.easeOut),
+    );
   }
 
   Animation<Offset> _sa(int i) {
     final s = (i * 0.05).clamp(0.0, 0.6);
-    return Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)
-        .animate(CurvedAnimation(
+    return Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
+      CurvedAnimation(
         parent: _enterCtrl,
-        curve: Interval(s, (s + 0.4).clamp(0.0, 1.0),
-            curve: Curves.easeOutCubic)));
+        curve: Interval(
+          s,
+          (s + 0.4).clamp(0.0, 1.0),
+          curve: Curves.easeOutCubic,
+        ),
+      ),
+    );
   }
 
   @override
@@ -239,151 +247,193 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
     final media = MediaQuery.of(context);
     final compact = media.size.height < 500;
     return Container(
-      height: (media.size.height - media.viewInsets.bottom - media.viewPadding.top) * 0.9,
+      height:
+      (media.size.height - media.viewInsets.bottom - media.viewPadding.top) *
+          0.9,
       decoration: const BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
       ),
-      child: Column(children: [
-        // ── HEADER ──
-        Container(
-          padding: EdgeInsets.fromLTRB(16, compact ? 8 : 16, 16, 0),
-          decoration: BoxDecoration(
-            color: AppTheme.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-            boxShadow: [
-              BoxShadow(
+      child: Column(
+        children: [
+          // ── HEADER ──
+          Container(
+            padding: EdgeInsets.fromLTRB(16, compact ? 8 : 16, 16, 0),
+            decoration: BoxDecoration(
+              color: AppTheme.surface,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(10),
+              ),
+              boxShadow: [
+                BoxShadow(
                   color: AppTheme.shadow.withValues(alpha: 0.05),
                   blurRadius: 10,
-                  offset: const Offset(0, 4))
-            ],
-          ),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            // Handle
-            Center(
-              child: Container(
-                width: 44,
-                height: 5,
-                decoration: BoxDecoration(
-                    color: AppTheme.border,
-                    borderRadius: BorderRadius.circular(3)),
-              ),
-            ),
-            SizedBox(height: compact ? 8 : 20),
-            Row(children: [
-              // Ikon Ruang
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                      colors: [AppTheme.primary, AppTheme.primaryDark],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight),
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                        color: AppTheme.primaryDark.withValues(alpha: 0.4),
-                        blurRadius: 0,
-                        offset: const Offset(0, 3)),
-                    BoxShadow(
-                        color: AppTheme.primary.withValues(alpha: 0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4)),
-                  ],
+                  offset: const Offset(0, 4),
                 ),
-                child: const Center(
-                    child: Text('⛺', style: TextStyle(fontSize: 24))),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Ruang Aktif',
-                          style: TextStyle(
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Handle
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: AppTheme.border,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+                SizedBox(height: compact ? 8 : 20),
+                Row(
+                  children: [
+                    // Ikon Ruang
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [AppTheme.primary, AppTheme.primaryDark],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppTheme.primaryDark.withValues(alpha: 0.4),
+                            blurRadius: 0,
+                            offset: const Offset(0, 3),
+                          ),
+                          BoxShadow(
+                            color: AppTheme.primary.withValues(alpha: 0.3),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Center(
+                        child: UiIcon(UiIcons.ruanganSaya, size: 28),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Ruang Aktif',
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
                               color: AppTheme.primary,
-                              letterSpacing: 0.5)),
-                      Text(widget.roomCode,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          Text(
+                            widget.roomCode,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w900,
                               color: AppTheme.textPrimary,
-                              letterSpacing: 1.5)),
-                    ]),
-              ),
-              // Tombol Tutup
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                      color: AppTheme.surface,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppTheme.border)),
-                  child: const AppIcon(Icons.close_rounded,
-                      size: 20, color: AppTheme.textSecondary),
-                ),
-              ),
-            ]),
-            SizedBox(height: compact ? 8 : 16),
-            // TabBar Custom
-            Container(
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppTheme.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.border),
-              ),
-              padding: const EdgeInsets.all(4),
-              child: TabBar(
-                controller: _tabCtrl,
-                indicator: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: [
-                    BoxShadow(
-                        color: AppTheme.shadow.withValues(alpha: 0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2))
+                              letterSpacing: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Tombol Tutup
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppTheme.surface,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppTheme.border),
+                        ),
+                        child: const AppIcon(
+                          Icons.close_rounded,
+                          size: 20,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-                labelColor: AppTheme.primaryDark,
-                unselectedLabelColor: AppTheme.textSecondary,
-                labelStyle: const TextStyle(
-                    fontSize: 13.5, fontWeight: FontWeight.w800),
-                unselectedLabelStyle: const TextStyle(
-                    fontSize: 13.5, fontWeight: FontWeight.w600),
-                indicatorSize: TabBarIndicatorSize.tab,
-                dividerColor: Colors.transparent,
-                tabs: const [
-                  Tab(child: EmojiText('🎮 Peserta')),
-                  Tab(child: EmojiText('🏆 Papan Skor')),
+                SizedBox(height: compact ? 8 : 16),
+                // TabBar Custom
+                Container(
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppTheme.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.border),
+                  ),
+                  padding: const EdgeInsets.all(4),
+                  child: TabBar(
+                    controller: _tabCtrl,
+                    indicator: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.shadow.withValues(alpha: 0.1),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    labelColor: AppTheme.primaryDark,
+                    unselectedLabelColor: AppTheme.textSecondary,
+                    labelStyle: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    unselectedLabelStyle: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    dividerColor: Colors.transparent,
+                    tabs: const [
+                      Tab(child: EmojiText('🎮 Peserta')),
+                      Tab(child: EmojiText('🏆 Papan Skor')),
+                    ],
+                  ),
+                ),
+                SizedBox(height: compact ? 8 : 16),
+              ],
+            ),
+          ),
+
+          // ── TAB VIEWS ──
+          Expanded(
+            child: _loading
+                ? const Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FoxArt(FoxPose.thinking, size: 68),
+                  SizedBox(height: 10),
+                  TextBanner(
+                    TextBanners.memuat,
+                    width: 185,
+                    label: 'Memuat data ruangan...',
+                  ),
                 ],
               ),
+            )
+                : TabBarView(
+              controller: _tabCtrl,
+              children: [_buildPlayersTab(), _buildScoreTab()],
             ),
-            SizedBox(height: compact ? 8 : 16),
-          ]),
-        ),
-
-        // ── TAB VIEWS ──
-        Expanded(
-          child: _loading
-              ? const Center(
-              child: CircularProgressIndicator(color: AppTheme.primary))
-              : TabBarView(
-            controller: _tabCtrl,
-            children: [
-              _buildPlayersTab(),
-              _buildScoreTab(),
-            ],
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 
@@ -393,7 +443,7 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
   Widget _buildPlayersTab() {
     if (_members.isEmpty) return _buildEmpty('Belum ada pemain bergabung.');
 
-    final sorted = List<Map<String, dynamic>>.from(_members);
+    final sorted = List.from(_members);
     // Prioritaskan Host, lalu Saya, lalu Online, lalu Sisanya
     sorted.sort((a, b) {
       final nameA = a['player_name'] as String;
@@ -409,67 +459,77 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
       return nameA.compareTo(nameB);
     });
 
-    final onlineCount =
-        sorted.where((m) => widget.onlinePlayers.contains(m['player_name'])).length;
+    final onlineCount = sorted
+        .where((m) => widget.onlinePlayers.contains(m['player_name']))
+        .length;
 
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-        child: Row(children: [
-          const EmojiText('👥', style: TextStyle(fontSize: 16)),
-          const SizedBox(width: 8),
-          Text('$onlineCount / ${sorted.length} Online',
-              style: const TextStyle(
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+          child: Row(
+            children: [
+              const EmojiText('👥', style: TextStyle(fontSize: 16)),
+              const SizedBox(width: 8),
+              Text(
+                '$onlineCount / ${sorted.length} Online',
+                style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textSecondary)),
-        ]),
-      ),
-      Expanded(
-        child: ListView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          physics: const BouncingScrollPhysics(),
-          itemCount: sorted.length,
-          itemBuilder: (ctx, i) {
-            final m = sorted[i];
-            final name = m['player_name'] as String;
-            final isHost = name == widget.hostName;
-            final isMe = name == widget.myName;
-            final isOnline = widget.onlinePlayers.contains(name);
-            final userId = m['user_id'] as String? ?? '';
-            final emoji = m['emoji'] as String? ?? widget.initialsForName(name);
-            final role = m['role'] as String? ?? 'player';
-            final status = m['status'] as String? ?? (isOnline ? 'online' : 'left');
-
-            return FadeTransition(
-              opacity: _fa(i),
-              child: SlideTransition(
-                position: _sa(i),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: _PlayerRow(
-                    name: name,
-                    userId: userId,
-                    emoji: emoji,
-                    isHost: isHost,
-                    isMe: isMe,
-                    isOnline: isOnline,
-                    role: role,
-                    status: status,
-                    color: widget.avatarColorForName(name),
-                    onTap: () {
-                      if (userId.isNotEmpty) {
-                        widget.onTapPlayer(name, userId);
-                      }
-                    },
-                  ),
+                  color: AppTheme.textSecondary,
                 ),
               ),
-            );
-          },
+            ],
+          ),
         ),
-      ),
-    ]);
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            physics: const BouncingScrollPhysics(),
+            itemCount: sorted.length,
+            itemBuilder: (ctx, i) {
+              final m = sorted[i];
+              final name = m['player_name'] as String;
+              final isHost = name == widget.hostName;
+              final isMe = name == widget.myName;
+              final isOnline = widget.onlinePlayers.contains(name);
+              final userId = m['user_id'] as String? ?? '';
+              final emoji =
+                  m['emoji'] as String? ?? widget.initialsForName(name);
+              final role = m['role'] as String? ?? 'player';
+              final status =
+                  m['status'] as String? ?? (isOnline ? 'online' : 'left');
+
+              return FadeTransition(
+                opacity: _fa(i),
+                child: SlideTransition(
+                  position: _sa(i),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _PlayerRow(
+                      name: name,
+                      userId: userId,
+                      emoji: emoji,
+                      isHost: isHost,
+                      isMe: isMe,
+                      isOnline: isOnline,
+                      role: role,
+                      status: status,
+                      color: widget.avatarColorForName(name),
+                      onTap: () {
+                        if (userId.isNotEmpty) {
+                          widget.onTapPlayer(name, userId);
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -478,87 +538,108 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
   Widget _buildScoreTab() {
     if (_members.isEmpty) return _buildEmpty('Belum ada poin tercatat.');
 
-    final sorted = List<Map<String, dynamic>>.from(_members);
-    sorted.sort((a, b) =>
-        (b['score'] as int? ?? 0).compareTo(a['score'] as int? ?? 0));
+    final sorted = List.from(_members);
+    sorted.sort(
+          (a, b) => (b['score'] as int? ?? 0).compareTo(a['score'] as int? ?? 0),
+    );
 
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-        child: Row(children: [
-          const EmojiText('⭐', style: TextStyle(fontSize: 16)),
-          const SizedBox(width: 8),
-          const Text('Skor Sesi Ini',
-              style: TextStyle(
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+          child: Row(
+            children: [
+              const EmojiText('⭐', style: TextStyle(fontSize: 16)),
+              const SizedBox(width: 8),
+              const Text(
+                'Skor Sesi Ini',
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textSecondary)),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-                color: AppTheme.warningAmber.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(6)),
-            child: const Text('Top 3 disorot',
-                style: TextStyle(
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppTheme.warningAmber.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Text(
+                  'Top 3 disorot',
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.warningBrown)),
-          ),
-        ]),
-      ),
-      Expanded(
-        child: ListView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          physics: const BouncingScrollPhysics(),
-          itemCount: sorted.length,
-          itemBuilder: (ctx, i) {
-            final m = sorted[i];
-            final name = m['player_name'] as String;
-            final score = m['score'] as int? ?? 0;
-            final isMe = name == widget.myName;
-            final userId = m['user_id'] as String? ?? '';
-            final emoji = m['emoji'] as String? ?? widget.initialsForName(name);
-
-            return FadeTransition(
-              opacity: _fa(i),
-              child: SlideTransition(
-                position: _sa(i),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: _ScoreRow(
-                    rank: i + 1,
-                    name: name,
-                    score: score,
-                    userId: userId,
-                    emoji: emoji,
-                    isMe: isMe,
-                    color: widget.avatarColorForName(name),
-                    onTap: () {
-                      if (userId.isNotEmpty) {
-                        widget.onTapPlayer(name, userId);
-                      }
-                    },
+                    color: AppTheme.warningBrown,
                   ),
                 ),
               ),
-            );
-          },
+            ],
+          ),
         ),
-      ),
-    ]);
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            physics: const BouncingScrollPhysics(),
+            itemCount: sorted.length,
+            itemBuilder: (ctx, i) {
+              final m = sorted[i];
+              final name = m['player_name'] as String;
+              final score = m['score'] as int? ?? 0;
+              final isMe = name == widget.myName;
+              final userId = m['user_id'] as String? ?? '';
+              final emoji =
+                  m['emoji'] as String? ?? widget.initialsForName(name);
+
+              return FadeTransition(
+                opacity: _fa(i),
+                child: SlideTransition(
+                  position: _sa(i),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _ScoreRow(
+                      rank: i + 1,
+                      name: name,
+                      score: score,
+                      userId: userId,
+                      emoji: emoji,
+                      isMe: isMe,
+                      color: widget.avatarColorForName(name),
+                      onTap: () {
+                        if (userId.isNotEmpty) {
+                          widget.onTapPlayer(name, userId);
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildEmpty(String msg) => Center(
-    child: Column(mainAxisSize: MainAxisSize.min, children: [
-      const Text('👻', style: TextStyle(fontSize: 48)),
-      const SizedBox(height: 16),
-      EmojiText(msg,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const FoxArt(FoxPose.thinking, size: 74),
+        const SizedBox(height: 10),
+        TextBanner(TextBanners.kosong, width: 180, label: msg),
+        const SizedBox(height: 6),
+        EmojiText(
+          msg,
           style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textHint)),
-    ]),
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AppTheme.textHint,
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -603,9 +684,13 @@ class _PlayerRowState extends State<_PlayerRow>
   void initState() {
     super.initState();
     _pressCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 100));
-    _scaleAnim = Tween<double>(begin: 1.0, end: 0.95)
-        .animate(CurvedAnimation(parent: _pressCtrl, curve: Curves.easeOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 100),
+    );
+    _scaleAnim = Tween<double>(
+      begin: 1.0,
+      end: 0.95,
+    ).animate(CurvedAnimation(parent: _pressCtrl, curve: Curves.easeOut));
   }
 
   @override
@@ -617,8 +702,9 @@ class _PlayerRowState extends State<_PlayerRow>
   @override
   Widget build(BuildContext context) {
     final dark = HSLColor.fromColor(widget.color)
-        .withLightness((HSLColor.fromColor(widget.color).lightness - 0.15)
-        .clamp(0.0, 1.0))
+        .withLightness(
+      (HSLColor.fromColor(widget.color).lightness - 0.15).clamp(0.0, 1.0),
+    )
         .toColor();
 
     return GestureDetector(
@@ -633,118 +719,165 @@ class _PlayerRowState extends State<_PlayerRow>
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: widget.isMe ? widget.color.withValues(alpha: 0.05) : Colors.white,
+            color: widget.isMe
+                ? widget.color.withValues(alpha: 0.05)
+                : Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-                color: widget.isMe
-                    ? widget.color.withValues(alpha: 0.3)
-                    : AppTheme.border,
-                width: widget.isMe ? 1.5 : 1.0),
+              color: widget.isMe
+                  ? widget.color.withValues(alpha: 0.3)
+                  : AppTheme.border,
+              width: widget.isMe ? 1.5 : 1.0,
+            ),
             boxShadow: [
               BoxShadow(
-                  color: AppTheme.shadow.withValues(alpha: 0.03),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3)),
+                color: AppTheme.shadow.withValues(alpha: 0.03),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
               if (widget.isMe)
                 BoxShadow(
-                    color: widget.color.withValues(alpha: 0.1),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4)),
+                  color: widget.color.withValues(alpha: 0.1),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
             ],
           ),
-          child: Row(children: [
-            // Avatar
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [
-                  widget.color.withValues(alpha: 0.2),
-                  widget.color.withValues(alpha: 0.05)
-                ], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                shape: BoxShape.circle,
-                border: Border.all(
-                    color: widget.color.withValues(alpha: 0.3), width: 1.5),
+          child: Row(
+            children: [
+              // Avatar
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      widget.color.withValues(alpha: 0.2),
+                      widget.color.withValues(alpha: 0.05),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: widget.color.withValues(alpha: 0.3),
+                    width: 1.5,
+                  ),
+                ),
+                child: Center(child: EmojiArt(widget.emoji, size: 22)),
               ),
-              child: Center(
-                  child:
-                  EmojiText(widget.emoji, style: const TextStyle(fontSize: 22))),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: [
-                      Flexible(
-                        child: Text(widget.name,
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            widget.name,
                             style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                color: widget.isMe
-                                    ? widget.color
-                                    : AppTheme.textPrimary),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: widget.isMe
+                                  ? widget.color
+                                  : AppTheme.textPrimary,
+                            ),
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
-                      ),
-                      if (widget.isMe) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                              color: widget.color.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(6)),
-                          child: Text('Kamu',
-                              style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w800,
-                                  color: dark)),
-                        ),
-                      ],
-                      if (widget.role == 'spectator') ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppTheme.textMuted.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(6),
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          child: const Text('SPECTATOR 👁',
-                              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: AppTheme.textSecondary)),
                         ),
-                      ],
-                      if (widget.isHost) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                  colors: [AppTheme.primary, AppTheme.primaryDark]),
-                              borderRadius: BorderRadius.circular(6)),
-                          child: const EmojiText('HOST 👑',
+                        if (widget.isMe) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: widget.color.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              'Kamu',
                               style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white)),
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                color: dark,
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (widget.role == 'spectator') ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.textMuted.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              'SPECTATOR 👁',
+                              style: TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w900,
+                                color: AppTheme.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (widget.isHost) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [
+                                  AppTheme.primary,
+                                  AppTheme.primaryDark,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const EmojiText(
+                              'HOST 👑',
+                              style: TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        _PulsingDot(isOnline: widget.isOnline),
+                        const SizedBox(width: 6),
+                        PlayerStatusChip(
+                          status: widget.isOnline ? widget.status : 'left',
+                          compact: true,
                         ),
                       ],
-                    ]),
-                    const SizedBox(height: 4),
-                    Row(children: [
-                      _PulsingDot(isOnline: widget.isOnline),
-                      const SizedBox(width: 6),
-                      PlayerStatusChip(
-                        status: widget.isOnline ? widget.status : 'left',
-                        compact: true,
-                      ),
-                    ]),
-                  ]),
-            ),
-            const AppIcon(Icons.chevron_right_rounded,
-                color: AppTheme.border, size: 24),
-          ]),
+                    ),
+                  ],
+                ),
+              ),
+              const AppIcon(
+                Icons.chevron_right_rounded,
+                color: AppTheme.border,
+                size: 24,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -788,9 +921,13 @@ class _ScoreRowState extends State<_ScoreRow>
   void initState() {
     super.initState();
     _pressCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 100));
-    _scaleAnim = Tween<double>(begin: 1.0, end: 0.95)
-        .animate(CurvedAnimation(parent: _pressCtrl, curve: Curves.easeOut));
+      vsync: this,
+      duration: const Duration(milliseconds: 100),
+    );
+    _scaleAnim = Tween<double>(
+      begin: 1.0,
+      end: 0.95,
+    ).animate(CurvedAnimation(parent: _pressCtrl, curve: Curves.easeOut));
   }
 
   @override
@@ -837,111 +974,145 @@ class _ScoreRowState extends State<_ScoreRow>
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
-            color: widget.isMe ? widget.color.withValues(alpha: 0.05) : Colors.white,
+            color: widget.isMe
+                ? widget.color.withValues(alpha: 0.05)
+                : Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-                color: isTop3
-                    ? rankBorder.withValues(alpha: 0.5)
-                    : (widget.isMe ? widget.color.withValues(alpha: 0.3) : AppTheme.border),
-                width: isTop3 ? 1.5 : 1.0),
+              color: isTop3
+                  ? rankBorder.withValues(alpha: 0.5)
+                  : (widget.isMe
+                  ? widget.color.withValues(alpha: 0.3)
+                  : AppTheme.border),
+              width: isTop3 ? 1.5 : 1.0,
+            ),
             boxShadow: [
               if (isTop3)
                 BoxShadow(
-                    color: rankBorder.withValues(alpha: 0.15),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3))
+                  color: rankBorder.withValues(alpha: 0.15),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                )
               else
                 BoxShadow(
-                    color: AppTheme.shadow.withValues(alpha: 0.03),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2)),
+                  color: AppTheme.shadow.withValues(alpha: 0.03),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
             ],
           ),
-          child: Row(children: [
-            // Rank Badge
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
+          child: Row(
+            children: [
+              // Rank Badge
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
                   color: rankBg,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: rankBorder.withValues(alpha: 0.5))),
-              child: Center(
-                child: widget.rank == 1
-                    ? const UiIcon(UiIcons.mahkota, size: 22)
-                    : Text('#${widget.rank}',
+                  border: Border.all(color: rankBorder.withValues(alpha: 0.5)),
+                ),
+                child: Center(
+                  child: widget.rank == 1
+                      ? const UiIcon(UiIcons.mahkota, size: 22)
+                      : Text(
+                    '#${widget.rank}',
                     style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        color: rankText)),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      color: rankText,
+                    ),
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            // Avatar
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: widget.color.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-                border: Border.all(
-                    color: widget.color.withValues(alpha: 0.3), width: 1),
+              const SizedBox(width: 12),
+              // Avatar
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: widget.color.withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: widget.color.withValues(alpha: 0.3),
+                    width: 1,
+                  ),
+                ),
+                child: Center(child: EmojiArt(widget.emoji, size: 20)),
               ),
-              child: Center(
-                  child:
-                  EmojiText(widget.emoji, style: const TextStyle(fontSize: 20))),
-            ),
-            const SizedBox(width: 12),
-            // Nama
-            Expanded(
-              child: Column(
+              const SizedBox(width: 12),
+              // Nama
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: [
-                      Flexible(
-                        child: Text(widget.name,
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            widget.name,
                             style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: widget.isMe
-                                    ? widget.color
-                                    : AppTheme.textPrimary),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: widget.isMe
+                                  ? widget.color
+                                  : AppTheme.textPrimary,
+                            ),
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
-                      ),
-                      if (widget.isMe) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                              color: widget.color.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(6)),
-                          child: Text('Kamu',
-                              style: TextStyle(
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: widget.color)),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
+                        if (widget.isMe) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: widget.color.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              'Kamu',
+                              style: TextStyle(
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.w800,
+                                color: widget.color,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
-                    ]),
-                  ]),
-            ),
-            // Skor
-            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text('${widget.score}',
-                  style: TextStyle(
+                    ),
+                  ],
+                ),
+              ),
+              // Skor
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${widget.score}',
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
                       color: isTop3 ? rankText : AppTheme.textPrimary,
-                      letterSpacing: -0.5)),
-              const Text('pts',
-                  style: TextStyle(
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const Text(
+                    'pts',
+                    style: TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textHint)),
-            ]),
-          ]),
+                      color: AppTheme.textHint,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -967,7 +1138,9 @@ class _PulsingDotState extends State<_PulsingDot>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1200));
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
     if (widget.isOnline) {
       _ctrl.repeat(reverse: true);
     }
@@ -1012,9 +1185,10 @@ class _PulsingDotState extends State<_PulsingDot>
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-                color: color.withValues(alpha: 0.6 * _ctrl.value),
-                blurRadius: 6 * _ctrl.value,
-                spreadRadius: 2 * _ctrl.value)
+              color: color.withValues(alpha: 0.6 * _ctrl.value),
+              blurRadius: 6 * _ctrl.value,
+              spreadRadius: 2 * _ctrl.value,
+            ),
           ],
         ),
       ),
