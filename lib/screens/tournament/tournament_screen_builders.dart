@@ -70,7 +70,7 @@ class _WaitingHeaderState extends State<WaitingHeader>
                 gradient: RadialGradient(colors: [_kYellow, _kYellDk]),
                 shape: BoxShape.circle),
             child: const Center(
-                child: Text('🏆', style: TextStyle(fontSize: 32)))),
+                child: EmojiText('🏆', style: TextStyle(fontSize: 32)))),
       ),
       const SizedBox(height: 8),
       const Text('ARENA TURNAMEN',
@@ -113,7 +113,7 @@ class InfoCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: _kYellow.withValues(alpha: 0.25))),
         child: Row(children: [
-          Text(category.isNotEmpty ? category.split(' ').first : '❓',
+          EmojiText(category.isNotEmpty ? category.split(' ').first : '❓',
               style: const TextStyle(fontSize: 20)),
           const SizedBox(width: 9),
           Expanded(child: Text(
@@ -184,7 +184,7 @@ class PlayersCard extends StatelessWidget {
           border: Border.all(color: Colors.white.withValues(alpha: 0.08))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Text('👥', style: TextStyle(fontSize: 14)),
+          const EmojiText('👥', style: TextStyle(fontSize: 14)),
           const SizedBox(width: 6),
           const Text('Peserta', style: TextStyle(fontSize: 12,
               fontWeight: FontWeight.w800, color: Colors.white)),
@@ -306,7 +306,7 @@ class ActionBar extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (isHost && !canStart)
           Padding(padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
+              child: EmojiText(
                   totalCount < 2
                       ? '⚠️ Butuh minimal 2 pemain untuk mulai'
                       : '⏳ Menunggu semua siap ($readyCount/$totalCount)',
@@ -384,7 +384,7 @@ class _PillBtnState extends State<PillBtn>
                   color: widget.colors.first.withValues(alpha: 0.50),
                   blurRadius: 0, offset: const Offset(0, 3.5))]
                   : null),
-          child: Center(child: Text(widget.label,
+          child: Center(child: EmojiText(widget.label,
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800,
                   color: widget.textColor ?? Colors.white))),
         ),
@@ -407,7 +407,7 @@ class WaitingChip extends StatelessWidget {
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color.withValues(alpha: 0.35))),
-    child: Text(label, style: TextStyle(fontSize: 10,
+    child: EmojiText(label, style: TextStyle(fontSize: 10,
         fontWeight: FontWeight.w700, color: color)),
   );
 }
@@ -509,7 +509,7 @@ class ProgressBanner extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: [BoxShadow(color: _kYellDk.withValues(alpha: 0.5),
                       blurRadius: 0, offset: const Offset(0, 2))]),
-              child: const Text('🏆 TURNAMEN',
+              child: const EmojiText('🏆 TURNAMEN',
                   style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900,
                       color: Colors.white, letterSpacing: 0.8))),
           const SizedBox(width: 10),
@@ -749,7 +749,7 @@ class TournamentBtn extends StatelessWidget {
             borderRadius: BorderRadius.circular(11),
             border: Border.all(color: ac.withValues(alpha: 0.25))),
         child: Center(child: emoji != null
-            ? Text(emoji!, style: const TextStyle(fontSize: 18))
+            ? EmojiText(emoji!, style: const TextStyle(fontSize: 18))
             : AppIcon(icon, size: 18,
             color: iconColor ?? Colors.white.withValues(alpha: 0.75))),
       ),
@@ -775,7 +775,7 @@ class TimerChip extends StatelessWidget {
           color: col.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: col.withValues(alpha: 0.45))),
-      child: Text('⏱ $seconds', style: TextStyle(fontSize: 13,
+      child: EmojiText('⏱ $seconds', style: TextStyle(fontSize: 13,
           fontWeight: FontWeight.w900, color: col)),
     );
   }

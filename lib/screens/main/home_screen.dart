@@ -353,7 +353,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Center(
-                  child: Text('🔒', style: TextStyle(fontSize: 18)),
+                  child: EmojiText('🔒', style: TextStyle(fontSize: 18)),
                 ),
               ),
               const SizedBox(width: 10),
@@ -581,7 +581,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _snack(String msg) => ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(msg, style: const TextStyle(fontWeight: FontWeight.w600)),
+      content: EmojiText(msg, style: const TextStyle(fontWeight: FontWeight.w600)),
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppTheme.primaryDark,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

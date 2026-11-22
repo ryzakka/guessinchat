@@ -496,7 +496,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
   void _showSnack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(msg, style: WD.typed(size: 13, color: WD.paperLight)),
+        content: EmojiText(msg, style: WD.typed(size: 13, color: WD.paperLight)),
         behavior: SnackBarBehavior.floating,
         backgroundColor: WD.wood,
         shape: RoundedRectangleBorder(
@@ -905,7 +905,7 @@ class _GradientButtonState extends State<_GradientButton> {
               ),
             ),
             Center(
-              child: Text(
+              child: EmojiText(
                 widget.label,
                 style: const TextStyle(
                   fontWeight: FontWeight.w900,

@@ -707,20 +707,20 @@ class _SheetHeader extends StatelessWidget {
                 ),
               ),
             ),
-            Center(child: Text(emoji, style: const TextStyle(fontSize: 24))),
+            Center(child: EmojiText(emoji, style: const TextStyle(fontSize: 24))),
           ]),
         ),
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title,
+            EmojiText(title,
                 style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w900,
                     color: AppTheme.textPrimary,
                     letterSpacing: -0.5)),
             const SizedBox(height: 2),
-            Text(subtitle,
+            EmojiText(subtitle,
                 style: const TextStyle(
                     fontSize: 12.5,
                     color: AppTheme.textHint,
@@ -750,7 +750,7 @@ class _SectionHeader extends StatelessWidget {
         size: 20,
       ),
       const SizedBox(width: 6),
-      Text(label,
+      EmojiText(label,
           style: const TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w900,
@@ -853,7 +853,7 @@ class _CategoryChipState extends State<_CategoryChip>
               ),
             ],
           ),
-          child: Text(
+          child: EmojiText(
             widget.label,
             style: TextStyle(
               fontSize: 12.5,
@@ -963,7 +963,7 @@ class _DifficultyTileState extends State<_DifficultyTile>
           child: Column(children: [
             DifficultyArt(widget.label, width: 56),
             const SizedBox(height: 4),
-            Text(
+            EmojiText(
               widget.label,
               style: TextStyle(
                 fontSize: 11.5,
@@ -1221,7 +1221,7 @@ class _CustomInput extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 12),
           child:
-          Text(prefix, style: const TextStyle(fontSize: 16)),
+          EmojiText(prefix, style: const TextStyle(fontSize: 16)),
         ),
         Expanded(
           child: TextField(
@@ -1301,7 +1301,7 @@ class _TournamentSummary extends StatelessWidget {
         ),
       ),
       child: Row(children: [
-        const Text('📋', style: TextStyle(fontSize: 18)),
+        const EmojiText('📋', style: TextStyle(fontSize: 18)),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

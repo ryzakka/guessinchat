@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../shared/quiz_controller.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ── Warna tema ────────────────────────────────────────────────
 const _kRed     = Color(0xFFDC2626);
@@ -253,7 +254,7 @@ on State<T>, QuizControllerMixin<T> {
             const SizedBox(height: 14),
             const Padding(padding: EdgeInsets.symmetric(horizontal: 20),
                 child: Row(children: [
-                  Text('🏆', style: TextStyle(fontSize: 20)),
+                  EmojiText('🏆', style: TextStyle(fontSize: 20)),
                   SizedBox(width: 8),
                   Text('Info Turnamen Berikutnya',
                       style: TextStyle(fontSize: 16,
@@ -364,7 +365,7 @@ on State<T>, QuizControllerMixin<T> {
                         boxShadow: [BoxShadow(
                             color: _kYellDk.withValues(alpha: 0.6),
                             blurRadius: 0, offset: const Offset(0, 4))]),
-                    child: const Center(child: Text('✅ Simpan',
+                    child: const Center(child: EmojiText('✅ Simpan',
                         style: TextStyle(fontSize: 15,
                             fontWeight: FontWeight.w800, color: Colors.white))),
                   ),

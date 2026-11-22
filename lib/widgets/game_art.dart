@@ -509,10 +509,9 @@ class TextBanner extends StatelessWidget {
 // ═══════════════════════════════════════════════════════════════
 
 abstract class EmojiAssets {
-  static const map = {
+  static const _base = {
     '🎲': UiIcons.dadu,
     '🎮': UiIcons.stik,
-    '🕹️': UiIcons.stik2,
     '🕹': UiIcons.stik2,
     '🏆': UiIcons.piala,
     '👑': UiIcons.mahkota,
@@ -521,24 +520,90 @@ abstract class EmojiAssets {
     '🔒': UiIcons.gembokKunci,
     '🔓': UiIcons.gembokBuka,
     '🏅': UiIcons.medali,
-    '🥇': UiIcons.medali,
+    '🎖': UiIcons.medali,
     '⭐': UiIcons.bintang,
     '🌟': UiIcons.bintang,
+    '★': UiIcons.bintang,
     '✨': UiIcons.bintangAi,
+    '💫': UiIcons.bintangAi,
     '🧠': UiIcons.bintangAi,
     '🚪': UiIcons.keluar,
-    '⚙️': UiIcons.pengaturan,
+    '⚙': UiIcons.pengaturan,
     '📊': UiIcons.statistik,
+    '📈': UiIcons.statistik,
+    '📉': UiIcons.statistik,
     '🌍': UiIcons.global,
     '🌏': UiIcons.global,
-    '⏱️': UiIcons.jam,
+    '🌐': UiIcons.global,
+    '⏱': UiIcons.jam,
     '⏰': UiIcons.jam,
-    '🗂️': UiIcons.kategori,
+    '⏳': UiIcons.jam,
+    '🗂': UiIcons.kategori,
     '📝': UiIcons.soal,
+    '📋': UiIcons.soal,
     '❓': UiIcons.soal,
     '🏠': UiIcons.home,
     '🧭': UiIcons.eksplor,
+    '✅': UiIcons.benar,
+    '✓': UiIcons.centang,
+    '❌': UiIcons.salah,
+    '✗': UiIcons.silang,
+    '✕': UiIcons.silang,
+    '👥': UiIcons.pemainAktif,
+    '🟢': UiIcons.online,
+    '💤': UiIcons.tidur,
+    '🔄': UiIcons.refresh,
+    '🔁': UiIcons.refresh,
+    '📨': UiIcons.kirim,
+    '🧑‍💻': UiIcons.profil,
+    '👤': UiIcons.profil,
+    '🙂': UiIcons.profil,
+    '🏁': UiIcons.peringkat,
   };
+
+  /// Kunci dengan dan tanpa variation selector (U+FE0F), terpanjang dulu.
+  static final Map<String, String> map = () {
+    final m = <String, String>{};
+    _base.forEach((k, v) {
+      m[k] = v;
+      m['$k\uFE0F'] = v;
+    });
+    return m;
+  }();
+
+  static final List<String> _keys = (map.keys.toList()
+    ..sort((a, b) => b.length.compareTo(a.length)));
+
+  static bool hasAny(String s) => _keys.any(s.contains);
+
+  /// Pecah teks menjadi potongan: String biasa atau path aset.
+  static List<Object> split(String s) {
+    final out = <Object>[];
+    final buf = StringBuffer();
+    var i = 0;
+    while (i < s.length) {
+      String? hit;
+      for (final k in _keys) {
+        if (s.startsWith(k, i)) {
+          hit = k;
+          break;
+        }
+      }
+      if (hit == null) {
+        buf.write(s[i]);
+        i++;
+      } else {
+        if (buf.isNotEmpty) {
+          out.add(buf.toString());
+          buf.clear();
+        }
+        out.add(map[hit]!);
+        i += hit.length;
+      }
+    }
+    if (buf.isNotEmpty) out.add(buf.toString());
+    return out;
+  }
 }
 
 class EmojiArt extends StatelessWidget {
@@ -553,5 +618,61 @@ class EmojiArt extends StatelessWidget {
       return Text(emoji, style: style ?? TextStyle(fontSize: size, height: 1));
     }
     return UiIcon(asset, size: size * 1.15);
+  }
+}
+
+/// Seperti [Text], tetapi emoji yang punya aset diganti gambar secara inline.
+class EmojiText extends StatelessWidget {
+  const EmojiText(
+    this.data, {
+    super.key,
+    this.style,
+    this.maxLines,
+    this.overflow,
+    this.textAlign,
+    this.softWrap,
+  });
+  final String data;
+  final TextStyle? style;
+  final int? maxLines;
+  final TextOverflow? overflow;
+  final TextAlign? textAlign;
+  final bool? softWrap;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!EmojiAssets.hasAny(data)) {
+      return Text(data,
+          style: style,
+          maxLines: maxLines,
+          overflow: overflow,
+          textAlign: textAlign,
+          softWrap: softWrap);
+    }
+    final base = DefaultTextStyle.of(context).style.merge(style);
+    final size = (base.fontSize ?? 14) * 1.2;
+    final parts = EmojiAssets.split(data);
+    final spans = <InlineSpan>[
+      for (final p in parts)
+        if (p is String)
+          TextSpan(text: p)
+        else
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 1),
+              child: UiIcon(p as String, size: size),
+            ),
+          ),
+    ];
+    return Text.rich(
+      TextSpan(children: spans),
+      style: style,
+      maxLines: maxLines,
+      overflow: overflow,
+      textAlign: textAlign,
+      softWrap: softWrap,
+      semanticsLabel: data,
+    );
   }
 }

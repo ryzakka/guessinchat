@@ -1481,7 +1481,7 @@ class _TierPicker extends StatelessWidget {
                       children: [
                         RankArt(lv.title, size: 26),
                         if (mine)
-                          const Text(' ★', style: TextStyle(fontSize: 14)),
+                          const EmojiText(' ★', style: TextStyle(fontSize: 14)),
                       ],
                     ),
                     Text(

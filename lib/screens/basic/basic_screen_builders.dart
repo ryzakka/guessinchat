@@ -307,7 +307,7 @@ extension BasicScreenBuilders on BasicChatScreenState {
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: AppTheme.primary.withValues(alpha: 0.15)),
                   ),
-                  child: const Text('Mulai obrolan atau tekan 🎯 untuk kuis!',
+                  child: const EmojiText('Mulai obrolan atau tekan 🎯 untuk kuis!',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: AppTheme.primaryDark,
                           fontWeight: FontWeight.w600)),
@@ -535,7 +535,7 @@ class _LiveQuizBannerState extends State<_LiveQuizBanner>
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text('⚡ Kuis sedang berlangsung!',
+            child: EmojiText('⚡ Kuis sedang berlangsung!',
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700,
                     color: dark, letterSpacing: 0.1)),
           ),
@@ -607,7 +607,7 @@ class _WaitingForPlayersState extends State<_WaitingForPlayers>
             style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600,
                 color: _darken(widget.accent).withValues(alpha: 0.75))),
         const Spacer(),
-        const Text('✅', style: TextStyle(fontSize: 16)),
+        const EmojiText('✅', style: TextStyle(fontSize: 16)),
       ]),
     );
   }
@@ -652,7 +652,7 @@ class _GlossyIcon extends StatelessWidget {
             ),
           ),
         ),
-        Center(child: Text(emoji, style: TextStyle(fontSize: size * 0.44))),
+        Center(child: EmojiText(emoji, style: TextStyle(fontSize: size * 0.44))),
       ]),
     );
   }
@@ -760,7 +760,7 @@ class _HostBadge extends StatelessWidget {
       ],
     ),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
-      const Text('👑', style: TextStyle(fontSize: 9)),
+      const EmojiText('👑', style: TextStyle(fontSize: 9)),
       const SizedBox(width: 3),
       Text(name,
           style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800,
@@ -935,7 +935,7 @@ class _SpinningLoaderState extends State<_SpinningLoader>
           shape: BoxShape.circle,
           border: Border.all(color: AppTheme.primary.withValues(alpha: 0.2), width: 2),
         ),
-        child: const Center(child: Text('⚡', style: TextStyle(fontSize: 26))),
+        child: const Center(child: EmojiText('⚡', style: TextStyle(fontSize: 26))),
       ),
     );
   }
@@ -987,7 +987,7 @@ class _FloatingEmptyStateState extends State<_FloatingEmptyState>
                 blurRadius: 24, spreadRadius: 4)
           ],
         ),
-        child: const Center(child: Text('🎮', style: TextStyle(fontSize: 42))),
+        child: const Center(child: EmojiText('🎮', style: TextStyle(fontSize: 42))),
       ),
     );
   }
@@ -1024,6 +1024,6 @@ class _PulsingEmojiState extends State<_PulsingEmoji>
   @override
   Widget build(BuildContext context) => ScaleTransition(
     scale: _scale,
-    child: Text(widget.emoji, style: TextStyle(fontSize: widget.size)),
+    child: EmojiText(widget.emoji, style: TextStyle(fontSize: widget.size)),
   );
 }

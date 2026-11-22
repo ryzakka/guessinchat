@@ -229,7 +229,7 @@ class _RoomDetailSheetState extends State<RoomDetailSheet>
     HapticFeedback.lightImpact();
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Row(children: [
-        const Text('📋', style: TextStyle(fontSize: 15)),
+        const EmojiText('📋', style: TextStyle(fontSize: 15)),
         const SizedBox(width: 8),
         Text('Kode arena ${room.code} disalin!',
             style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -480,7 +480,7 @@ class _Banner extends StatelessWidget {
                       border: Border.all(color: Colors.white, width: 1.5),
                     ),
                     child: const Center(
-                        child: Text('🏆', style: TextStyle(fontSize: 9))),
+                        child: EmojiText('🏆', style: TextStyle(fontSize: 9))),
                   ),
                 ),
             ]),
@@ -622,7 +622,7 @@ class _StatTile extends StatelessWidget {
       border: Border.all(color: WD.edge, width: 1.2),
     ),
     child: Row(children: [
-      Text(emoji, style: const TextStyle(fontSize: 18)),
+      EmojiText(emoji, style: const TextStyle(fontSize: 18)),
       const SizedBox(width: 8),
       Expanded(child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -632,7 +632,7 @@ class _StatTile extends StatelessWidget {
               style: WD.heading(size: 17, color: valueColor,
                   weight: FontWeight.w800).copyWith(height: 1.1),
               maxLines: 1, overflow: TextOverflow.ellipsis),
-          Text(label,
+          EmojiText(label,
               style: WD.typed(size: 10, color: AppTheme.textHint)),
         ],
       )),
@@ -863,7 +863,7 @@ class _TournamentStrip extends StatelessWidget {
                 borderRadius: BorderRadius.circular(3),
               ),
               child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                Text('🏆', style: TextStyle(fontSize: 10)),
+                EmojiText('🏆', style: TextStyle(fontSize: 10)),
                 SizedBox(width: 4),
                 Text('TURNAMEN',
                     style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900,
@@ -980,7 +980,7 @@ class _TrnTile extends StatelessWidget {
       border: Border.all(color: accent.withValues(alpha: 0.20)),
     ),
     child: Row(children: [
-      Text(emoji, style: const TextStyle(fontSize: 16)),
+      EmojiText(emoji, style: const TextStyle(fontSize: 16)),
       const SizedBox(width: 7),
       Expanded(child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -989,7 +989,7 @@ class _TrnTile extends StatelessWidget {
           Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800,
                   color: dark)),
-          Text(label,
+          EmojiText(label,
               style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600,
                   color: accent.withValues(alpha: 0.70))),
         ],
@@ -1084,7 +1084,7 @@ class _Chip extends StatelessWidget {
           AppIcon(icon, size: 11, color: fg),
           const SizedBox(width: 3),
         ],
-        Text(label,
+        EmojiText(label,
             style: WD.heading(size: 14, color: fg, weight: FontWeight.w700)),
         if (trailing != null) ...[
           const SizedBox(width: 3),
@@ -1284,7 +1284,7 @@ class _EnterButtonState extends State<_EnterButton>
                   color: enabled ? WD.text : AppTheme.disabledText),
               const SizedBox(width: 8),
               Flexible(
-                child: Text(widget.label,
+                child: EmojiText(widget.label,
                     overflow: TextOverflow.ellipsis,
                     style: WD.heading(
                         size: 20,

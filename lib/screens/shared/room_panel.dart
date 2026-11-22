@@ -361,8 +361,8 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
                 indicatorSize: TabBarIndicatorSize.tab,
                 dividerColor: Colors.transparent,
                 tabs: const [
-                  Tab(text: '🎮 Peserta'),
-                  Tab(text: '🏆 Papan Skor'),
+                  Tab(child: EmojiText('🎮 Peserta')),
+                  Tab(child: EmojiText('🏆 Papan Skor')),
                 ],
               ),
             ),
@@ -416,7 +416,7 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
         child: Row(children: [
-          const Text('👥', style: TextStyle(fontSize: 16)),
+          const EmojiText('👥', style: TextStyle(fontSize: 16)),
           const SizedBox(width: 8),
           Text('$onlineCount / ${sorted.length} Online',
               style: const TextStyle(
@@ -486,7 +486,7 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
         child: Row(children: [
-          const Text('⭐', style: TextStyle(fontSize: 16)),
+          const EmojiText('⭐', style: TextStyle(fontSize: 16)),
           const SizedBox(width: 8),
           const Text('Skor Sesi Ini',
               style: TextStyle(
@@ -553,7 +553,7 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
     child: Column(mainAxisSize: MainAxisSize.min, children: [
       const Text('👻', style: TextStyle(fontSize: 48)),
       const SizedBox(height: 16),
-      Text(msg,
+      EmojiText(msg,
           style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -668,7 +668,7 @@ class _PlayerRowState extends State<_PlayerRow>
               ),
               child: Center(
                   child:
-                  Text(widget.emoji, style: const TextStyle(fontSize: 22))),
+                  EmojiText(widget.emoji, style: const TextStyle(fontSize: 22))),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -723,7 +723,7 @@ class _PlayerRowState extends State<_PlayerRow>
                               gradient: const LinearGradient(
                                   colors: [AppTheme.primary, AppTheme.primaryDark]),
                               borderRadius: BorderRadius.circular(6)),
-                          child: const Text('HOST 👑',
+                          child: const EmojiText('HOST 👑',
                               style: TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w900,
@@ -889,7 +889,7 @@ class _ScoreRowState extends State<_ScoreRow>
               ),
               child: Center(
                   child:
-                  Text(widget.emoji, style: const TextStyle(fontSize: 20))),
+                  EmojiText(widget.emoji, style: const TextStyle(fontSize: 20))),
             ),
             const SizedBox(width: 12),
             // Nama

@@ -206,7 +206,7 @@ class QuizSheet extends StatelessWidget {
                                     letterSpacing: -0.5,
                                   ),
                                 ),
-                                Text(
+                                EmojiText(
                                   subtitle,
                                   style: const TextStyle(
                                     fontSize: 13,
@@ -341,7 +341,7 @@ class QuizSheet extends StatelessWidget {
                                   letterSpacing: -0.3,
                                 ),
                               ),
-                              Text(
+                              EmojiText(
                                 subtitle,
                                 style: const TextStyle(
                                   fontSize: 12,
@@ -476,7 +476,7 @@ class _SChip extends StatelessWidget {
           ),
         ],
       ),
-      child: Text(
+      child: EmojiText(
         label,
         style: TextStyle(
           fontSize: 13,
@@ -548,7 +548,7 @@ class _SDiffCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 24)),
+          EmojiText(emoji, style: const TextStyle(fontSize: 24)),
           const SizedBox(height: 4),
           Text(
             text,

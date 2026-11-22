@@ -235,7 +235,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
 
   void _snack(String msg) => ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(msg, style: const TextStyle(fontWeight: FontWeight.w600)),
+      content: EmojiText(msg, style: const TextStyle(fontWeight: FontWeight.w600)),
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppTheme.primaryDark,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
@@ -390,7 +390,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
           ],
           Row(
             children: [
-              Text('🏠', style: TextStyle(fontSize: isDesktop ? 28 : 22)),
+              EmojiText('🏠', style: TextStyle(fontSize: isDesktop ? 28 : 22)),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -933,7 +933,7 @@ class _TypeCardState extends State<_TypeCard>
                       color: Colors.white,
                       border: Border.all(color: accent, width: 2),
                     ),
-                    child: Text(widget.emoji,
+                    child: EmojiText(widget.emoji,
                         style: const TextStyle(fontSize: 26)),
                   ),
                   const SizedBox(width: 12),
@@ -941,14 +941,14 @@ class _TypeCardState extends State<_TypeCard>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        EmojiText(
                           widget.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: WD.heading(
                               size: 24, weight: FontWeight.w800),
                         ),
-                        Text(
+                        EmojiText(
                           widget.subtitle,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -1099,7 +1099,7 @@ class _DetailHeader extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(3),
                   ),
-                  child: Text(
+                  child: EmojiText(
                     isTournament ? '🏆 Turnamen' : '💬 Biasa',
                     style: WD.heading(
                       size: 14,
@@ -1123,7 +1123,7 @@ class _DetailHeader extends StatelessWidget {
                   ),
                 ),
                 child: Center(
-                  child: Text(icon, style: const TextStyle(fontSize: 20)),
+                  child: EmojiText(icon, style: const TextStyle(fontSize: 20)),
                 ),
               ),
             ],
@@ -1216,7 +1216,7 @@ class _PreviewCard extends StatelessWidget {
                 ),
               ],
             ),
-            child: Text(icon, style: const TextStyle(fontSize: 28)),
+            child: EmojiText(icon, style: const TextStyle(fontSize: 28)),
           ),
           const SizedBox(width: 13),
           Expanded(
@@ -1323,7 +1323,7 @@ class _MiniTag extends StatelessWidget {
       border: Border.all(color: WD.ink.withValues(alpha: 0.5), width: 1.2),
       borderRadius: BorderRadius.circular(3),
     ),
-    child: Text(
+    child: EmojiText(
       label,
       style: WD.heading(size: 14, color: WD.ink, weight: FontWeight.w600),
     ),
@@ -1628,7 +1628,7 @@ class _CreateButtonState extends State<_CreateButton>
                 : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(widget.icon, style: const TextStyle(fontSize: 19)),
+                EmojiText(widget.icon, style: const TextStyle(fontSize: 19)),
                 const SizedBox(width: 9),
                 Flexible(
                   child: Text(
@@ -1764,7 +1764,7 @@ class _Toggle extends StatelessWidget {
         AppIcon(icon, size: 17, color: active ? accent : AppTheme.textHint),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(
+          child: EmojiText(
             label,
             style: WD.heading(
               size: 17,

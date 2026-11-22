@@ -578,7 +578,7 @@ class _AppBar extends StatelessWidget {
               ],
             ),
             child: const Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('🏆', style: TextStyle(fontSize: 12)),
+              EmojiText('🏆', style: TextStyle(fontSize: 12)),
               SizedBox(width: 6),
               Text('HASIL TURNAMEN',
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900,
@@ -717,11 +717,11 @@ class _PodiumStage extends StatelessWidget {
                           if (isFirst)
                             Transform.scale(
                               scale: crown.clamp(0.0, 1.15),
-                              child: const Text('👑',
+                              child: const EmojiText('👑',
                                   style: TextStyle(fontSize: 26)),
                             )
                           else
-                            Text(_emojiForRank(rank),
+                            EmojiText(_emojiForRank(rank),
                                 style: TextStyle(
                                     fontSize: rank == 2 ? 19 : 16)),
 
@@ -985,7 +985,7 @@ class _PersonalCard extends StatelessWidget {
               boxShadow: [BoxShadow(color: dark.withValues(alpha: 0.55),
                   blurRadius: 0, offset: const Offset(0, 3))],
             ),
-            child: Center(child: Text(
+            child: Center(child: EmojiText(
                 isWinner ? '👑' : _emojiForRank(rank),
                 style: const TextStyle(fontSize: 26))),
           ),
@@ -1183,7 +1183,7 @@ class _PlayerRowState extends State<_PlayerRow>
         SizedBox(
           width: 34,
           child: isTop3
-              ? Text(_emojiForRank(rank),
+              ? EmojiText(_emojiForRank(rank),
               style: TextStyle(fontSize: rank == 1 ? 22 : 17),
               textAlign: TextAlign.center)
               : Container(
@@ -1323,7 +1323,7 @@ class _Chip extends StatelessWidget {
         borderRadius: BorderRadius.circular(7),
         border: Border.all(color: color.withValues(alpha: 0.30), width: 1.2),
       ),
-      child: Text(label,
+      child: EmojiText(label,
           style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800,
               color: color, decoration: TextDecoration.none)),
     );
@@ -1381,12 +1381,12 @@ class _StatCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
     child: Column(children: [
-      Text(icon, style: const TextStyle(fontSize: 20)),
+      EmojiText(icon, style: const TextStyle(fontSize: 20)),
       const SizedBox(height: 4),
       Text(value, style: const TextStyle(fontSize: 20,
           fontWeight: FontWeight.w900, color: _kGold,
           decoration: TextDecoration.none)),
-      Text(label,
+      EmojiText(label,
           style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600,
               color: _kText.withValues(alpha: 0.40),
               decoration: TextDecoration.none),
@@ -1460,7 +1460,7 @@ class _ReturnBtnState extends State<_ReturnBtn> {
           const Center(child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('🏠', style: TextStyle(fontSize: 17)),
+              EmojiText('🏠', style: TextStyle(fontSize: 17)),
               SizedBox(width: 9),
               Text('Kembali ke Ruang',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900,

@@ -486,9 +486,9 @@ class _Chip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(icon, style: const TextStyle(fontSize: 14)),
+          EmojiText(icon, style: const TextStyle(fontSize: 14)),
           const SizedBox(width: 7),
-          Text(
+          EmojiText(
             label,
             style: const TextStyle(
               color: AppTheme.surface,

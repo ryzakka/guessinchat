@@ -370,10 +370,10 @@ class _MiniStat extends StatelessWidget {
           border: Border.all(color: WD.edge, width: 1.2),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(emoji, style: const TextStyle(fontSize: 14)),
+          EmojiText(emoji, style: const TextStyle(fontSize: 14)),
           const SizedBox(height: 2),
           Text(value, style: WD.hand(size: 22, color: color)),
-          Text(label, style: WD.typed(size: 10, color: WD.textMuted)),
+          EmojiText(label, style: WD.typed(size: 10, color: WD.textMuted)),
         ]),
       ),
     );

@@ -542,7 +542,7 @@ class _ScoreTokenLayer extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(token.icon, style: const TextStyle(fontSize: 15)),
+                        EmojiText(token.icon, style: const TextStyle(fontSize: 15)),
                         const SizedBox(width: 6),
                         Text(
                           token.text,
@@ -619,7 +619,7 @@ class _StreakBanner extends StatelessWidget {
                 const GameArt(GameAssets.combo, width: 74, height: 28),
                 const SizedBox(width: 10),
                 Flexible(
-                  child: Text(
+                  child: EmojiText(
                     label,
                     textAlign: TextAlign.center,
                     style: const TextStyle(

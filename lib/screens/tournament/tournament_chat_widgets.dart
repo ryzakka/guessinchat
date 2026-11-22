@@ -582,7 +582,7 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
                     border: Border.all(color: accentColor.withValues(alpha: 0.22), width: 1.2),
                   ),
                   child: Center(
-                    child: Text(
+                    child: EmojiText(
                       total == 0 ? '💤'
                           : accuracy >= 0.7 ? '🏆'
                           : accuracy >= 0.4 ? '📊'
@@ -663,7 +663,7 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
                               color: AppTheme.primary.withValues(alpha: 0.10),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text('❓ SOAL',
+                            child: const EmojiText('❓ SOAL',
                                 style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w900,
                                     color: AppTheme.primaryDark, letterSpacing: 0.9)),
                           ),
@@ -742,7 +742,7 @@ class _MiniChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: color.withValues(alpha: 0.22), width: 1),
     ),
-    child: Text(label,
+    child: EmojiText(label,
         style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700,
             color: _darken(color, 0.10))),
   );
@@ -849,7 +849,7 @@ class _PlayerGroup extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.20), width: 1.2),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label,
+        EmojiText(label,
             style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900,
                 letterSpacing: 0.5, color: dark.withValues(alpha: 0.70))),
         const SizedBox(height: 5),

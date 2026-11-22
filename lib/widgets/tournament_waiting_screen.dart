@@ -337,7 +337,7 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 20),
               child: Row(children: [
-                Text('🏆', style: TextStyle(fontSize: 20)),
+                EmojiText('🏆', style: TextStyle(fontSize: 20)),
                 SizedBox(width: 8),
                 Text('Atur Turnamen Berikutnya',
                     style: TextStyle(fontSize: 15,
@@ -425,7 +425,7 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
                           blurRadius: 0, offset: const Offset(0, 4))],
                     ),
                     child: const Center(
-                      child: Text('✅ Simpan',
+                      child: EmojiText('✅ Simpan',
                           style: TextStyle(fontSize: 15,
                               fontWeight: FontWeight.w800, color: AppTheme.surface)),
                     ),
@@ -558,7 +558,7 @@ class _PlayersPane extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
           child: Row(children: [
-            const Text('👥',
+            const EmojiText('👥',
                 style: TextStyle(fontSize: 14)),
             const SizedBox(width: 6),
             const Text('Pemain',
@@ -847,7 +847,7 @@ class _PlayerTileState extends State<_PlayerTile>
                         : null,
                   ),
                   child: Center(
-                    child: Text(
+                    child: EmojiText(
                       widget.ready ? '✓' : '·',
                       style: TextStyle(
                           fontSize: widget.ready ? 7 : 10,
@@ -889,7 +889,7 @@ class _PlayerTileState extends State<_PlayerTile>
                     : AppTheme.surface.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: Text(
+              child: EmojiText(
                 widget.ready ? '✅ Siap' : '⏳',
                 style: TextStyle(
                     fontSize: 7.5,
@@ -1084,7 +1084,7 @@ class _NoChatPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Text('💬',
+      EmojiText('💬',
           style: TextStyle(
               fontSize: 26,
               color: AppTheme.surface.withValues(alpha: 0.15))),
@@ -1274,7 +1274,7 @@ class _ActionBar extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
+                EmojiText(
                   totalCount < 2
                       ? '⚠️  Butuh minimal 2 pemain untuk memulai'
                       : '⏳  Menunggu semua siap ($readyCount/$totalCount)',
@@ -1381,7 +1381,7 @@ class _ReadyBtnState extends State<_ReadyBtn>
           ),
           child: Center(
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(widget.isReady ? '✅' : '👋',
+              EmojiText(widget.isReady ? '✅' : '👋',
                   style: const TextStyle(fontSize: 16)),
               const SizedBox(width: 6),
               Text(
@@ -1482,7 +1482,7 @@ class _StartBtnState extends State<_StartBtn>
           ),
           child: Center(
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(widget.canStart ? '🚀' : '🔒',
+              EmojiText(widget.canStart ? '🚀' : '🔒',
                   style: const TextStyle(fontSize: 16)),
               const SizedBox(width: 6),
               Text(

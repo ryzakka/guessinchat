@@ -134,7 +134,7 @@ class _QuizHintBannerState extends State<QuizHintBanner>
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: EmojiText(
               '⚡ Kuis aktif · ${widget.selectedCategoryLabel} · ${widget.selectedDifficultyLabel}',
               style: const TextStyle(
                   fontSize: 12.5,
@@ -198,7 +198,7 @@ class _TournamentBanner extends StatelessWidget {
               ],
             ),
             child: const Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('🏆', style: TextStyle(fontSize: 11)),
+              EmojiText('🏆', style: TextStyle(fontSize: 11)),
               SizedBox(width: 4),
               Text('TURNAMEN',
                   style: TextStyle(
@@ -452,7 +452,7 @@ class _TimerBadgeState extends State<TimerBadge>
         ),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(_emoji, style: TextStyle(fontSize: _isPanic ? 15 : 12)),
+        EmojiText(_emoji, style: TextStyle(fontSize: _isPanic ? 15 : 12)),
         const SizedBox(width: 5),
         // Progress bar
         SizedBox(
@@ -558,12 +558,12 @@ class _StreakBadgeState extends State<StreakBadge>
           border: Border.all(color: c1, width: 2),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(emoji, style: const TextStyle(fontSize: 12)),
+          EmojiText(emoji, style: const TextStyle(fontSize: 12)),
           const SizedBox(width: 4),
           Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('×${widget.multiplierText}',
                 style: WD.heading(size: 16, color: c2, weight: FontWeight.w700)),
-            Text(label,
+            EmojiText(label,
                 style: WD.typed(size: 8.5, color: c1)),
           ]),
         ]),
@@ -596,12 +596,12 @@ class PointsBadge extends StatelessWidget {
         border: Border.all(color: c1, width: 1.5),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(emoji, style: const TextStyle(fontSize: 12)),
+        EmojiText(emoji, style: const TextStyle(fontSize: 12)),
         const SizedBox(width: 5),
         Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text('+$point poin',
               style: WD.heading(size: 15, color: c2, weight: FontWeight.w700)),
-          Text(label, style: WD.typed(size: 8.5, color: c1)),
+          EmojiText(label, style: WD.typed(size: 8.5, color: c1)),
         ]),
       ]),
     );
@@ -794,7 +794,7 @@ class _OptionButtonState extends State<OptionButton>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(widget.label,
+                        child: EmojiText(widget.label,
                             style: WD.typed(size: 13.5, color: textColor)
                                 .copyWith(decoration: TextDecoration.none)),
                       ),
@@ -1277,7 +1277,7 @@ class _QuizActionBtnState extends State<_QuizActionBtn>
           ),
           child: Stack(children: [
             Center(
-              child: Text(
+              child: EmojiText(
                 widget.quizOpen ? '⏳' : '🎯',
                 style: const TextStyle(fontSize: 22),
               ),
@@ -1366,7 +1366,7 @@ class _PlayerJoinBannerState extends State<PlayerJoinBanner>
                 shape: BoxShape.circle,
                 border: Border.all(color: color, width: 2),
               ),
-              child: Text(widget.isReturn ? '👋' : '🎖️',
+              child: EmojiText(widget.isReturn ? '👋' : '🎖️',
                   style: const TextStyle(fontSize: 16)),
             ),
             const SizedBox(width: 11),
@@ -1651,7 +1651,7 @@ class BadgeChip extends StatelessWidget {
         boxShadow: [BoxShadow(color: color.withValues(alpha: 0.22),
             blurRadius: 0, offset: const Offset(0, 1.5))],
       ),
-      child: Text(label,
+      child: EmojiText(label,
           style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: dark)),
     );
   }
@@ -1673,7 +1673,7 @@ class MiniStat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(children: [
       if (emoji != null) ...[
-        Text(emoji!, style: const TextStyle(fontSize: 18)),
+        EmojiText(emoji!, style: const TextStyle(fontSize: 18)),
         const SizedBox(height: 4),
       ],
       Text(value,
@@ -1683,7 +1683,7 @@ class MiniStat extends StatelessWidget {
               color: accent ?? AppTheme.textPrimary,
               letterSpacing: -0.5)),
       const SizedBox(height: 2),
-      Text(label,
+      EmojiText(label,
           style: const TextStyle(
               fontSize: 10.5, color: AppTheme.textHint, fontWeight: FontWeight.w600)),
     ]);
@@ -1813,7 +1813,7 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
                     border: Border.all(color: accentColor, width: 1.8),
                   ),
                   child: Center(
-                    child: Text(
+                    child: EmojiText(
                       total == 0 ? '💤'
                           : accuracy >= 0.7 ? '🏆'
                           : accuracy >= 0.4 ? '📊'
@@ -1991,7 +1991,7 @@ class _MiniChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(2),
       border: Border.all(color: color, width: 1.2),
     ),
-    child: Text(label,
+    child: EmojiText(label,
         style: WD.typed(size: 10.5, color: _darken(color, 0.10))),
   );
 }
@@ -2096,7 +2096,7 @@ class _PlayerGroup extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.7), width: 1.2),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label,
+        EmojiText(label,
             style: WD.heading(size: 14, color: dark, weight: FontWeight.w700)),
         const SizedBox(height: 5),
         Wrap(spacing: 4, runSpacing: 4, children: players.map((name) =>

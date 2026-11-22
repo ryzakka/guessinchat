@@ -514,7 +514,7 @@ class _State extends State<EditProfileScreen>
   void _snack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(msg, style: WD.typed(size: 13, color: WD.paperLight)),
+        content: EmojiText(msg, style: WD.typed(size: 13, color: WD.paperLight)),
         behavior: SnackBarBehavior.floating,
         backgroundColor: WD.wood,
         shape: RoundedRectangleBorder(
@@ -833,7 +833,7 @@ class _State extends State<EditProfileScreen>
     children: [
       SectionHeading(title),
       const SizedBox(height: 6),
-      Text(
+      EmojiText(
         subtitle,
         textAlign: TextAlign.center,
         style: WD.typed(size: 12, color: WD.textMuted),
@@ -1044,7 +1044,7 @@ class _State extends State<EditProfileScreen>
                 decoration: _tileDecoration(sel),
                 child: Row(
                   children: [
-                    Text(bd.emoji, style: const TextStyle(fontSize: 20)),
+                    EmojiText(bd.emoji, style: const TextStyle(fontSize: 20)),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(

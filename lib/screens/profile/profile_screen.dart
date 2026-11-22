@@ -688,7 +688,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(ins['emoji']!, style: const TextStyle(fontSize: 30)),
+              EmojiText(ins['emoji']!, style: const TextStyle(fontSize: 30)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -998,7 +998,7 @@ class _PaperAction extends StatelessWidget {
               children: [
                 AppIcon(icon, size: 20, color: WD.ink),
                 const SizedBox(width: 8),
-                Text(label, style: WD.heading(size: 17)),
+                EmojiText(label, style: WD.heading(size: 17)),
               ],
             ),
           ),
@@ -1049,7 +1049,7 @@ class _LedgerRow extends StatelessWidget {
       children: [
         Expanded(
           flex: 5,
-          child: Text(label, style: WD.typed(size: 13.5)),
+          child: EmojiText(label, style: WD.typed(size: 13.5)),
         ),
         Container(
           width: 1,

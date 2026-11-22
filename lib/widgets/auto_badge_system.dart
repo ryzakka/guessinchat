@@ -17,6 +17,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_profile.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ─────────────────────────────────────────────────────────────
 // BADGE DEFINITION
@@ -521,10 +522,10 @@ class _BadgeTileState extends State<_BadgeTile>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 isUnlocked
-                    ? Text(badge.emoji, style: const TextStyle(fontSize: 24))
+                    ? EmojiText(badge.emoji, style: const TextStyle(fontSize: 24))
                     : Opacity(
                   opacity: 0.5,
-                  child: const Text('🔒', style: TextStyle(fontSize: 20)),
+                  child: const EmojiText('🔒', style: TextStyle(fontSize: 20)),
                 ),
                 const SizedBox(height: 4),
                 Padding(
@@ -591,7 +592,7 @@ class _EmptyBadge extends StatelessWidget {
       height: 90,
       alignment: Alignment.center,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('🎖️', style: TextStyle(fontSize: 28)),
+        const EmojiText('🎖️', style: TextStyle(fontSize: 28)),
         const SizedBox(height: 6),
         Text(
           'Mulai bermain untuk meraih lencana pertamamu.',
@@ -709,7 +710,7 @@ class _NewBadgeToastState extends State<NewBadgeToast>
                         color: widget.badge.color.withValues(alpha: 0.4)),
                   ),
                   child: Center(
-                    child: Text(widget.badge.emoji,
+                    child: EmojiText(widget.badge.emoji,
                         style: const TextStyle(fontSize: 22)),
                   ),
                 ),
@@ -726,7 +727,7 @@ class _NewBadgeToastState extends State<NewBadgeToast>
                                 .withValues(alpha: 0.20),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: Text(
+                          child: EmojiText(
                             '🏅 LENCANA BARU!',
                             style: TextStyle(
                               fontSize: 8,
@@ -748,7 +749,7 @@ class _NewBadgeToastState extends State<NewBadgeToast>
                       ]),
                 ),
                 const SizedBox(width: 8),
-                Text('✕',
+                EmojiText('✕',
                     style: TextStyle(
                         color: WD.paperDark,
                         fontSize: 14)),

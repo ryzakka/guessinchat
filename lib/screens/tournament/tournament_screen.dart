@@ -409,7 +409,7 @@ class _TCSState extends State<TournamentScreen>
   void _snack(String msg) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(msg), duration: const Duration(seconds: 2)));
+        SnackBar(content: EmojiText(msg), duration: const Duration(seconds: 2)));
   }
 
   Color _avatarColor(String name) {
@@ -1057,7 +1057,7 @@ class _TCSState extends State<TournamentScreen>
                             gradient: const LinearGradient(colors: [_kYellDk, _kYellow]),
                             borderRadius: BorderRadius.circular(7),
                           ),
-                          child: Text(
+                          child: EmojiText(
                             wide ? 'QUIZ TOURNAMENT' : '🏆',
                             style: TextStyle(
                               fontSize: wide ? 9 : 7.5,
@@ -1693,7 +1693,7 @@ class _TCSState extends State<TournamentScreen>
             const SizedBox(height: 14),
             const Padding(padding: EdgeInsets.symmetric(horizontal: 20),
                 child: Row(children: [
-                  Text('🏆', style: TextStyle(fontSize: 20)),
+                  EmojiText('🏆', style: TextStyle(fontSize: 20)),
                   SizedBox(width: 8),
                   Text('Info Turnamen Berikutnya',
                       style: TextStyle(fontSize: 16,
@@ -1803,7 +1803,7 @@ class _TCSState extends State<TournamentScreen>
                         boxShadow: [BoxShadow(
                             color: _kYellDk.withValues(alpha: 0.6),
                             blurRadius: 0, offset: const Offset(0, 4))]),
-                    child: const Center(child: Text('✅ Simpan',
+                    child: const Center(child: EmojiText('✅ Simpan',
                         style: TextStyle(fontSize: 15,
                             fontWeight: FontWeight.w800,
                             color: AppTheme.surface))),
@@ -1871,7 +1871,7 @@ class _WaitingTopBar extends StatelessWidget {
                   blurRadius: 6, offset: const Offset(0, 2))],
             ),
             child: const Center(
-                child: Text('🏆', style: TextStyle(fontSize: 16))),
+                child: EmojiText('🏆', style: TextStyle(fontSize: 16))),
           ),
           const SizedBox(width: 9),
 
@@ -1991,7 +1991,7 @@ class _SmallBadge extends StatelessWidget {
       borderRadius: BorderRadius.circular(6),
       border: Border.all(color: color.withValues(alpha: 0.30)),
     ),
-    child: Text(label, style: TextStyle(
+    child: EmojiText(label, style: TextStyle(
         fontSize: 9.5, fontWeight: FontWeight.w700, color: color)),
   );
 }
@@ -2063,7 +2063,7 @@ class _PlayersPanel extends StatelessWidget {
         Expanded(
           child: players.isEmpty
               ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('🎮', style: TextStyle(fontSize: 30, color: AppTheme.surface.withValues(alpha: 0.18))),
+            EmojiText('🎮', style: TextStyle(fontSize: 30, color: AppTheme.surface.withValues(alpha: 0.18))),
             const SizedBox(height: 8),
             Text('Menunggu pemain...',
                 textAlign: TextAlign.center,
@@ -2265,7 +2265,7 @@ class _WaitingChatPanelState extends State<_WaitingChatPanel> {
               color: AppTheme.surface.withValues(alpha: 0.06))),
         ),
         child: Row(children: [
-          const Text('💬', style: TextStyle(fontSize: 12)),
+          const EmojiText('💬', style: TextStyle(fontSize: 12)),
           const SizedBox(width: 5),
           const Text('Obrolan',
               style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800,
@@ -2581,7 +2581,7 @@ class _PillBtnState extends State<_PillBtn>
               ),
             Center(child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(widget.label,
+              child: EmojiText(widget.label,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -2689,7 +2689,7 @@ class _ProgressBanner extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               boxShadow: [BoxShadow(color: _kYellDk.withValues(alpha: 0.50), blurRadius: 0, offset: const Offset(0, 2))],
             ),
-            child: Text(desktop ? 'LIVE QUIZ ARENA' : '🏆 TURNAMEN',
+            child: EmojiText(desktop ? 'LIVE QUIZ ARENA' : '🏆 TURNAMEN',
                 style: TextStyle(fontSize: desktop ? 10 : 9, fontWeight: FontWeight.w900, color: AppTheme.surface, letterSpacing: 0.8)),
           ),
           const Spacer(),
@@ -2948,7 +2948,7 @@ class _TournamentBriefCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [BoxShadow(color: _kYellow.withValues(alpha: 0.24), blurRadius: 18, offset: const Offset(0, 8))],
             ),
-            child: const Center(child: Text('🏆', style: TextStyle(fontSize: 24))),
+            child: const Center(child: EmojiText('🏆', style: TextStyle(fontSize: 24))),
           ),
           const SizedBox(width: 13),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2992,10 +2992,10 @@ class _BriefMetric extends StatelessWidget {
       border: Border.all(color: color.withValues(alpha: 0.20)),
     ),
     child: Row(children: [
-      Text(icon, style: const TextStyle(fontSize: 17)),
+      EmojiText(icon, style: const TextStyle(fontSize: 17)),
       const SizedBox(width: 9),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: AppTheme.surface.withValues(alpha: 0.36), letterSpacing: 0.65)),
+        EmojiText(label, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: AppTheme.surface.withValues(alpha: 0.36), letterSpacing: 0.65)),
         const SizedBox(height: 2),
         Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: color)),
       ])),
@@ -3136,7 +3136,7 @@ class _HeaderMetric extends StatelessWidget {
       AppIcon(icon, size: 15, color: color),
       const SizedBox(width: 6),
       Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text(label, style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w800, color: AppTheme.surface.withValues(alpha: 0.35))),
+        EmojiText(label, style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w800, color: AppTheme.surface.withValues(alpha: 0.35))),
         Text(value, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: color, height: 1.1)),
       ]),
     ]),
@@ -3162,7 +3162,7 @@ class _StatePill extends StatelessWidget {
     child: Row(mainAxisSize: MainAxisSize.min, children: [
       AppIcon(icon, size: 14, color: color),
       const SizedBox(width: 5),
-      Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: color)),
+      EmojiText(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: color)),
     ]),
   );
 }
@@ -3187,7 +3187,7 @@ class _Btn extends StatelessWidget {
             borderRadius: BorderRadius.circular(11),
             border: Border.all(color: ac.withValues(alpha: 0.25))),
         child: Center(child: emoji != null
-            ? Text(emoji!, style: const TextStyle(fontSize: 18))
+            ? EmojiText(emoji!, style: const TextStyle(fontSize: 18))
             : AppIcon(icon, size: 18,
             color: iconColor ?? AppTheme.surface.withValues(alpha: 0.75))),
       ),

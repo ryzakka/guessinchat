@@ -153,7 +153,7 @@ class SectionHeading extends StatelessWidget {
         flex: 4,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(
+          child: EmojiText(
             label,
             textAlign: TextAlign.center,
             style: WD.heading(size: 17),
@@ -282,7 +282,7 @@ class _FolderTab extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   AppIcon(icon, size: 20, color: selected ? WD.ink : WD.textMuted),
-                  Text(
+                  EmojiText(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -338,18 +338,7 @@ class BrushButton extends StatelessWidget {
         ),
       ];
     }
-    for (final e in EmojiAssets.map.keys) {
-      if (plain.startsWith(e)) {
-        return [
-          EmojiArt(e, size: 22),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(plain.substring(e.length).trim(), textAlign: TextAlign.center),
-          ),
-        ];
-      }
-    }
-    return [Flexible(child: Text(label, textAlign: TextAlign.center))];
+    return [Flexible(child: EmojiText(label, textAlign: TextAlign.center))];
   }
 
   @override
@@ -461,7 +450,7 @@ class PaperStripButton extends StatelessWidget {
                           const SizedBox(width: 10),
                         ],
                         Expanded(
-                          child: Text(
+                          child: EmojiText(
                             label,
                             overflow: TextOverflow.ellipsis,
                             style: WD.heading(size: 18),
@@ -506,7 +495,7 @@ class KeyHint extends StatelessWidget {
         child: Text(keyLabel, style: WD.heading(size: 14, color: color)),
       ),
       const SizedBox(width: 8),
-      Text(label, style: WD.heading(size: 15, color: WD.paperLight)),
+      EmojiText(label, style: WD.heading(size: 15, color: WD.paperLight)),
     ],
   );
 }

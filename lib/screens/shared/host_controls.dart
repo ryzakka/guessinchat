@@ -396,12 +396,12 @@ mixin HostControlsMixin<T extends StatefulWidget> on State<T> {
                 ],
               ),
               child: Center(
-                child: Text(isDestructive ? '⚠️' : '❓',
+                child: EmojiText(isDestructive ? '⚠️' : '❓',
                     style: const TextStyle(fontSize: 26)),
               ),
             ),
             const SizedBox(height: 16),
-            Text(title,
+            EmojiText(title,
                 style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
@@ -686,21 +686,21 @@ class _HostMenuItemState extends State<HostMenuItem> {
             ),
             child: Center(
                 child:
-                Text(widget.emoji, style: const TextStyle(fontSize: 20))),
+                EmojiText(widget.emoji, style: const TextStyle(fontSize: 20))),
           ),
           const SizedBox(width: 13),
           Expanded(
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(widget.title,
+                  EmojiText(widget.title,
                       style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w800,
                           color: widget.titleColor ?? AppTheme.textPrimary,
                           letterSpacing: -0.2)),
                   const SizedBox(height: 2),
-                  Text(widget.subtitle,
+                  EmojiText(widget.subtitle,
                       style: const TextStyle(
                           fontSize: 12, color: AppTheme.textHint)),
                 ]),
@@ -849,7 +849,7 @@ class _SolidButton extends StatelessWidget {
             ),
           ),
           Center(
-            child: Text(label,
+            child: EmojiText(label,
                 style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 14,

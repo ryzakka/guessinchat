@@ -84,7 +84,7 @@ class _ResponsivePaneViewState extends State<ResponsivePaneView> {
             ),
           ),
           icon: AppIcon(icon, size: 19),
-          label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          label: EmojiText(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ),
     );

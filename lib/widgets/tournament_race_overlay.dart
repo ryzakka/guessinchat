@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 class RaceEntry {
   final String name;
@@ -400,7 +401,7 @@ class _Header extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Center(child: Text('🏁', style: TextStyle(fontSize: 24))),
+              child: const Center(child: EmojiText('🏁', style: TextStyle(fontSize: 24))),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -703,7 +704,7 @@ class _MovePill extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: color.withValues(alpha: 0.26)),
       ),
-      child: Text(
+      child: EmojiText(
         label,
         style: TextStyle(
           color: color,

@@ -333,7 +333,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
+                      child: EmojiText(
                         label,
                         style: WD.typed(
                           size: 14,

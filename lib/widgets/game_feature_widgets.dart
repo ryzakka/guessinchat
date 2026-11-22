@@ -238,7 +238,7 @@ class RematchBanner extends StatelessWidget {
         border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.30)),
       ),
       child: Row(children: [
-        const Text('🔁', style: TextStyle(fontSize: 22)),
+        const EmojiText('🔁', style: TextStyle(fontSize: 22)),
         const SizedBox(width: 10),
         const Expanded(
           child: Column(

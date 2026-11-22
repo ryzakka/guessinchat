@@ -93,7 +93,7 @@ class LobbyPageHeader extends StatelessWidget {
                   child: TextBanner(_banner(title)!, width: 210, label: title),
                 )
               else
-                Text(
+                EmojiText(
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -125,7 +125,7 @@ class LobbyPageHeader extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      EmojiText(
                         profile?.avatarEmoji ?? '🙂',
                         style: const TextStyle(fontSize: 22),
                       ),
@@ -435,7 +435,7 @@ class LobbyStats extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                EmojiText(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -477,7 +477,7 @@ class LobbySectionHeading extends StatelessWidget {
           spacing: 10,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
+            EmojiText(
               title,
               style: WD.heading(
                 size: 28,
@@ -497,7 +497,7 @@ class LobbySectionHeading extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        Text(subtitle, style: WD.typed(size: 12, color: WD.paperDark)),
+        EmojiText(subtitle, style: WD.typed(size: 12, color: WD.paperDark)),
         const SizedBox(height: 10),
         const DottedDivider(color: WD.paperDark),
       ],
@@ -547,9 +547,9 @@ class LobbyMessage extends StatelessWidget {
             width: 190,
           ),
           const SizedBox(height: 8),
-          Text(title, style: WD.heading(size: 24)),
+          EmojiText(title, style: WD.heading(size: 24)),
           const SizedBox(height: 6),
-          Text(message, style: WD.typed(size: 13, color: WD.textMuted)),
+          EmojiText(message, style: WD.typed(size: 13, color: WD.textMuted)),
           if (action != null)
             Padding(
               padding: const EdgeInsets.only(top: 16),
@@ -580,7 +580,7 @@ class _Stamp extends StatelessWidget {
         border: Border.all(color: color, width: 1.6),
         borderRadius: BorderRadius.circular(3),
       ),
-      child: Text(
+      child: EmojiText(
         label,
         style: WD.heading(size: 13, color: color, weight: FontWeight.w800)
             .copyWith(letterSpacing: 1.2),

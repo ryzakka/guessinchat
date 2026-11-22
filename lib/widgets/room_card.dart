@@ -14,6 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/room.dart';
 import '../app_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // RoomCardMode dipertahankan untuk kompatibilitas
 enum RoomCardMode { grid, full }
@@ -217,7 +218,7 @@ class _RegularCard extends StatelessWidget {
                   Row(children: [
                     if (room.hostName.isNotEmpty)
                       Flexible(
-                        child: Text('👑 ${room.hostName}',
+                        child: EmojiText('👑 ${room.hostName}',
                           maxLines: 1, overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600,
                               color: Colors.black.withValues(alpha: 0.35)),
@@ -353,7 +354,7 @@ class _TournamentCard extends StatelessWidget {
                       border: Border.all(
                           color: accent.withValues(alpha: 0.25), width: 1),
                     ),
-                    child: Center(child: Text(
+                    child: Center(child: EmojiText(
                       room.roomIcon.isNotEmpty ? room.roomIcon : '🎮',
                       style: const TextStyle(fontSize: 22),
                     )),
@@ -377,7 +378,7 @@ class _TournamentCard extends StatelessWidget {
                         )],
                       ),
                       child: const Center(
-                          child: Text('🏆', style: TextStyle(fontSize: 8.5))),
+                          child: EmojiText('🏆', style: TextStyle(fontSize: 8.5))),
                     ),
                   ),
                 ],
@@ -422,7 +423,7 @@ class _TournamentCard extends StatelessWidget {
                     Row(children: [
                       if (room.hostName.isNotEmpty)
                         Flexible(
-                          child: Text('👑 ${room.hostName}',
+                          child: EmojiText('👑 ${room.hostName}',
                             maxLines: 1, overflow: TextOverflow.ellipsis,
                             style: TextStyle(fontSize: 10.5,
                                 fontWeight: FontWeight.w600,
@@ -514,7 +515,7 @@ class _TournamentChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(6),
       border: Border.all(color: accent.withValues(alpha: 0.25), width: 0.8),
     ),
-    child: Text(
+    child: EmojiText(
       label,
       style: TextStyle(
         fontSize: 9.5,
@@ -690,7 +691,7 @@ class _MicroBadge extends StatelessWidget {
       color: bg, borderRadius: BorderRadius.circular(6),
       border: Border.all(color: border.withValues(alpha: 0.35)),
     ),
-    child: Text(emoji, style: const TextStyle(fontSize: 9.5)),
+    child: EmojiText(emoji, style: const TextStyle(fontSize: 9.5)),
   );
 }
 

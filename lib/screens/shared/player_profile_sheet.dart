@@ -769,7 +769,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
               ],
             ),
             child: Center(
-              child: Text(emoji, style: const TextStyle(fontSize: 24)),
+              child: EmojiText(emoji, style: const TextStyle(fontSize: 24)),
             ),
           ),
           const SizedBox(width: 14),
@@ -777,7 +777,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                EmojiText(
                   title,
                   style: const TextStyle(
                     color: Colors.white,
@@ -836,7 +836,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                 color: AppTheme.border, width: 1.5),
           ),
           child:
-          const Center(child: Text('👤', style: TextStyle(fontSize: 34))),
+          const Center(child: EmojiText('👤', style: TextStyle(fontSize: 34))),
         ),
         const SizedBox(height: 16),
         const Text(
@@ -944,9 +944,9 @@ class _Chip extends StatelessWidget {
         ],
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(emoji, style: const TextStyle(fontSize: 13)),
+        EmojiText(emoji, style: const TextStyle(fontSize: 13)),
         const SizedBox(width: 6),
-        Text(
+        EmojiText(
           label,
           style: TextStyle(
               fontSize: 11.5,
@@ -987,11 +987,11 @@ class _InfoRow extends StatelessWidget {
               color: color.withValues(alpha: 0.22), width: 1.2),
         ),
         child: Center(
-            child: Text(emoji, style: const TextStyle(fontSize: 13))),
+            child: EmojiText(emoji, style: const TextStyle(fontSize: 13))),
       ),
       const SizedBox(width: 10),
       Expanded(
-        child: Text(label,
+        child: EmojiText(label,
             style: const TextStyle(
                 fontSize: 12,
                 color: AppTheme.textSecondary,
@@ -1057,7 +1057,7 @@ class _StatCard extends StatelessWidget {
                 color: color.withValues(alpha: 0.22), width: 1.2),
           ),
           child: Center(
-              child: Text(emoji, style: const TextStyle(fontSize: 19))),
+              child: EmojiText(emoji, style: const TextStyle(fontSize: 19))),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -1074,7 +1074,7 @@ class _StatCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            Text(
+            EmojiText(
               label,
               style: const TextStyle(
                   fontSize: 11, color: AppTheme.textHint, fontWeight: FontWeight.w600),
