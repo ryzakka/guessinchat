@@ -1,9 +1,5 @@
 // lib/screens/profile/profile_screen.dart
-// ProfileScreen v9.0 — "Berkas Pemain" bergaya War Diary
-//
-// Logika (Supabase realtime, level, insight) tidak berubah dari v8.0.
-// Yang berubah hanya lapisan visual: meja kayu, formulir kertas,
-// foto berbingkai, stempel pangkat, buku catatan, dan tombol sapuan kuas.
+// ProfileScreen v9.1 — "Berkas Pemain" bergaya War Diary + Aset Lengkap
 
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -158,13 +154,17 @@ class _ProfileScreenState extends State<ProfileScreen>
           _entryTimer?.cancel();
           _entryTimer = Timer(
             const Duration(milliseconds: 200),
-                () { if (mounted) _entryAnim.forward(); },
+                () {
+              if (mounted) _entryAnim.forward();
+            },
           );
         }
         _barTimer?.cancel();
         _barTimer = Timer(
           const Duration(milliseconds: 150),
-              () { if (mounted) _barAnim.forward(from: 0); },
+              () {
+            if (mounted) _barAnim.forward(from: 0);
+          },
         );
       }
     } catch (e) {
@@ -189,9 +189,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     final updated = await Navigator.push<UserProfile>(
       context,
       PageRouteBuilder(
-        pageBuilder: (ctx, a, sec) => EditProfileScreen(
-          profile: _profile!,
-        ),
+        pageBuilder: (ctx, a, sec) => EditProfileScreen(profile: _profile!),
         transitionsBuilder: (ctx, anim, sec, child) => SlideTransition(
           position: Tween<Offset>(
             begin: const Offset(1, 0),
@@ -246,15 +244,17 @@ class _ProfileScreenState extends State<ProfileScreen>
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        const FoxArt(FoxPose.thinking, size: 80),
+        const SizedBox(height: 12),
         const SizedBox(
-          width: 28,
-          height: 28,
+          width: 24,
+          height: 24,
           child: CircularProgressIndicator(
             strokeWidth: 2.5,
             color: WD.paperLight,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Text(
           'Membuka berkas…',
           style: WD.hand(size: 26, color: WD.paperLight),
@@ -284,8 +284,15 @@ class _ProfileScreenState extends State<ProfileScreen>
 
         final identity = _stagger(
           0,
-          _buildIdentityCard(p, avatarColor, frame, level, scoreLevel, bd,
-              compact: !wide),
+          _buildIdentityCard(
+            p,
+            avatarColor,
+            frame,
+            level,
+            scoreLevel,
+            bd,
+            compact: !wide,
+          ),
         );
         final ledger = _stagger(1, _buildLedgerCard(p));
         final ranks = _stagger(2, _buildRankCard(p, level, scoreLevel));
@@ -563,11 +570,11 @@ class _ProfileScreenState extends State<ProfileScreen>
   // ══════════════════════════════════════════════════════════════
   Widget _buildLedgerCard(UserProfile? p) {
     final acc = p?.accuracy;
-    final rows = <(String, String)>[
-      ('Ruang dimasuki', '${p?.totalGames ?? 0}'),
-      ('Soal dijawab', '${p?.totalAnswered ?? 0}'),
-      ('Jawaban benar', '${p?.totalCorrect ?? 0}'),
-      ('Total skor', '${p?.totalScore ?? 0}'),
+    final rows = <(String, String, String)>[
+      ('Ruang dimasuki', '${p?.totalGames ?? 0}', UiIcons.ruanganSaya),
+      ('Soal dijawab', '${p?.totalAnswered ?? 0}', UiIcons.soal),
+      ('Jawaban benar', '${p?.totalCorrect ?? 0}', UiIcons.benar),
+      ('Total skor', '${p?.totalScore ?? 0}', UiIcons.totalPoin),
     ];
 
     return PaperPanel(
@@ -577,12 +584,13 @@ class _ProfileScreenState extends State<ProfileScreen>
           const SectionHeading('Ringkasan Peristiwa'),
           const SizedBox(height: 10),
           for (final r in rows) ...[
-            _LedgerRow(label: r.$1, value: r.$2),
+            _LedgerRow(label: r.$1, value: r.$2, iconAsset: r.$3),
             const DottedDivider(),
           ],
           _LedgerRow(
             label: 'Akurasi',
             value: acc == null ? '—' : '${acc.toStringAsFixed(0)}%',
+            iconAsset: UiIcons.akurasi,
           ),
           const SizedBox(height: 8),
           _InkBar(
@@ -650,15 +658,13 @@ class _ProfileScreenState extends State<ProfileScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(track.toUpperCase(),
-                  style: WD.typed(size: 10.5, color: WD.textMuted)),
+              Text(
+                track.toUpperCase(),
+                style: WD.typed(size: 10.5, color: WD.textMuted),
+              ),
               Text(lv['title'] as String, style: WD.heading(size: 22)),
               const SizedBox(height: 6),
-              _InkBar(
-                progress: _barValue,
-                value: progress,
-                color: WD.ink,
-              ),
+              _InkBar(progress: _barValue, value: progress, color: WD.ink),
               const SizedBox(height: 4),
               Text(
                 next >= 9999
@@ -688,7 +694,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              EmojiText(ins['emoji']!, style: const TextStyle(fontSize: 30)),
+              EmojiArt(ins['emoji']!, size: 30),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -708,202 +714,202 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   // Helper Data
-  static final List<Map<String, dynamic>> _kLevels = [
-    {
-      'min': 0,
-      'next': 5,
-      'badge': 'ROOKIE',
-      'emoji': '🌱',
-      'title': 'Rookie',
-      'color': AppTheme.textHint,
-    },
-    {
-      'min': 5,
-      'next': 15,
-      'badge': 'CADET',
-      'emoji': '🎯',
-      'title': 'Kadet Kuis',
-      'color': AppTheme.textSecondary,
-    },
-    {
-      'min': 15,
-      'next': 30,
-      'badge': 'RISING',
-      'emoji': '⚡',
-      'title': 'Rising Star',
-      'color': AppTheme.sky,
-    },
-    {
-      'min': 30,
-      'next': 50,
-      'badge': 'SKILLED',
-      'emoji': '🔵',
-      'title': 'Skilled',
-      'color': const Color(0xFF3B82F6),
-    },
-    {
-      'min': 50,
-      'next': 75,
-      'badge': 'EXPERT',
-      'emoji': '🟣',
-      'title': 'Expert',
-      'color': AppTheme.purple,
-    },
-    {
-      'min': 75,
-      'next': 100,
-      'badge': 'ACE',
-      'emoji': '🌟',
-      'title': 'Ace',
-      'color': AppTheme.warningAmber,
-    },
-    {
-      'min': 100,
-      'next': 150,
-      'badge': 'PRO',
-      'emoji': '🏅',
-      'title': 'Pro Player',
-      'color': AppTheme.orange,
-    },
-    {
-      'min': 150,
-      'next': 200,
-      'badge': 'ELITE',
-      'emoji': '💎',
-      'title': 'Elite',
-      'color': AppTheme.cyan,
-    },
-    {
-      'min': 200,
-      'next': 300,
-      'badge': 'MASTER',
-      'emoji': '👑',
-      'title': 'Quiz Master',
-      'color': AppTheme.error,
-    },
-    {
-      'min': 300,
-      'next': 500,
-      'badge': 'GRANDMASTER',
-      'emoji': '🔱',
-      'title': 'Grand Master',
-      'color': AppTheme.primaryDark,
-    },
-    {
-      'min': 500,
-      'next': 1000,
-      'badge': 'CHAMPION',
-      'emoji': '🏆',
-      'title': 'Champion',
-      'color': AppTheme.warning,
-    },
-    {
-      'min': 1000,
-      'next': 9999,
-      'badge': 'LEGEND',
-      'emoji': '🌌',
-      'title': 'Legendary',
-      'color': AppTheme.primary,
-    },
+  static final List _kLevels = [
+  {
+  'min': 0,
+  'next': 5,
+  'badge': 'ROOKIE',
+  'emoji': '🌱',
+  'title': 'Rookie',
+  'color': AppTheme.textHint,
+  },
+  {
+  'min': 5,
+  'next': 15,
+  'badge': 'CADET',
+  'emoji': '🎯',
+  'title': 'Kadet Kuis',
+  'color': AppTheme.textSecondary,
+  },
+  {
+  'min': 15,
+  'next': 30,
+  'badge': 'RISING',
+  'emoji': '⚡',
+  'title': 'Rising Star',
+  'color': AppTheme.sky,
+  },
+  {
+  'min': 30,
+  'next': 50,
+  'badge': 'SKILLED',
+  'emoji': '🔵',
+  'title': 'Skilled',
+  'color': const Color(0xFF3B82F6),
+  },
+  {
+  'min': 50,
+  'next': 75,
+  'badge': 'EXPERT',
+  'emoji': '🟣',
+  'title': 'Expert',
+  'color': AppTheme.purple,
+  },
+  {
+  'min': 75,
+  'next': 100,
+  'badge': 'ACE',
+  'emoji': '🌟',
+  'title': 'Ace',
+  'color': AppTheme.warningAmber,
+  },
+  {
+  'min': 100,
+  'next': 150,
+  'badge': 'PRO',
+  'emoji': '🏅',
+  'title': 'Pro Player',
+  'color': AppTheme.orange,
+  },
+  {
+  'min': 150,
+  'next': 200,
+  'badge': 'ELITE',
+  'emoji': '💎',
+  'title': 'Elite',
+  'color': AppTheme.cyan,
+  },
+  {
+  'min': 200,
+  'next': 300,
+  'badge': 'MASTER',
+  'emoji': '👑',
+  'title': 'Quiz Master',
+  'color': AppTheme.error,
+  },
+  {
+  'min': 300,
+  'next': 500,
+  'badge': 'GRANDMASTER',
+  'emoji': '🔱',
+  'title': 'Grand Master',
+  'color': AppTheme.primaryDark,
+  },
+  {
+  'min': 500,
+  'next': 1000,
+  'badge': 'CHAMPION',
+  'emoji': '🏆',
+  'title': 'Champion',
+  'color': AppTheme.warning,
+  },
+  {
+  'min': 1000,
+  'next': 9999,
+  'badge': 'LEGEND',
+  'emoji': '🌌',
+  'title': 'Legendary',
+  'color': AppTheme.primary,
+  },
   ];
 
-  static final List<Map<String, dynamic>> _kScoreLevels = [
-    {
-      'min': 0,
-      'next': 10,
-      'badge': 'BRONZE I',
-      'emoji': '🥉',
-      'title': 'Bronze I',
-      'color': AppTheme.warningBrown,
-    },
-    {
-      'min': 10,
-      'next': 30,
-      'badge': 'BRONZE II',
-      'emoji': '🥉',
-      'title': 'Bronze II',
-      'color': const Color(0xFF92400E),
-    },
-    {
-      'min': 30,
-      'next': 60,
-      'badge': 'SILVER I',
-      'emoji': '🥈',
-      'title': 'Silver I',
-      'color': AppTheme.textSecondary,
-    },
-    {
-      'min': 60,
-      'next': 100,
-      'badge': 'SILVER II',
-      'emoji': '🥈',
-      'title': 'Silver II',
-      'color': const Color(0xFF475569),
-    },
-    {
-      'min': 100,
-      'next': 175,
-      'badge': 'GOLD I',
-      'emoji': '🥇',
-      'title': 'Gold I',
-      'color': AppTheme.warning,
-    },
-    {
-      'min': 175,
-      'next': 275,
-      'badge': 'GOLD II',
-      'emoji': '🥇',
-      'title': 'Gold II',
-      'color': AppTheme.warningBrown,
-    },
-    {
-      'min': 275,
-      'next': 400,
-      'badge': 'PLATINUM',
-      'emoji': '💠',
-      'title': 'Platinum',
-      'color': const Color(0xFF0891B2),
-    },
-    {
-      'min': 400,
-      'next': 600,
-      'badge': 'DIAMOND',
-      'emoji': '💎',
-      'title': 'Diamond',
-      'color': const Color(0xFF2563EB),
-    },
-    {
-      'min': 600,
-      'next': 900,
-      'badge': 'MASTER',
-      'emoji': '🔮',
-      'title': 'Score Master',
-      'color': AppTheme.primaryDark,
-    },
-    {
-      'min': 900,
-      'next': 1300,
-      'badge': 'GRANDMASTER',
-      'emoji': '🌠',
-      'title': 'Grand Master',
-      'color': const Color(0xFFDB2777),
-    },
-    {
-      'min': 1300,
-      'next': 2000,
-      'badge': 'CHALLENGER',
-      'emoji': '⚔️',
-      'title': 'Challenger',
-      'color': const Color(0xFFDC2626),
-    },
-    {
-      'min': 2000,
-      'next': 9999,
-      'badge': 'IMMORTAL',
-      'emoji': '🌌',
-      'title': 'Immortal',
-      'color': AppTheme.primary,
-    },
+  static final List _kScoreLevels = [
+  {
+  'min': 0,
+  'next': 10,
+  'badge': 'BRONZE I',
+  'emoji': '🥉',
+  'title': 'Bronze I',
+  'color': AppTheme.warningBrown,
+  },
+  {
+  'min': 10,
+  'next': 30,
+  'badge': 'BRONZE II',
+  'emoji': '🥉',
+  'title': 'Bronze II',
+  'color': const Color(0xFF92400E),
+  },
+  {
+  'min': 30,
+  'next': 60,
+  'badge': 'SILVER I',
+  'emoji': '🥈',
+  'title': 'Silver I',
+  'color': AppTheme.textSecondary,
+  },
+  {
+  'min': 60,
+  'next': 100,
+  'badge': 'SILVER II',
+  'emoji': '🥈',
+  'title': 'Silver II',
+  'color': const Color(0xFF475569),
+  },
+  {
+  'min': 100,
+  'next': 175,
+  'badge': 'GOLD I',
+  'emoji': '🥇',
+  'title': 'Gold I',
+  'color': AppTheme.warning,
+  },
+  {
+  'min': 175,
+  'next': 275,
+  'badge': 'GOLD II',
+  'emoji': '🥇',
+  'title': 'Gold II',
+  'color': AppTheme.warningBrown,
+  },
+  {
+  'min': 275,
+  'next': 400,
+  'badge': 'PLATINUM',
+  'emoji': '💠',
+  'title': 'Platinum',
+  'color': const Color(0xFF0891B2),
+  },
+  {
+  'min': 400,
+  'next': 600,
+  'badge': 'DIAMOND',
+  'emoji': '💎',
+  'title': 'Diamond',
+  'color': const Color(0xFF2563EB),
+  },
+  {
+  'min': 600,
+  'next': 900,
+  'badge': 'MASTER',
+  'emoji': '🔮',
+  'title': 'Score Master',
+  'color': AppTheme.primaryDark,
+  },
+  {
+  'min': 900,
+  'next': 1300,
+  'badge': 'GRANDMASTER',
+  'emoji': '🌠',
+  'title': 'Grand Master',
+  'color': const Color(0xFFDB2777),
+  },
+  {
+  'min': 1300,
+  'next': 2000,
+  'badge': 'CHALLENGER',
+  'emoji': '⚔️',
+  'title': 'Challenger',
+  'color': const Color(0xFFDC2626),
+  },
+  {
+  'min': 2000,
+  'next': 9999,
+  'badge': 'IMMORTAL',
+  'emoji': '🌌',
+  'title': 'Immortal',
+  'color': AppTheme.primary,
+  },
   ];
 
   Map<String, dynamic> _getLevel(int v) {
@@ -1024,7 +1030,7 @@ class _Stamp extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.85), width: 2),
         borderRadius: BorderRadius.circular(3),
       ),
-      child: Text(
+      child: EmojiText(
         label.toUpperCase(),
         style: WD.heading(
           size: 15,
@@ -1036,10 +1042,15 @@ class _Stamp extends StatelessWidget {
   );
 }
 
-/// Satu baris buku catatan: keterangan (mesin ketik) | catatan (tulisan tangan).
+/// Satu baris buku catatan: ikon + keterangan (mesin ketik) | catatan (tulisan tangan).
 class _LedgerRow extends StatelessWidget {
-  const _LedgerRow({required this.label, required this.value});
+  const _LedgerRow({
+    required this.label,
+    required this.value,
+    this.iconAsset,
+  });
   final String label, value;
+  final String? iconAsset;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -1047,6 +1058,10 @@ class _LedgerRow extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        if (iconAsset != null) ...[
+          UiIcon(iconAsset!, size: 20),
+          const SizedBox(width: 8),
+        ],
         Expanded(
           flex: 5,
           child: EmojiText(label, style: WD.typed(size: 13.5)),
@@ -1114,7 +1129,7 @@ class _InkBar extends StatelessWidget {
 // ══════════════════════════════════════════════════════════════
 class _LevelSheet extends StatefulWidget {
   final UserProfile? profile;
-  final List<Map<String, dynamic>> kLevels, kScoreLevels;
+  final List kLevels, kScoreLevels;
   final Map<String, dynamic> Function(int) getLevelFn, getScoreLevelFn;
 
   const _LevelSheet({
@@ -1164,7 +1179,10 @@ class _LevelSheetState extends State<_LevelSheet> {
             ),
             FolderTabBar(
               labels: const ['Kecerdasan', 'Skor'],
-              icons: const [Icons.psychology_rounded, Icons.military_tech_rounded],
+              icons: const [
+                Icons.psychology_rounded,
+                Icons.military_tech_rounded,
+              ],
               selectedIndex: _tab,
               onSelected: (i) => setState(() => _tab = i),
             ),
@@ -1199,8 +1217,8 @@ class _LevelSheetState extends State<_LevelSheet> {
                       );
                     }
                     final l = levels[i - 1];
-                    final isCurrent = identical(l, current) ||
-                        l['badge'] == current['badge'];
+                    final isCurrent =
+                        identical(l, current) || l['badge'] == current['badge'];
                     final passed = value >= (l['next'] as int);
                     return _levelTile(l, isCurrent, passed);
                   },
@@ -1215,8 +1233,7 @@ class _LevelSheetState extends State<_LevelSheet> {
 
   Widget _levelTile(Map<String, dynamic> l, bool isCurrent, bool passed) {
     final next = l['next'] as int;
-    final range =
-    next >= 9999 ? '${l['min']}+' : '${l['min']} – ${next - 1}';
+    final range = next >= 9999 ? '${l['min']}+' : '${l['min']} – ${next - 1}';
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Opacity(
@@ -1240,7 +1257,10 @@ class _LevelSheetState extends State<_LevelSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(l['title'] as String, style: WD.heading(size: 19)),
-                    Text(range, style: WD.typed(size: 11.5, color: WD.textMuted)),
+                    Text(
+                      range,
+                      style: WD.typed(size: 11.5, color: WD.textMuted),
+                    ),
                   ],
                 ),
               ),
