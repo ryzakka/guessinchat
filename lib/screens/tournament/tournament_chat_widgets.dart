@@ -13,6 +13,7 @@ import 'package:guessinchat/models/chat_message.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/screens/profile/edit_profile_screen.dart' show kFrames, ProfileFramedAvatar;
 import '../shared/quiz_constants.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ─────────────────────────────────────────────────────────────
 // HELPERS
@@ -434,7 +435,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                         ),
                       ),
                     Center(
-                      child: Icon(
+                      child: AppIcon(
                         canSend ? Icons.send_rounded : Icons.send_outlined,
                         color: canSend ? Colors.white : AppTheme.textHint,
                         size: 20,
@@ -619,7 +620,7 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
                   AnimatedRotation(
                     turns: _expanded ? 0.5 : 0,
                     duration: const Duration(milliseconds: 260),
-                    child: Icon(Icons.keyboard_arrow_down_rounded,
+                    child: AppIcon(Icons.keyboard_arrow_down_rounded,
                         size: 20,
                         color: _expanded ? accentColor : AppTheme.textMuted),
                   ),
@@ -694,7 +695,7 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
                                 color: AppTheme.success, shape: BoxShape.circle,
                                 boxShadow: [BoxShadow(color: AppTheme.successMid.withValues(alpha: 0.45),
                                     blurRadius: 0, offset: const Offset(0, 2))]),
-                            child: const Center(child: Icon(Icons.check_rounded, color: Colors.white, size: 13)),
+                            child: const Center(child: AppIcon(Icons.check_rounded, color: Colors.white, size: 13)),
                           ),
                           const SizedBox(width: 8),
                           Flexible(

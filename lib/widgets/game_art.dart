@@ -14,16 +14,16 @@ enum FoxPose {
 
 /// Paths are case-sensitive on Cloudflare Pages and Android.
 abstract class GameAssets {
-  static const logo = 'assets/icon/app_icon.png';
+  static const logo = 'assets/icon/iconapp.webp';
   static const foxes = {
-    FoxPose.greeting: 'assets/char/fox-menyapa.png',
-    FoxPose.thinking: 'assets/char/fox-berpikir.png',
-    FoxPose.cheering: 'assets/char/fox-hore.png',
-    FoxPose.panic: 'assets/char/fox-panik.png',
-    FoxPose.happy: 'assets/char/fox-senang.png',
-    FoxPose.focused: 'assets/char/fox-terbangjatuhfokus.png',
-    FoxPose.flying: 'assets/char/fox-terbangjatuhsenang.png',
-    FoxPose.pointing: 'assets/char/fox-tunjuk.png',
+    FoxPose.greeting: 'assets/char/fox-menyapa.webp',
+    FoxPose.thinking: 'assets/char/fox-berpikir.webp',
+    FoxPose.cheering: 'assets/char/fox-hore.webp',
+    FoxPose.panic: 'assets/char/fox-panik.webp',
+    FoxPose.happy: 'assets/char/fox-senang.webp',
+    FoxPose.focused: 'assets/char/fox-terbangjatuhfokus.webp',
+    FoxPose.flying: 'assets/char/fox-terbangjatuhsenang.webp',
+    FoxPose.pointing: 'assets/char/fox-tunjuk.webp',
   };
   static const countdown = [
     'assets/indikator/melodi-angka1.webp',
@@ -45,10 +45,10 @@ abstract class GameAssets {
   static const perfect = 'assets/indikator/melodi-perfect.webp';
   static const ready = 'assets/indikator/melodi-ready.webp';
   static const timeout = 'assets/indikator/melodi-timeout.webp';
-  static const darkWeave = 'assets/latar/anyaman-gelap.webp';
-  static const wornWeave = 'assets/latar/anyaman-rusak.webp';
-  static const dimWeave = 'assets/latar/anyaman-temaram.webp';
-  static const paper = 'assets/latar/kertaslusuh.webp';
+  static const darkWeave = 'assets/latar/latarbg1.webp';
+  static const wornWeave = 'assets/latar/latarcard-kremtua.webp';
+  static const dimWeave = 'assets/latar/latarcard-kremmuda.webp';
+  static const paper = 'assets/latar/latarcard-kremmuda.webp';
   static const medals = [
     'assets/medals/medals-mainterus-1.webp',
     'assets/medals/medals-mainterus-2.webp',
@@ -61,6 +61,15 @@ abstract class GameAssets {
     'assets/medals/medals-mainterus-9.webp',
     'assets/medals/medals-mainterus-maks.webp',
   ];
+  static const bg1 = 'assets/latar/latarbg1.webp';
+  static const bg2 = 'assets/latar/latarbg2.webp';
+  static const cardLight = 'assets/latar/latarcard-kremmuda.webp';
+  static const cardDark = 'assets/latar/latarcard-kremtua.webp';
+  static const iconApp = 'assets/icon/iconapp.webp';
+  static const logoWide = 'assets/icon/app_icon.webp';
+  static const logo1 = 'assets/icon/logoapp1.webp';
+  static const logo2 = 'assets/icon/logoapp2.webp';
+  static const logo3 = 'assets/icon/logoapp3.webp';
   static const medalTargets = [1, 5, 10, 25, 50, 75, 100, 150, 250, 500];
 
   static List<String> get all => [
@@ -176,7 +185,7 @@ class PlayMedalCollection extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeading('Medali Main Terus'),
+        const TextBanner(TextBanners.medaliKamu, width: 170, label: 'Medali Main Terus'),
         const SizedBox(height: 8),
         Text(
           '$totalGames permainan tercatat. Buka medali dengan terus bermain.',
@@ -220,11 +229,7 @@ class PlayMedalCollection extends StatelessWidget {
                           style: WD.typed(size: 11, color: WD.textMuted),
                         ),
                         if (!unlocked)
-                          const Icon(
-                            Icons.lock_outline,
-                            size: 12,
-                            color: WD.textMuted,
-                          ),
+                          const UiIcon(UiIcons.gembokKunci, size: 14),
                       ],
                     ),
                   ),
@@ -236,4 +241,317 @@ class PlayMedalCollection extends StatelessWidget {
       ],
     ),
   );
+}
+
+// ═══════════════════════════════════════════════════════════════
+// IKON UI — aset origami menggantikan ikon Material
+// ═══════════════════════════════════════════════════════════════
+
+/// Nama berkas di assets/icon-ui/.
+abstract class UiIcons {
+  static const _d = 'assets/icon-ui/';
+  static const akurasi = '${_d}akurasi.webp';
+  static const benar = '${_d}benar.webp';
+  static const bintang = '${_d}bintang.webp';
+  static const bintangAi = '${_d}bintanggemercikatauAI.webp';
+  static const buatRuangan = '${_d}buatruangan.webp';
+  static const centang = '${_d}centang.webp';
+  static const dadu = '${_d}dadu.webp';
+  static const online = '${_d}dotgreenonline.webp';
+  static const efisiensi = '${_d}efisiensi.webp';
+  static const eksplor = '${_d}eksplorjelajahi.webp';
+  static const gembokBuka = '${_d}gembokbuka.webp';
+  static const gembokKunci = '${_d}gembokkunci.webp';
+  static const global = '${_d}global.webp';
+  static const home = '${_d}home.webp';
+  static const poinPts = '${_d}iconpoinpts.webp';
+  static const jam = '${_d}jam.webp';
+  static const kategori = '${_d}kategori.webp';
+  static const keluar = '${_d}keluar.webp';
+  static const mudah = '${_d}kesulitan-mudah.webp';
+  static const sedang = '${_d}kesulitan-sedang.webp';
+  static const susah = '${_d}kesulitan-susah.webp';
+  static const kirim = '${_d}kirim.webp';
+  static const mahkota = '${_d}mahkota.webp';
+  static const masuk = '${_d}masuk.webp';
+  static const medali = '${_d}medali.webp';
+  static const panahKanan = '${_d}panahkanan.webp';
+  static const panahKiri = '${_d}panahkiri.webp';
+  static const pemainAktif = '${_d}pemainaktif.webp';
+  static const pengaturan = '${_d}pengaturan.webp';
+  static const peringkat = '${_d}peringkat.webp';
+  static const piala = '${_d}pialatrofi.webp';
+  static const play = '${_d}play.webp';
+  static const profil = '${_d}profilakun.webp';
+  static const refresh = '${_d}refresh.webp';
+  static const ruanganSaya = '${_d}ruangsaya.webp';
+  static const salah = '${_d}salah.webp';
+  static const silang = '${_d}silang.webp';
+  static const soal = '${_d}soalataupertanyaan.webp';
+  static const statistik = '${_d}statistik.webp';
+  static const stik = '${_d}stikcontrollergim.webp';
+  static const stik2 = '${_d}stikcontrollergim2.webp';
+  static const tagar = '${_d}tagarhashtag.webp';
+  static const tingkatKesulitan = '${_d}tingkatkesulitan.webp';
+  static const totalPoin = '${_d}totalpoin.webp';
+  static const tidur = '${_d}zzzsleep.webp';
+
+  /// Ikon Material → aset. Ikon yang tidak ada di sini tetap memakai Material.
+  static final Map<IconData, String> byMaterial = {
+    Icons.close_rounded: silang,
+    Icons.highlight_off_rounded: salah,
+    Icons.check_rounded: centang,
+    Icons.check_circle_outline_rounded: benar,
+    Icons.check_circle_rounded: benar,
+    Icons.task_alt_rounded: benar,
+    Icons.send_rounded: kirim,
+    Icons.send_outlined: kirim,
+    Icons.lock_rounded: gembokKunci,
+    Icons.lock_outline_rounded: gembokKunci,
+    Icons.lock_outline: gembokKunci,
+    Icons.lock_clock_rounded: gembokKunci,
+    Icons.lock_open_rounded: gembokBuka,
+    Icons.military_tech_rounded: medali,
+    Icons.emoji_events_rounded: piala,
+    Icons.emoji_events_outlined: piala,
+    Icons.arrow_back_ios_new_rounded: panahKiri,
+    Icons.arrow_back_rounded: panahKiri,
+    Icons.arrow_forward_rounded: panahKanan,
+    Icons.chevron_right_rounded: panahKanan,
+    Icons.tag_rounded: tagar,
+    Icons.leaderboard_rounded: peringkat,
+    Icons.tune_rounded: tingkatKesulitan,
+    Icons.play_arrow_rounded: play,
+    Icons.login_rounded: masuk,
+    Icons.groups_2_rounded: pemainAktif,
+    Icons.groups_rounded: pemainAktif,
+    Icons.group_add_rounded: pemainAktif,
+    Icons.bolt_rounded: efisiensi,
+    Icons.refresh_rounded: refresh,
+    Icons.sync_rounded: refresh,
+    Icons.quiz_rounded: soal,
+    Icons.psychology_rounded: bintangAi,
+    Icons.auto_awesome_outlined: bintangAi,
+    Icons.person_outline_rounded: profil,
+    Icons.emoji_emotions_rounded: profil,
+    Icons.public_rounded: global,
+    Icons.home_rounded: home,
+    Icons.explore_rounded: eksplor,
+    Icons.explore_outlined: eksplor,
+    Icons.meeting_room_rounded: ruanganSaya,
+    Icons.meeting_room_outlined: ruanganSaya,
+    Icons.add_rounded: buatRuangan,
+    Icons.category_rounded: kategori,
+    Icons.access_time_rounded: jam,
+    Icons.hourglass_bottom_rounded: jam,
+    Icons.sports_esports_rounded: stik,
+    Icons.fact_check_outlined: soal,
+    Icons.logout_rounded: keluar,
+    Icons.exit_to_app_rounded: keluar,
+    Icons.settings_rounded: pengaturan,
+  };
+
+  /// Varian "outline"/nonaktif ditampilkan lebih pudar.
+  static final Set<IconData> dim = {Icons.send_outlined};
+}
+
+/// Pengganti `Icon`: memakai aset origami bila tersedia, jika tidak jatuh
+/// kembali ke ikon Material. Warna diabaikan untuk aset (sudah berwarna).
+class AppIcon extends StatelessWidget {
+  const AppIcon(this.icon, {super.key, this.size, this.color, this.semanticLabel});
+  final IconData? icon;
+  final double? size;
+  final Color? color;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = icon;
+    if (data == null) return SizedBox.square(dimension: size ?? 24);
+    // Ikon putih dipakai di atas lingkaran/tombol berwarna: aset berwarna akan
+    // hilang di sana, jadi tetap pakai ikon Material agar kontras terjaga.
+    final onColor = color != null && color!.computeLuminance() > 0.95;
+    final asset = onColor ? null : UiIcons.byMaterial[data];
+    final s = size ?? IconTheme.of(context).size ?? 24;
+    if (asset == null) {
+      return Icon(data, size: size, color: color, semanticLabel: semanticLabel);
+    }
+    Widget img = GameArt(asset, width: s, height: s, label: semanticLabel);
+    if (UiIcons.dim.contains(data)) img = Opacity(opacity: 0.55, child: img);
+    return img;
+  }
+}
+
+/// Menampilkan aset ikon langsung (tanpa lewat IconData).
+class UiIcon extends StatelessWidget {
+  const UiIcon(this.asset, {super.key, this.size = 24, this.label});
+  final String asset;
+  final double size;
+  final String? label;
+  @override
+  Widget build(BuildContext context) =>
+      GameArt(asset, width: size, height: size, label: label);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PERINGKAT (12 tier) — assets/peringkat/
+// ═══════════════════════════════════════════════════════════════
+
+abstract class RankAssets {
+  static const files = [
+    'assets/peringkat/01_rookie.webp',
+    'assets/peringkat/02_kadet.webp',
+    'assets/peringkat/03_rising_star.webp',
+    'assets/peringkat/04_skilled.webp',
+    'assets/peringkat/05_expert.webp',
+    'assets/peringkat/06_ace.webp',
+    'assets/peringkat/07_pro_player.webp',
+    'assets/peringkat/08_elite.webp',
+    'assets/peringkat/09_quiz_master.webp',
+    'assets/peringkat/10_grand_master.webp',
+    'assets/peringkat/11_champion.webp',
+    'assets/peringkat/12_legendary.webp',
+  ];
+
+  /// Cocokkan dari judul tier (mis. "Kadet Kuis", "Pro Player").
+  static String forTitle(String title) {
+    final t = title.toLowerCase();
+    if (t.contains('legend')) return files[11];
+    if (t.contains('champion')) return files[10];
+    if (t.contains('grand')) return files[9];
+    if (t.contains('quiz master') || t.contains('master')) return files[8];
+    if (t.contains('elite')) return files[7];
+    if (t.contains('pro')) return files[6];
+    if (t.contains('ace')) return files[5];
+    if (t.contains('expert')) return files[4];
+    if (t.contains('skilled')) return files[3];
+    if (t.contains('rising')) return files[2];
+    if (t.contains('kadet') || t.contains('cadet')) return files[1];
+    return files[0];
+  }
+}
+
+class RankArt extends StatelessWidget {
+  const RankArt(this.title, {super.key, this.size = 40});
+  final String title;
+  final double size;
+  @override
+  Widget build(BuildContext context) =>
+      GameArt(RankAssets.forTitle(title), width: size, height: size, label: title);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// KESULITAN — mudah / sedang / sulit
+// ═══════════════════════════════════════════════════════════════
+
+class DifficultyArt extends StatelessWidget {
+  const DifficultyArt(this.key_, {super.key, this.width = 60});
+  final String key_;
+  final double width;
+  @override
+  Widget build(BuildContext context) {
+    final k = key_.toLowerCase();
+    final asset = k.contains('mudah') || k.contains('easy')
+        ? UiIcons.mudah
+        : k.contains('sedang') || k.contains('medium')
+            ? UiIcons.sedang
+            : UiIcons.susah;
+    final ratio = asset == UiIcons.susah ? 307 / 768 : 0.5;
+    return GameArt(asset, width: width, height: width * ratio, label: key_);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SPANDUK TEKS — assets/indikator/teks-*.webp
+// ═══════════════════════════════════════════════════════════════
+
+abstract class TextBanners {
+  static const _d = 'assets/indikator/';
+  static const beranda = '${_d}teks-beranda.webp';
+  static const jelajah = '${_d}teks-jelajahiruangan.webp';
+  static const peringkat = '${_d}teks-papanperingkat.webp';
+  static const kosong = '${_d}teks-belumadadatanih.webp';
+  static const offline = '${_d}teks-ehtidakadakoneksiinternet.webp';
+  static const error = '${_d}teks-yaherror.webp';
+  static const cobaLagi = '${_d}teks-mencobakembali.webp';
+  static const cobaLagiNanti = '${_d}teks-cobalaginanti.webp';
+  static const aiBerpikir = '${_d}teks-aisedangberpikir.webp';
+  static const peladenSibuk = '${_d}teks-sepertinyapeladensedangsibuk.webp';
+  static const yukJawab = '${_d}teks-yukmulaijawabsoal.webp';
+  static const mulai = '${_d}teks-mulai.webp';
+  static const memuat = '${_d}teks-memuatguessinchat.webp';
+  static const medaliKamu = '${_d}teks-medalikamu.webp';
+}
+
+/// Spanduk teks dengan lebar tetap; tinggi mengikuti rasio aslinya.
+class TextBanner extends StatelessWidget {
+  const TextBanner(this.asset, {super.key, this.width = 220, this.label});
+  final String asset;
+  final double width;
+  final String? label;
+  @override
+  Widget build(BuildContext context) => Image.asset(
+        asset,
+        width: width,
+        fit: BoxFit.contain,
+        cacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).ceil(),
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: label == null,
+        semanticLabel: label,
+        errorBuilder: (_, _, _) =>
+            label == null ? const SizedBox.shrink() : Text(label!),
+      );
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// EMOJI → ASET. Emoji yang punya padanan aset diganti gambar; sisanya Text.
+// ═══════════════════════════════════════════════════════════════
+
+abstract class EmojiAssets {
+  static const map = {
+    '🎲': UiIcons.dadu,
+    '🎮': UiIcons.stik,
+    '🕹️': UiIcons.stik2,
+    '🕹': UiIcons.stik2,
+    '🏆': UiIcons.piala,
+    '👑': UiIcons.mahkota,
+    '🎯': UiIcons.akurasi,
+    '⚡': UiIcons.efisiensi,
+    '🔒': UiIcons.gembokKunci,
+    '🔓': UiIcons.gembokBuka,
+    '🏅': UiIcons.medali,
+    '🥇': UiIcons.medali,
+    '⭐': UiIcons.bintang,
+    '🌟': UiIcons.bintang,
+    '✨': UiIcons.bintangAi,
+    '🧠': UiIcons.bintangAi,
+    '🚪': UiIcons.keluar,
+    '⚙️': UiIcons.pengaturan,
+    '📊': UiIcons.statistik,
+    '🌍': UiIcons.global,
+    '🌏': UiIcons.global,
+    '⏱️': UiIcons.jam,
+    '⏰': UiIcons.jam,
+    '🗂️': UiIcons.kategori,
+    '📝': UiIcons.soal,
+    '❓': UiIcons.soal,
+    '🏠': UiIcons.home,
+    '🧭': UiIcons.eksplor,
+  };
+}
+
+class EmojiArt extends StatelessWidget {
+  const EmojiArt(this.emoji, {super.key, this.size = 20, this.style});
+  final String emoji;
+  final double size;
+  final TextStyle? style;
+  @override
+  Widget build(BuildContext context) {
+    final asset = EmojiAssets.map[emoji.trim()];
+    if (asset == null) {
+      return Text(emoji, style: style ?? TextStyle(fontSize: size, height: 1));
+    }
+    return UiIcon(asset, size: size * 1.15);
+  }
 }

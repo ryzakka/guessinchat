@@ -16,6 +16,7 @@
 
 import 'package:flutter/material.dart';
 import 'app_fonts.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 abstract class WD {
   // Warna
@@ -112,6 +113,14 @@ class PaperPanel extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
       color: color,
+      // Tekstur kertas dari aset; hanya untuk panel kertas standar.
+      image: color == WD.paper
+          ? const DecorationImage(
+              image: AssetImage(GameAssets.cardLight),
+              fit: BoxFit.cover,
+              opacity: 0.55,
+            )
+          : null,
       borderRadius: BorderRadius.circular(6),
       border: Border.all(color: WD.edge, width: 1.5),
       boxShadow: [
@@ -272,7 +281,7 @@ class _FolderTab extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: 20, color: selected ? WD.ink : WD.textMuted),
+                  AppIcon(icon, size: 20, color: selected ? WD.ink : WD.textMuted),
                   Text(
                     label,
                     maxLines: 1,
@@ -312,6 +321,37 @@ class BrushButton extends StatelessWidget {
   final Color color;
   final IconData? icon;
 
+  /// Emoji di awal label diganti aset; "Coba lagi" memakai spanduk teks.
+  List<Widget> _labelParts() {
+    final plain = label.trim();
+    if (plain.toLowerCase() == 'coba lagi') {
+      return const [
+        Flexible(child: TextBanner(TextBanners.cobaLagi, width: 120, label: 'Coba lagi')),
+      ];
+    }
+    if (plain.startsWith('🚀')) {
+      return [
+        const UiIcon(UiIcons.play, size: 24),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(plain.substring('🚀'.length).trim(), textAlign: TextAlign.center),
+        ),
+      ];
+    }
+    for (final e in EmojiAssets.map.keys) {
+      if (plain.startsWith(e)) {
+        return [
+          EmojiArt(e, size: 22),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(plain.substring(e.length).trim(), textAlign: TextAlign.center),
+          ),
+        ];
+      }
+    }
+    return [Flexible(child: Text(label, textAlign: TextAlign.center))];
+  }
+
   @override
   Widget build(BuildContext context) => Opacity(
     opacity: onPressed == null ? 0.5 : 1,
@@ -331,10 +371,10 @@ class BrushButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 20),
+              AppIcon(icon, size: 20),
               const SizedBox(width: 8),
             ],
-            Flexible(child: Text(label, textAlign: TextAlign.center)),
+            ..._labelParts(),
           ],
         ),
       ),
@@ -391,7 +431,7 @@ class PaperStripButton extends StatelessWidget {
           SizedBox(
             width: 22,
             child: selected
-                ? const Icon(
+                ? const AppIcon(
                     Icons.play_arrow_rounded,
                     color: WD.paperLight,
                     size: 24,
@@ -417,7 +457,7 @@ class PaperStripButton extends StatelessWidget {
                     child: Row(
                       children: [
                         if (icon != null) ...[
-                          Icon(icon, size: 20, color: WD.ink),
+                          AppIcon(icon, size: 20, color: WD.ink),
                           const SizedBox(width: 10),
                         ],
                         Expanded(

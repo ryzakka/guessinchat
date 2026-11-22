@@ -38,6 +38,7 @@ import '../shared/room_panel.dart';
 import '../shared/quiz_constants.dart';
 import '../shared/player_profile_sheet.dart';
 import 'package:guessinchat/screens/main/main_shell.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ─────────────────────────────────────────────────────────────
 // TEMA WARNA ARENA TURNAMEN
@@ -1018,7 +1019,7 @@ class _TCSState extends State<TournamentScreen>
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: wide ? 22 : 8),
                 child: Row(children: [
-                  _Btn(icon: Icons.arrow_back_ios_new_rounded, onTap: _leaveRoomAndGoHome),
+                  _Btn(icon: Icons.logout_rounded, onTap: _leaveRoomAndGoHome),
                   SizedBox(width: wide ? 14 : 8),
                   Container(
                     width: wide ? 48 : 40,
@@ -1904,7 +1905,7 @@ class _WaitingTopBar extends StatelessWidget {
                       color: AppTheme.surface.withValues(alpha: 0.12)),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.tune_rounded, size: 12,
+                  AppIcon(Icons.tune_rounded, size: 12,
                       color: AppTheme.surface.withValues(alpha: 0.60)),
                   const SizedBox(width: 4),
                   Text('Atur', style: TextStyle(fontSize: 10.5,
@@ -2033,7 +2034,7 @@ class _PlayersPanel extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: _kYellow.withValues(alpha: 0.23)),
               ),
-              child: const Icon(Icons.groups_2_rounded, size: 18, color: _kYellow),
+              child: const AppIcon(Icons.groups_2_rounded, size: 18, color: _kYellow),
             ),
             const SizedBox(width: 10),
             const Expanded(
@@ -2181,7 +2182,7 @@ class _PlayerReadyTile extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(color: AppTheme.podiumBg, width: 1.6),
                   ),
-                  child: Icon(ready ? Icons.check_rounded : Icons.more_horiz_rounded, size: 8, color: AppTheme.surface),
+                  child: AppIcon(ready ? Icons.check_rounded : Icons.more_horiz_rounded, size: 8, color: AppTheme.surface),
                 ),
               ),
             ]),
@@ -2293,12 +2294,8 @@ class _WaitingChatPanelState extends State<_WaitingChatPanel> {
               return Center(child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('💬', style: TextStyle(fontSize: 28,
-                      color: AppTheme.surface.withValues(alpha: 0.15))),
-                  const SizedBox(height: 8),
-                  Text('Belum ada pesan...',
-                      style: TextStyle(fontSize: 11,
-                          color: AppTheme.surface.withValues(alpha: 0.25))),
+                  const TextBanner(TextBanners.yukJawab, width: 150,
+                      label: 'Yuk mulai jawab soal'),
                 ],
               ));
             }
@@ -2399,7 +2396,7 @@ class _ChatInputBar extends StatelessWidget {
                   color: _kYellDk.withValues(alpha: 0.45),
                   blurRadius: 0, offset: const Offset(0, 2.5))],
             ),
-            child: const Icon(Icons.send_rounded,
+            child: const AppIcon(Icons.send_rounded,
                 size: 18, color: AppTheme.surface),
           ),
         ),
@@ -2485,7 +2482,7 @@ class _ActionBar extends StatelessWidget {
                 border: Border.all(color: AppTheme.surface.withValues(alpha: 0.09)),
               ),
               child: Row(children: [
-                Icon(totalCount < 2 ? Icons.group_add_rounded : Icons.hourglass_bottom_rounded,
+                AppIcon(totalCount < 2 ? Icons.group_add_rounded : Icons.hourglass_bottom_rounded,
                     size: 16, color: totalCount < 2 ? _kYellow : _kGreen),
                 const SizedBox(width: 9),
                 Expanded(child: Text(
@@ -2898,7 +2895,7 @@ class _InputBarState extends State<_InputBar> {
                       ? [BoxShadow(color: _kYellDk.withValues(alpha: 0.55),
                       blurRadius: 0, offset: const Offset(0, 3))]
                       : null),
-              child: Icon(
+              child: AppIcon(
                   canSend ? Icons.send_rounded : Icons.send_outlined,
                   color: canSend
                       ? AppTheme.surface : AppTheme.surface.withValues(alpha: 0.22),
@@ -3036,7 +3033,7 @@ class _ArenaParticipantsPanel extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 15, 16, 12),
           child: Row(children: [
-            const Icon(Icons.military_tech_rounded, size: 18, color: _kYellow),
+            const AppIcon(Icons.military_tech_rounded, size: 18, color: _kYellow),
             const SizedBox(width: 8),
             const Expanded(child: Text('Live peserta', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: AppTheme.surface))),
             Text('${sorted.length}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: AppTheme.surface.withValues(alpha: 0.55))),
@@ -3099,7 +3096,7 @@ class _ArenaChatHeader extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
     decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.surface.withValues(alpha: 0.065)))),
     child: Row(children: [
-      const Icon(Icons.chat_bubble_rounded, color: _kYellow, size: 17),
+      const AppIcon(Icons.chat_bubble_rounded, color: _kYellow, size: 17),
       const SizedBox(width: 8),
       const Expanded(child: Text('Obrolan Arena', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: AppTheme.surface))),
       _StatePill(label: quizOpen ? 'Kuis aktif' : 'Bebas chat', icon: quizOpen ? Icons.lock_clock_rounded : Icons.forum_rounded, color: quizOpen ? _kRed : _kGreen),
@@ -3136,7 +3133,7 @@ class _HeaderMetric extends StatelessWidget {
       border: Border.all(color: color.withValues(alpha: 0.20)),
     ),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 15, color: color),
+      AppIcon(icon, size: 15, color: color),
       const SizedBox(width: 6),
       Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Text(label, style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w800, color: AppTheme.surface.withValues(alpha: 0.35))),
@@ -3163,7 +3160,7 @@ class _StatePill extends StatelessWidget {
       border: Border.all(color: color.withValues(alpha: 0.28)),
     ),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 14, color: color),
+      AppIcon(icon, size: 14, color: color),
       const SizedBox(width: 5),
       Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: color)),
     ]),
@@ -3191,7 +3188,7 @@ class _Btn extends StatelessWidget {
             border: Border.all(color: ac.withValues(alpha: 0.25))),
         child: Center(child: emoji != null
             ? Text(emoji!, style: const TextStyle(fontSize: 18))
-            : Icon(icon, size: 18,
+            : AppIcon(icon, size: 18,
             color: iconColor ?? AppTheme.surface.withValues(alpha: 0.75))),
       ),
     );
@@ -3214,13 +3211,13 @@ class _BotBanner extends StatelessWidget {
           decoration: BoxDecoration(
               gradient: const LinearGradient(colors: [_kYellDk, _kYellow]),
               borderRadius: BorderRadius.circular(10)),
-          child: const Center(child: Text('✨',
-              style: TextStyle(fontSize: 17)))),
+          child: const Center(child: UiIcon(UiIcons.bintangAi, size: 24))),
       const SizedBox(width: 11),
-      const Expanded(child: Text('AI sedang menyiapkan soal...',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800,
-              color: AppTheme.surface))),
-      const Text('🧠', style: TextStyle(fontSize: 20)),
+      const Expanded(child: Align(
+          alignment: Alignment.centerLeft,
+          child: TextBanner(TextBanners.aiBerpikir, width: 110,
+              label: 'AI sedang menyiapkan soal...'))),
+      const UiIcon(UiIcons.bintangAi, size: 26),
     ]),
   );
 }

@@ -7,6 +7,7 @@
 
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
@@ -299,7 +300,7 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
       height: 120,
       alignment: Alignment.center,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text('📊', style: TextStyle(fontSize: 36)),
+        const UiIcon(UiIcons.statistik, size: 44),
         const SizedBox(height: 8),
         Text('Belum ada data skor', style: WD.hand(size: 24)),
         const SizedBox(height: 2),

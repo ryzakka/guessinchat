@@ -14,6 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'quiz_setup_sheets.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ─────────────────────────────────────────────────────────────
 // MIXIN
@@ -554,7 +555,7 @@ class _AppBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: _kBorder),
             ),
-            child: const Icon(Icons.arrow_back_ios_new_rounded,
+            child: const AppIcon(Icons.arrow_back_ios_new_rounded,
                 size: 15, color: _kText),
           ),
         ),

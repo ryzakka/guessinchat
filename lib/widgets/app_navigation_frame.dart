@@ -72,27 +72,11 @@ class AppNavigationFrame extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(left: 22, bottom: 28),
-              child: Row(
-                children: [
-                  const GameArt(
-                    GameAssets.logo,
-                    width: 40,
-                    height: 40,
-                    label: 'GuessInChat',
-                  ),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: Text(
-                      'GuessInChat',
-                      overflow: TextOverflow.ellipsis,
-                      style: WD.heading(
-                        size: 26,
-                        color: WD.paperLight,
-                        weight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
+              child: const GameArt(
+                GameAssets.logo3,
+                width: 170,
+                height: 113,
+                label: 'GuessInChat',
               ),
             ),
             for (var i = 0; i < _labels.length; i++)

@@ -13,6 +13,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:guessinchat/models/user_profile.dart';
 import 'package:guessinchat/screens/profile/edit_profile_screen.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ══════════════════════════════════════════════════════════════
 // ENTRY POINT
@@ -373,7 +374,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                     border: Border.all(
                         color: Colors.white.withValues(alpha: 0.30), width: 1),
                   ),
-                  child: const Icon(Icons.close_rounded,
+                  child: const AppIcon(Icons.close_rounded,
                       size: 16, color: Colors.white),
                 ),
               ),
@@ -399,8 +400,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                   ],
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(level['emoji'] as String,
-                      style: const TextStyle(fontSize: 11)),
+                  RankArt(level['title'] as String, size: 18),
                   const SizedBox(width: 5),
                   Text(
                     level['badge'] as String,

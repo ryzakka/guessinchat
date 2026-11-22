@@ -16,6 +16,7 @@ import 'basic_chat_widgets.dart';
 import '../shared/quiz_constants.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // Helpers
 Color _darken(Color c, [double amt = 0.18]) =>
@@ -71,7 +72,7 @@ extension BasicScreenBuilders on BasicChatScreenState {
                 child: Row(children: [
                   // Back button
                   _NavButton(
-                    icon: Icons.arrow_back_ios_new_rounded,
+                    icon: Icons.logout_rounded,
                     onTap: leaveRoomAndGoHome,
                   ),
                   const SizedBox(width: 8),
@@ -247,9 +248,8 @@ extension BasicScreenBuilders on BasicChatScreenState {
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               _SpinningLoader(),
               const SizedBox(height: 16),
-              const Text('Memuat arena...',
-                  style: TextStyle(fontSize: 13, color: AppTheme.textHint,
-                      fontWeight: FontWeight.w600)),
+              const TextBanner(TextBanners.memuat, width: 200,
+                  label: 'Memuat arena...'),
             ]),
           );
         }
@@ -411,8 +411,8 @@ extension BasicScreenBuilders on BasicChatScreenState {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('AI sedang menyiapkan soal...',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: dark)),
+            const TextBanner(TextBanners.aiBerpikir, width: 130,
+                label: 'AI sedang menyiapkan soal...'),
             const SizedBox(height: 6),
             _BouncingDots(color: accent),
           ]),
@@ -729,7 +729,7 @@ class _NavButtonState extends State<_NavButton>
           ),
           child: Center(
             child: widget.icon != null
-                ? Icon(widget.icon, size: 18,
+                ? AppIcon(widget.icon, size: 18,
                 color: widget.iconColor ?? (hasAccent ? ac : AppTheme.textPrimary))
                 : Text(widget.emoji ?? '', style: const TextStyle(fontSize: 18)),
           ),

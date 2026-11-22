@@ -13,6 +13,7 @@ import '../models/room.dart';
 import '../models/user_profile.dart';
 import '../app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 const double _kDesktopBreakpoint = 960.0; // Titik batas layar Windows/Desktop
 
@@ -411,7 +412,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
               if (isDesktop)
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
+                  icon: const AppIcon(
                     Icons.close_rounded,
                     color: AppTheme.textSecondary,
                   ),
@@ -646,7 +647,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
                     onTap: () => setState(() => _pwVisible = !_pwVisible),
                     child: Padding(
                       padding: const EdgeInsets.only(right: 12),
-                      child: Icon(
+                      child: AppIcon(
                         _pwVisible
                             ? Icons.visibility_off_rounded
                             : Icons.visibility_rounded,
@@ -980,7 +981,7 @@ class _TypeCardState extends State<_TypeCard>
                       ),
                     )
                   else
-                    Icon(Icons.arrow_forward_rounded, color: accent),
+                    AppIcon(Icons.arrow_forward_rounded, color: accent),
                 ],
               ),
               const SizedBox(height: 12),
@@ -1059,7 +1060,7 @@ class _DetailHeader extends StatelessWidget {
                     borderRadius: BorderRadius.circular(3),
                     border: Border.all(color: WD.edge),
                   ),
-                  child: const Icon(
+                  child: const AppIcon(
                     Icons.arrow_back_ios_new_rounded,
                     size: 15,
                     color: AppTheme.textSecondary,
@@ -1294,7 +1295,7 @@ class _FeatureChoiceGrid extends StatelessWidget {
               ),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(item.$2, style: const TextStyle(fontSize: 15)),
+              EmojiArt(item.$2, size: 17),
               const SizedBox(width: 6),
               Text(
                 item.$3,
@@ -1402,7 +1403,7 @@ class _IconGrid extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(item.emoji, style: const TextStyle(fontSize: 20, height: 1)),
+                EmojiArt(item.emoji, size: 22),
                 if (sel) ...[
                   const SizedBox(height: 2),
                   Text(
@@ -1474,7 +1475,7 @@ class _ColorGrid extends StatelessWidget {
               ],
             ),
             child: sel
-                ? const Icon(Icons.check_rounded, color: Colors.white, size: 16)
+                ? const AppIcon(Icons.check_rounded, color: Colors.white, size: 16)
                 : null,
           ),
         );
@@ -1728,7 +1729,7 @@ class _Field extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: WD.typed(size: 13, color: AppTheme.textHint),
-        prefixIcon: Icon(icon, size: 17, color: AppTheme.textHint),
+        prefixIcon: AppIcon(icon, size: 17, color: AppTheme.textHint),
         suffixIcon: suffix,
         suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
         border: InputBorder.none,
@@ -1760,7 +1761,7 @@ class _Toggle extends StatelessWidget {
     onTap: onTap,
     child: Row(
       children: [
-        Icon(icon, size: 17, color: active ? accent : AppTheme.textHint),
+        AppIcon(icon, size: 17, color: active ? accent : AppTheme.textHint),
         const SizedBox(width: 10),
         Expanded(
           child: Text(

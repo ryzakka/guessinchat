@@ -423,7 +423,7 @@ class _RoomListScreenState extends State<RoomListScreen> {
                       horizontal: 14,
                       vertical: 13,
                     ),
-                    prefixIcon: const Icon(
+                    prefixIcon: const AppIcon(
                       Icons.key_rounded,
                       size: 17,
                       color: AppTheme.textHint,
@@ -432,7 +432,7 @@ class _RoomListScreenState extends State<RoomListScreen> {
                       onTap: () => set(() => visible = !visible),
                       child: Padding(
                         padding: const EdgeInsets.only(right: 10),
-                        child: Icon(
+                        child: AppIcon(
                           visible
                               ? Icons.visibility_off_rounded
                               : Icons.visibility_rounded,
@@ -452,7 +452,7 @@ class _RoomListScreenState extends State<RoomListScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: const [
-                    Icon(
+                    AppIcon(
                       Icons.info_outline_rounded,
                       size: 13,
                       color: AppTheme.error,
@@ -576,7 +576,7 @@ class _RoomListScreenState extends State<RoomListScreen> {
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(ctx),
-                    icon: const Icon(Icons.close_rounded, color: WD.ink),
+                    icon: const AppIcon(Icons.close_rounded, color: WD.ink),
                   ),
                 ],
               ),
@@ -602,7 +602,7 @@ class _RoomListScreenState extends State<RoomListScreen> {
                       style: WD.heading(size: 19),
                     ),
                     trailing: selected
-                        ? const Icon(Icons.check_rounded, color: WD.ink)
+                        ? const AppIcon(Icons.check_rounded, color: WD.ink)
                         : null,
                     onTap: () {
                       setState(
@@ -699,7 +699,7 @@ class _RoomListScreenState extends State<RoomListScreen> {
                           ),
                         ),
                         onPressed: _toggleSearch,
-                        icon: Icon(
+                        icon: AppIcon(
                           _isSearching
                               ? Icons.close_rounded
                               : Icons.login_rounded,
@@ -764,6 +764,7 @@ class _RoomListScreenState extends State<RoomListScreen> {
                 SliverToBoxAdapter(
                   child: LobbyMessage(
                     title: 'Ruang belum bisa dimuat',
+                    isError: true,
                     message: 'Periksa koneksi, lalu coba lagi.',
                     action: _reloadRooms,
                   ),
@@ -773,7 +774,7 @@ class _RoomListScreenState extends State<RoomListScreen> {
                   child: Padding(
                     padding: EdgeInsets.all(32),
                     child: Center(
-                      child: CircularProgressIndicator(color: WD.paperLight),
+                      child: TextBanner(TextBanners.memuat, width: 220),
                     ),
                   ),
                 )

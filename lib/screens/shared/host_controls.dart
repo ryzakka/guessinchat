@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:guessinchat/screens/main/main_shell.dart';
 import 'package:guessinchat/app_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ─────────────────────────────────────────────────────────────
 // MIXIN
@@ -184,8 +185,7 @@ mixin HostControlsMixin<T extends StatefulWidget> on State<T> {
                   ),
                 ],
               ),
-              child: const Center(
-                  child: Text('🚪', style: TextStyle(fontSize: 26))),
+              child: const Center(child: UiIcon(UiIcons.keluar, size: 32)),
             ),
             const SizedBox(height: 14),
             const Text(
@@ -536,8 +536,7 @@ class _HostMenuSheet extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Center(
-                    child: Text('👑', style: TextStyle(fontSize: 24))),
+                const Center(child: UiIcon(UiIcons.pengaturan, size: 30)),
               ]),
             ),
             const SizedBox(width: 14),
@@ -713,7 +712,7 @@ class _HostMenuItemState extends State<HostMenuItem> {
               shape: BoxShape.circle,
               border: Border.all(color: AppTheme.border, width: 1.5),
             ),
-            child: const Icon(Icons.chevron_right_rounded,
+            child: const AppIcon(Icons.chevron_right_rounded,
                 color: AppTheme.textMuted, size: 17),
           ),
         ]),

@@ -15,6 +15,7 @@ import '../../app_theme.dart';
 import '../../theme/war_diary_theme.dart';
 import '../shared/player_profile_sheet.dart';
 import '../profile/edit_profile_screen.dart' show kFrames, ProfileFramedAvatar;
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ══════════════════════════════════════════════════════════════
 // ENUMS
@@ -37,6 +38,14 @@ extension _FilterX on _Filter {
       case _Filter.accuracy:   return '🎯';
       case _Filter.games:      return '🎮';
       case _Filter.efficiency: return '⚡';
+    }
+  }
+  String get asset {
+    switch (this) {
+      case _Filter.score:      return UiIcons.poinPts;
+      case _Filter.accuracy:   return UiIcons.akurasi;
+      case _Filter.games:      return UiIcons.stik2;
+      case _Filter.efficiency: return UiIcons.efisiensi;
     }
   }
   Color get accent {
@@ -327,6 +336,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: PaperPanel(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const GameArt(GameAssets.logoWide, width: 120, height: 80, label: 'GuessInChat'),
+          const SizedBox(height: 8),
+          const TextBanner(TextBanners.error, width: 120, label: 'Ya, error'),
+          const TextBanner(TextBanners.cobaLagiNanti, width: 200, label: 'Coba lagi nanti'),
+          const SizedBox(height: 8),
           Text('Arsip belum terbuka', style: WD.heading(size: 24)),
           const SizedBox(height: 12),
           Text(_loadError!, textAlign: TextAlign.center, style: WD.typed(size: 13)),
@@ -429,8 +443,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('GUESSINCHAT',
-                  style: WD.typed(size: 11, color: WD.paperDark)),
+              const GameArt(GameAssets.logo2, width: 72, height: 48, label: 'GuessInChat'),
               const SizedBox(height: 2),
               Text(
                 'Papan Peringkat',
@@ -760,7 +773,7 @@ class _FilterDelegate extends SliverPersistentHeaderDelegate {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(f.emoji, style: const TextStyle(fontSize: 13)),
+                          UiIcon(f.asset, size: 18),
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
@@ -830,7 +843,7 @@ class _RefreshStamp extends StatelessWidget {
                     color: WD.ink,
                   ),
                 )
-                    : const Icon(Icons.refresh_rounded,
+                    : const AppIcon(Icons.refresh_rounded,
                     size: 20, color: WD.ink),
                 const SizedBox(width: 8),
                 Text('${countdown}s', style: WD.typed(size: 13)),
@@ -978,11 +991,20 @@ class _PodiumCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: WD.heading(size: first ? 18 : 16),
                 ),
-                Text(
-                  '${lv.emoji} ${lv.title}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: WD.typed(size: 10, color: WD.textMuted),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RankArt(lv.title, size: 18),
+                    const SizedBox(width: 3),
+                    Flexible(
+                      child: Text(
+                        lv.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: WD.typed(size: 10, color: WD.textMuted),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 2),
                 Text(val, style: WD.hand(size: first ? 30 : 25)),
@@ -1078,8 +1100,15 @@ class _MyRankCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: WD.heading(size: 20)),
-                    Text('${lv.emoji} ${lv.title}',
-                        style: WD.typed(size: 10.5, color: WD.textMuted)),
+                    Row(children: [
+                      RankArt(lv.title, size: 20),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(lv.title,
+                            overflow: TextOverflow.ellipsis,
+                            style: WD.typed(size: 10.5, color: WD.textMuted)),
+                      ),
+                    ]),
                   ],
                 ),
               ),
@@ -1257,10 +1286,16 @@ class _RankRow extends StatelessWidget {
                             ],
                           ],
                         ),
-                        Text('${lv.emoji} ${lv.title}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: WD.typed(size: 10, color: WD.textMuted)),
+                        Row(children: [
+                          RankArt(lv.title, size: 16),
+                          const SizedBox(width: 3),
+                          Flexible(
+                            child: Text(lv.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: WD.typed(size: 10, color: WD.textMuted)),
+                          ),
+                        ]),
                       ],
                     ),
                   ),
@@ -1441,8 +1476,14 @@ class _TierPicker extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text('${lv.emoji}${mine ? ' ★' : ''}',
-                        style: const TextStyle(fontSize: 18)),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        RankArt(lv.title, size: 26),
+                        if (mine)
+                          const Text(' ★', style: TextStyle(fontSize: 14)),
+                      ],
+                    ),
                     Text(
                       lv.title,
                       maxLines: 1,
@@ -1489,7 +1530,7 @@ class _TierInfoCard extends StatelessWidget {
     ),
     child: Row(
       children: [
-        Text(tier.emoji, style: const TextStyle(fontSize: 34)),
+        RankArt(tier.title, size: 48),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -1558,7 +1599,7 @@ class _EmptyTier extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(tier.emoji, style: const TextStyle(fontSize: 40)),
+          RankArt(tier.title, size: 64),
           const SizedBox(height: 10),
           Text('Belum ada pemain ${tier.title}', style: WD.hand(size: 26)),
           Text('Terus main untuk naik tier!',

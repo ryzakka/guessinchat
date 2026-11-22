@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import '../shared/quiz_constants.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 const double _kDesktopBreakpoint = 850.0;
 
@@ -218,7 +219,7 @@ class QuizSheet extends StatelessWidget {
                           ),
                           IconButton(
                             onPressed: () => Navigator.pop(context),
-                            icon: const Icon(
+                            icon: const AppIcon(
                               Icons.close_rounded,
                               size: 28,
                               color: AppTheme.textHint,

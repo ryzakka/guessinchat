@@ -26,6 +26,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:guessinchat/app_theme.dart';
 import '../services/presence_status.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ── Tema warna ruang tunggu ───────────────────────────────────
 const _kRed    = AppTheme.error;
@@ -479,7 +480,7 @@ class _TopBar extends StatelessWidget {
             animation: floatAnim,
             builder: (_, child) => Transform.translate(
               offset: Offset(0, -2 + floatAnim.value * 3), child: child),
-            child: const Icon(Icons.emoji_events_outlined, color: _kYellow, size: 32),
+            child: const AppIcon(Icons.emoji_events_outlined, color: _kYellow, size: 32),
           ),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -505,7 +506,7 @@ class _TopBar extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(diffLabel, style: TextStyle(fontSize: 12, color: diffColor, fontWeight: FontWeight.w700)),
                 if (onEdit != null) ...[
-                  const SizedBox(width: 8), const Icon(Icons.edit_outlined, size: 16, color: _kYellow),
+                  const SizedBox(width: 8), const AppIcon(Icons.edit_outlined, size: 16, color: _kYellow),
                 ],
               ]),
             ),
@@ -1064,7 +1065,7 @@ class _ChatPane extends StatelessWidget {
                       width: 16, height: 16,
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: AppTheme.surface))
-                      : Icon(Icons.send_rounded,
+                      : AppIcon(Icons.send_rounded,
                       size: 16,
                       color: canSend
                           ? AppTheme.surface

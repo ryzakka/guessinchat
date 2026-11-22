@@ -61,6 +61,15 @@ class LobbyPageHeader extends StatelessWidget {
   final String title, eyebrow;
   final UserProfile? profile;
   final VoidCallback onProfile;
+
+  static String? _banner(String t) {
+    final k = t.toLowerCase();
+    if (k.startsWith('beranda')) return TextBanners.beranda;
+    if (k.startsWith('jelajah')) return TextBanners.jelajah;
+    if (k.contains('peringkat')) return TextBanners.peringkat;
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 20),
@@ -70,21 +79,30 @@ class LobbyPageHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                eyebrow,
-                style: WD.typed(size: 11, color: WD.paperDark),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: WD.heading(
-                  size: 34,
-                  color: WD.paperLight,
-                  weight: FontWeight.w800,
+              if (eyebrow.toUpperCase() == 'GUESSINCHAT')
+                const GameArt(GameAssets.logo2, width: 72, height: 48, label: 'GuessInChat')
+              else
+                Text(
+                  eyebrow,
+                  style: WD.typed(size: 11, color: WD.paperDark),
                 ),
-              ),
+              const SizedBox(height: 2),
+              if (_banner(title) != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextBanner(_banner(title)!, width: 210, label: title),
+                )
+              else
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: WD.heading(
+                    size: 34,
+                    color: WD.paperLight,
+                    weight: FontWeight.w800,
+                  ),
+                ),
             ],
           ),
         ),
@@ -189,7 +207,7 @@ class JoinByCodeCard extends StatelessWidget {
                   hintText: 'Contoh: RM-ABC123',
                   labelStyle: WD.typed(size: 13, color: WD.textMuted),
                   hintStyle: WD.typed(size: 13, color: WD.textMuted),
-                  prefixIcon: const Icon(Icons.tag_rounded,
+                  prefixIcon: const AppIcon(Icons.tag_rounded,
                       size: 20, color: WD.ink),
                   enabledBorder: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(3)),
@@ -229,7 +247,7 @@ class JoinByCodeCard extends StatelessWidget {
                       color: Colors.white,
                     ),
                   )
-                      : const Icon(Icons.arrow_forward_rounded, size: 20),
+                      : const AppIcon(Icons.arrow_forward_rounded, size: 20),
                 ),
               ),
             ),
@@ -279,14 +297,7 @@ class HomeLobbyHero extends StatelessWidget {
               children: [
                 Text('CATATAN HARIAN', style: WD.typed(size: 11, color: WD.textMuted)),
                 const Spacer(),
-                Flexible(
-                  child: Text(
-                    'Unit: GuessInChat',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: WD.hand(size: 17, color: WD.brickDark),
-                  ),
-                ),
+                const GameArt(GameAssets.logo1, width: 84, height: 56, label: 'GuessInChat'),
               ],
             ),
             const SizedBox(height: 6),
@@ -347,7 +358,7 @@ class HomeLobbyHero extends StatelessWidget {
                       minimumSize: const Size(48, 48),
                     ),
                     label: Text('Jelajahi ruang', style: WD.heading(size: 18)),
-                    icon: const Icon(Icons.explore_outlined, size: 19),
+                    icon: const AppIcon(Icons.explore_outlined, size: 19),
                   ),
               ],
             ),
@@ -391,13 +402,14 @@ class LobbyStats extends StatelessWidget {
           ),
           child: Row(
             children: [
-              _cell('Ruang saya', '$rooms'),
-              _cell('Total poin', '${profile?.totalScore ?? 0}'),
+              _cell('Ruang saya', '$rooms', UiIcons.ruanganSaya),
+              _cell('Total poin', '${profile?.totalScore ?? 0}', UiIcons.totalPoin),
               _cell(
                 'Akurasi',
                 profile?.accuracy == null
                     ? '—'
                     : '${profile!.accuracy!.round()}%',
+                UiIcons.akurasi,
                 last: true,
               ),
             ],
@@ -407,7 +419,7 @@ class LobbyStats extends StatelessWidget {
     ),
   );
 
-  Widget _cell(String label, String value, {bool last = false}) => Expanded(
+  Widget _cell(String label, String value, String icon, {bool last = false}) => Expanded(
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -415,21 +427,29 @@ class LobbyStats extends StatelessWidget {
           right: last ? BorderSide.none : const BorderSide(color: WD.edge),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: WD.heading(size: 14, color: WD.ink),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: WD.typed(size: 20),
+          UiIcon(icon, size: 30),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: WD.heading(size: 14, color: WD.ink),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: WD.typed(size: 20),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -514,10 +534,19 @@ class LobbyMessage extends StatelessWidget {
             children: [
               FoxArt(isError ? FoxPose.panic : FoxPose.thinking, size: 64),
               const SizedBox(width: 12),
-              Icon(icon, size: 24, color: isError ? WD.brickDark : WD.ink),
+              AppIcon(icon, size: 24, color: isError ? WD.brickDark : WD.ink),
             ],
           ),
           const SizedBox(height: 12),
+          TextBanner(
+            !isError
+                ? TextBanners.kosong
+                : message.toLowerCase().contains('koneksi')
+                    ? TextBanners.offline
+                    : TextBanners.peladenSibuk,
+            width: 190,
+          ),
+          const SizedBox(height: 8),
           Text(title, style: WD.heading(size: 24)),
           const SizedBox(height: 6),
           Text(message, style: WD.typed(size: 13, color: WD.textMuted)),
@@ -628,7 +657,7 @@ class LobbyRoomTile extends StatelessWidget {
                 if (room.hasPassword)
                   const Tooltip(
                     message: 'Memerlukan sandi',
-                    child: Icon(
+                    child: AppIcon(
                       Icons.lock_outline_rounded,
                       size: 18,
                       color: WD.textMuted,
@@ -684,7 +713,7 @@ class LobbyRoomTile extends StatelessWidget {
                         style: WD.heading(size: 16),
                       ),
                       const SizedBox(width: 5),
-                      const Icon(Icons.arrow_forward_rounded, size: 16),
+                      const AppIcon(Icons.arrow_forward_rounded, size: 16),
                     ],
                   ),
                 ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 class ExploreRoomFilters extends StatelessWidget {
   const ExploreRoomFilters({
@@ -43,7 +44,7 @@ class ExploreRoomFilters extends StatelessWidget {
               hintText: 'Nama ruang atau host',
               labelStyle: WD.typed(size: 13, color: WD.textMuted),
               hintStyle: WD.typed(size: 13, color: WD.textMuted),
-              prefixIcon: const Icon(Icons.search_rounded, color: WD.ink),
+              prefixIcon: const AppIcon(Icons.search_rounded, color: WD.ink),
               enabledBorder: const OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(3)),
                 borderSide: BorderSide(color: WD.edge, width: 1.2),
@@ -93,7 +94,7 @@ class ExploreRoomFilters extends StatelessWidget {
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
-                icon: const Icon(Icons.tune_rounded, size: 16),
+                icon: const AppIcon(Icons.tune_rounded, size: 16),
                 label: Text(
                   category.isEmpty ? 'Kategori' : category,
                   overflow: TextOverflow.ellipsis,
@@ -103,7 +104,7 @@ class ExploreRoomFilters extends StatelessWidget {
               TextButton.icon(
                 onPressed: onSort,
                 style: TextButton.styleFrom(foregroundColor: WD.ink),
-                icon: const Icon(Icons.swap_vert_rounded, size: 18),
+                icon: const AppIcon(Icons.swap_vert_rounded, size: 18),
                 label: Text(sortLabel, style: WD.heading(size: 16)),
               ),
             ],

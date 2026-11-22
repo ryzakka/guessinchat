@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
 import 'quiz_constants.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ─────────────────────────────────────────────────────────────
 // SHARED CONSTANTS
@@ -739,7 +740,15 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(children: [
-      Text(icon, style: const TextStyle(fontSize: 13)),
+      UiIcon(
+        switch (label) {
+          'KATEGORI' => UiIcons.kategori,
+          'KESULITAN' => UiIcons.tingkatKesulitan,
+          'JUMLAH SOAL' => UiIcons.soal,
+          _ => UiIcons.bintang,
+        },
+        size: 20,
+      ),
       const SizedBox(width: 6),
       Text(label,
           style: const TextStyle(
@@ -952,7 +961,7 @@ class _DifficultyTileState extends State<_DifficultyTile>
             ],
           ),
           child: Column(children: [
-            Text(widget.emoji, style: const TextStyle(fontSize: 22)),
+            DifficultyArt(widget.label, width: 56),
             const SizedBox(height: 4),
             Text(
               widget.label,
@@ -1253,7 +1262,7 @@ class _CustomInput extends StatelessWidget {
                   color: AppTheme.textMuted,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.close_rounded,
+                child: const AppIcon(Icons.close_rounded,
                     size: 12, color: Colors.white),
               ),
             ),

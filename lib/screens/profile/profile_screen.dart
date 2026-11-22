@@ -644,7 +644,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(lv['emoji'] as String, style: const TextStyle(fontSize: 30)),
+        RankArt(lv['title'] as String, size: 52),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -996,7 +996,7 @@ class _PaperAction extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 20, color: WD.ink),
+                AppIcon(icon, size: 20, color: WD.ink),
                 const SizedBox(width: 8),
                 Text(label, style: WD.heading(size: 17)),
               ],
@@ -1233,7 +1233,7 @@ class _LevelSheetState extends State<_LevelSheet> {
           ),
           child: Row(
             children: [
-              Text(l['emoji'] as String, style: const TextStyle(fontSize: 26)),
+              RankArt(l['title'] as String, size: 42),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -1247,7 +1247,7 @@ class _LevelSheetState extends State<_LevelSheet> {
               if (isCurrent)
                 Text('◀ SAAT INI', style: WD.hand(size: 19, color: WD.sageDark))
               else if (passed)
-                const Icon(Icons.check_rounded, color: WD.sageDark, size: 22),
+                const AppIcon(Icons.check_rounded, color: WD.sageDark, size: 22),
             ],
           ),
         ),

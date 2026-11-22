@@ -69,20 +69,14 @@ flutter:
       fonts:
         - asset: assets/fonts/Caveat.ttf
           weight: 600
-  # Pastikan folder assets terdaftar jika belum
   assets:
     - assets/icon/
-    - assets/char/fox-berpikir.png
-    - assets/char/fox-hore.png
-    - assets/char/fox-menyapa.png
-    - assets/char/fox-panik.png
-    - assets/char/fox-senang.png
-    - assets/char/fox-terbangjatuhfokus.png
-    - assets/char/fox-terbangjatuhsenang.png
-    - assets/char/fox-tunjuk.png
+    - assets/char/
+    - assets/icon-ui/
     - assets/indikator/
     - assets/latar/
     - assets/medals/
+    - assets/peringkat/
     - assets/fonts/LICENSE-barlow.txt
     - assets/fonts/LICENSE-barlowcondensed.txt
     - assets/fonts/LICENSE-caveat.txt

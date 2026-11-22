@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 bool _keyboardVisible(BuildContext context) =>
     MediaQuery.viewInsetsOf(context).bottom > 0 ||
@@ -82,7 +83,7 @@ class _ResponsivePaneViewState extends State<ResponsivePaneView> {
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-          icon: Icon(icon, size: 19),
+          icon: AppIcon(icon, size: 19),
           label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ),

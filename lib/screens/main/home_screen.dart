@@ -15,6 +15,7 @@ import '../tournament/tournament_screen.dart';
 import '../profile/profile_screen.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ─────────────────────────────────────────────────────────────
 // KONSTANTA WARNA BACKGROUND & BREAKPOINT
@@ -436,7 +437,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       horizontal: 14,
                       vertical: 13,
                     ),
-                    prefixIcon: const Icon(
+                    prefixIcon: const AppIcon(
                       Icons.key_rounded,
                       size: 17,
                       color: AppTheme.textHint,
@@ -445,7 +446,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onTap: () => set(() => pwVisible = !pwVisible),
                       child: Padding(
                         padding: const EdgeInsets.only(right: 10),
-                        child: Icon(
+                        child: AppIcon(
                           pwVisible
                               ? Icons.visibility_off_rounded
                               : Icons.visibility_rounded,
@@ -465,7 +466,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: const [
-                    Icon(
+                    AppIcon(
                       Icons.info_outline_rounded,
                       size: 13,
                       color: AppTheme.error,
@@ -652,7 +653,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         borderRadius: BorderRadius.circular(4),
                         side: const BorderSide(color: WD.edge, width: 1.3),
                       ),
-                      leading: const Icon(
+                      leading: const AppIcon(
                         Icons.person_outline_rounded,
                         color: WD.ink,
                       ),
@@ -664,7 +665,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         'Pilih nama yang akan dilihat temanmu.',
                         style: WD.typed(size: 11.5, color: WD.textMuted),
                       ),
-                      trailing: const Icon(
+                      trailing: const AppIcon(
                         Icons.chevron_right_rounded,
                         color: WD.ink,
                       ),
@@ -694,7 +695,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Padding(
                     padding: EdgeInsets.all(32),
                     child: Center(
-                      child: CircularProgressIndicator(color: WD.paperLight),
+                      child: TextBanner(TextBanners.memuat, width: 220),
                     ),
                   ),
                 )

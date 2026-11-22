@@ -29,6 +29,7 @@ import 'basic_screen_builders.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
 import 'package:guessinchat/screens/main/main_shell.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 const double _kDesktopBreakpoint = 960.0;
 
@@ -333,7 +334,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.folder_open_rounded,
+                        const AppIcon(Icons.folder_open_rounded,
                             size: 20, color: WD.ink),
                         const SizedBox(width: 10),
                         Expanded(

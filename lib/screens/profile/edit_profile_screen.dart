@@ -10,6 +10,7 @@ import '../../models/user_profile.dart';
 import '../../services/profile_repository.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 const double _kDesktopBreakpoint = 850.0; // Titik batas layar Windows/Desktop
 
@@ -673,7 +674,7 @@ class _State extends State<EditProfileScreen>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.arrow_back_rounded,
+                    const AppIcon(Icons.arrow_back_rounded,
                         size: 20, color: WD.ink),
                     const SizedBox(width: 8),
                     Text('Batal', style: WD.heading(size: 17)),
@@ -949,7 +950,7 @@ class _State extends State<EditProfileScreen>
                     ),
                   ),
                   child: sel
-                      ? const Icon(Icons.check_rounded,
+                      ? const AppIcon(Icons.check_rounded,
                       color: Colors.white, size: 20)
                       : null,
                 ),
@@ -1054,7 +1055,7 @@ class _State extends State<EditProfileScreen>
                       ),
                     ),
                     if (sel)
-                      const Icon(Icons.check_rounded,
+                      const AppIcon(Icons.check_rounded,
                           size: 18, color: WD.sageDark),
                   ],
                 ),

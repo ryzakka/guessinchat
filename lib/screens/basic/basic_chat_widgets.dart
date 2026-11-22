@@ -13,6 +13,7 @@ import '../shared/quiz_constants.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
 import 'package:guessinchat/screens/profile/edit_profile_screen.dart' show kFrames, ProfileFramedAvatar;
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ─────────────────────────────────────────────────────────────
 // HELPERS
@@ -737,14 +738,14 @@ class _OptionButtonState extends State<OptionButton>
                   bgColor = const Color(0xFFDCE6C8);
                   borderColor = WD.sageDark;
                   chipColor = WD.sageDark;
-                  trailingWidget = const Icon(Icons.check_circle_outline_rounded,
+                  trailingWidget = const AppIcon(Icons.check_circle_outline_rounded,
                       color: WD.sageDark, size: 26);
                 } else if (isWrongShown) {
                   bgColor = Color.lerp(const Color(0xFFF2DDD6), const Color(0xFFE8C4BA), flashVal)!;
                   borderColor = WD.brickDark;
                   textColor = AppTheme.errorDark;
                   chipColor = WD.brickDark;
-                  trailingWidget = Icon(Icons.highlight_off_rounded,
+                  trailingWidget = AppIcon(Icons.highlight_off_rounded,
                       color: WD.brickDark, size: 26 + flashVal * 4);
                 } else if (widget.isClosed || (widget.hasAnswered && !isSelected)) {
                   bgColor = WD.paperDark.withValues(alpha: 0.55);
@@ -756,7 +757,7 @@ class _OptionButtonState extends State<OptionButton>
                   bgColor = WD.paperLight;
                   borderColor = WD.ink;
                   chipColor = WD.ink;
-                  trailingWidget = const Icon(Icons.edit_outlined, color: WD.ink, size: 22);
+                  trailingWidget = const AppIcon(Icons.edit_outlined, color: WD.ink, size: 22);
                 } else {
                   bgColor = WD.paperLight;
                   borderColor = WD.edge;
@@ -1199,7 +1200,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                       ),
                       child: Stack(children: [
                         Center(
-                          child: Icon(
+                          child: AppIcon(
                             canSend ? Icons.send_rounded : Icons.send_outlined,
                             color: canSend ? WD.text : WD.textMuted,
                             size: 20,
@@ -1865,7 +1866,7 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
                   AnimatedRotation(
                     turns: _expanded ? 0.5 : 0,
                     duration: const Duration(milliseconds: 260),
-                    child: Icon(Icons.keyboard_arrow_down_rounded,
+                    child: AppIcon(Icons.keyboard_arrow_down_rounded,
                         size: 20,
                         color: _expanded
                             ? accentColor
@@ -1929,7 +1930,7 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
                               border: Border.all(color: WD.sageDark, width: 1.6),
                             ),
                             child: Row(children: [
-                              const Icon(Icons.check_circle_outline_rounded,
+                              const AppIcon(Icons.check_circle_outline_rounded,
                                   color: WD.sageDark, size: 22),
                               const SizedBox(width: 8),
                               Flexible(

@@ -181,7 +181,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
+                            AppIcon(
                               widget.closed
                                   ? Icons.fact_check_outlined
                                   : Icons.edit_note_rounded,
@@ -211,7 +211,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                         padding: const EdgeInsets.symmetric(vertical: 6),
                         child: Row(
                           children: [
-                            Icon(
+                            AppIcon(
                               answer['is_correct'] == true
                                   ? Icons.check_circle_outline_rounded
                                   : Icons.highlight_off_rounded,
@@ -343,7 +343,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                     ),
                     if (highlighted) ...[
                       const SizedBox(width: 10),
-                      Icon(
+                      AppIcon(
                         correct
                             ? Icons.check_circle_outline_rounded
                             : wrong

@@ -6,6 +6,7 @@
 // -----------------------------------------------------------------------------
 
 import 'package:flutter/material.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 import 'package:flutter/services.dart';
 import 'package:guessinchat/app_theme.dart';
 
@@ -40,7 +41,13 @@ class PlayerStatusChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(data.$1, style: TextStyle(fontSize: compact ? 9 : 11)),
+          switch (status) {
+            'idle' => UiIcon(UiIcons.tidur, size: compact ? 12 : 15),
+            'left' => UiIcon(UiIcons.keluar, size: compact ? 12 : 15),
+            'ready' || 'answering' || 'answered' =>
+              Text(data.$1, style: TextStyle(fontSize: compact ? 9 : 11)),
+            _ => UiIcon(UiIcons.online, size: compact ? 11 : 13),
+          },
           const SizedBox(width: 4),
           Text(
             data.$2,
@@ -99,7 +106,7 @@ class RoomMoodChip extends StatelessWidget {
         border: Border.all(color: c.withValues(alpha: 0.24)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(emojiFor(mood), style: TextStyle(fontSize: compact ? 10 : 12)),
+        EmojiArt(emojiFor(mood), size: compact ? 11 : 13),
         const SizedBox(width: 5),
         Text(
           labelFor(mood),
@@ -166,7 +173,7 @@ class PowerupBar extends StatelessWidget {
                   ],
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(item.$2),
+                  EmojiArt(item.$2, size: 18),
                   const SizedBox(width: 6),
                   Text(
                     item.$3,
@@ -245,7 +252,9 @@ class RematchBanner extends StatelessWidget {
         ),
         TextButton(
           onPressed: isHost ? onStart : onRequest,
-          child: Text(isHost ? 'Mulai' : 'Minta'),
+          child: isHost
+              ? const TextBanner(TextBanners.mulai, width: 64, label: 'Mulai')
+              : const Text('Minta'),
         ),
       ]),
     );

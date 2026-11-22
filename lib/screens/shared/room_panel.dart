@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/widgets/game_feature_widgets.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ════════════════════════════════════════════════════════════
 // ROOM INFO PANEL
@@ -324,7 +325,7 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
                       color: AppTheme.surface,
                       shape: BoxShape.circle,
                       border: Border.all(color: AppTheme.border)),
-                  child: const Icon(Icons.close_rounded,
+                  child: const AppIcon(Icons.close_rounded,
                       size: 20, color: AppTheme.textSecondary),
                 ),
               ),
@@ -741,7 +742,7 @@ class _PlayerRowState extends State<_PlayerRow>
                     ]),
                   ]),
             ),
-            const Icon(Icons.chevron_right_rounded,
+            const AppIcon(Icons.chevron_right_rounded,
                 color: AppTheme.border, size: 24),
           ]),
         ),
@@ -867,7 +868,7 @@ class _ScoreRowState extends State<_ScoreRow>
                   border: Border.all(color: rankBorder.withValues(alpha: 0.5))),
               child: Center(
                 child: widget.rank == 1
-                    ? const Text('👑', style: TextStyle(fontSize: 16))
+                    ? const UiIcon(UiIcons.mahkota, size: 22)
                     : Text('#${widget.rank}',
                     style: TextStyle(
                         fontSize: 13,

@@ -27,6 +27,7 @@ import 'package:guessinchat/app_theme.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/chat_message.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 // ── Tema warna ────────────────────────────────────────────────
 const _kRed     = Color(0xFFDC2626);
@@ -148,7 +149,7 @@ class InfoCard extends StatelessWidget {
           ),
           if (isHost && onTap != null) ...[
             const SizedBox(width: 6),
-            Icon(Icons.edit_rounded, size: 13,
+            AppIcon(Icons.edit_rounded, size: 13,
                 color: Colors.white.withValues(alpha: 0.35)),
           ],
         ]),
@@ -714,7 +715,7 @@ class _TournamentInputBarState extends State<TournamentInputBar> {
                       ? [BoxShadow(color: _kYellDk.withValues(alpha: 0.55),
                       blurRadius: 0, offset: const Offset(0, 3))]
                       : null),
-              child: Icon(
+              child: AppIcon(
                   canSend ? Icons.send_rounded : Icons.send_outlined,
                   color: canSend
                       ? Colors.white : Colors.white.withValues(alpha: 0.22),
@@ -749,7 +750,7 @@ class TournamentBtn extends StatelessWidget {
             border: Border.all(color: ac.withValues(alpha: 0.25))),
         child: Center(child: emoji != null
             ? Text(emoji!, style: const TextStyle(fontSize: 18))
-            : Icon(icon, size: 18,
+            : AppIcon(icon, size: 18,
             color: iconColor ?? Colors.white.withValues(alpha: 0.75))),
       ),
     );
@@ -796,13 +797,13 @@ class BotBanner extends StatelessWidget {
           decoration: BoxDecoration(
               gradient: const LinearGradient(colors: [_kYellDk, _kYellow]),
               borderRadius: BorderRadius.circular(10)),
-          child: const Center(child: Text('✨',
-              style: TextStyle(fontSize: 17)))),
+          child: const Center(child: UiIcon(UiIcons.bintangAi, size: 24))),
       const SizedBox(width: 11),
-      const Expanded(child: Text('AI sedang menyiapkan soal...',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800,
-              color: Colors.white))),
-      const Text('🧠', style: TextStyle(fontSize: 20)),
+      const Expanded(child: Align(
+          alignment: Alignment.centerLeft,
+          child: TextBanner(TextBanners.aiBerpikir, width: 110,
+              label: 'AI sedang menyiapkan soal...'))),
+      const UiIcon(UiIcons.bintangAi, size: 26),
     ]),
   );
 }

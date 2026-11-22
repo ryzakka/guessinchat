@@ -41,6 +41,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/room.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
+import 'package:guessinchat/widgets/game_art.dart';
 
 enum RoomDetailMode { host, guest }
 
@@ -759,7 +760,7 @@ class _MetaTile extends StatelessWidget {
             color: item.color.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(2),
           ),
-          child: Icon(item.icon, size: 14, color: item.color),
+          child: AppIcon(item.icon, size: 14, color: item.color),
         ),
         const SizedBox(width: 8),
         Expanded(child: Column(
@@ -800,7 +801,7 @@ class _DescRow extends StatelessWidget {
       border: Border.all(color: WD.edge, width: 1.2),
     ),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(Icons.chat_bubble_outline_rounded,
+      AppIcon(Icons.chat_bubble_outline_rounded,
           size: 13, color: accent.withValues(alpha: 0.65)),
       const SizedBox(width: 8),
       Expanded(
@@ -1080,14 +1081,14 @@ class _Chip extends StatelessWidget {
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[
-          Icon(icon, size: 11, color: fg),
+          AppIcon(icon, size: 11, color: fg),
           const SizedBox(width: 3),
         ],
         Text(label,
             style: WD.heading(size: 14, color: fg, weight: FontWeight.w700)),
         if (trailing != null) ...[
           const SizedBox(width: 3),
-          Icon(trailing, size: 9,
+          AppIcon(trailing, size: 9,
               color: fg.withValues(alpha: 0.7)),
         ],
       ]),
@@ -1126,7 +1127,7 @@ class _PwField extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       // Label
       Row(children: [
-        Icon(hasError ? Icons.warning_amber_rounded : Icons.lock_rounded,
+        AppIcon(hasError ? Icons.warning_amber_rounded : Icons.lock_rounded,
             size: 13, color: hasError ? AppTheme.error : accent),
         const SizedBox(width: 5),
         Text(
@@ -1139,7 +1140,7 @@ class _PwField extends StatelessWidget {
           GestureDetector(
             onTap: onCancel,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.close_rounded,
+              const AppIcon(Icons.close_rounded,
                   size: 12, color: AppTheme.textHint),
               const SizedBox(width: 3),
               const Text('Batal',
@@ -1185,7 +1186,7 @@ class _PwField extends StatelessWidget {
             const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
             prefixIcon: Padding(
               padding: const EdgeInsets.only(left: 14, right: 8),
-              child: Icon(Icons.vpn_key_rounded,
+              child: AppIcon(Icons.vpn_key_rounded,
                   size: 16, color: accent.withValues(alpha: 0.7)),
             ),
             prefixIconConstraints:
@@ -1194,7 +1195,7 @@ class _PwField extends StatelessWidget {
               onTap: isChecking ? null : onToggleVisible,
               child: Padding(
                 padding: const EdgeInsets.only(right: 12),
-                child: Icon(
+                child: AppIcon(
                     visible
                         ? Icons.visibility_off_rounded
                         : Icons.visibility_rounded,
@@ -1279,7 +1280,7 @@ class _EnterButtonState extends State<_EnterButton>
                 child: CircularProgressIndicator(
                     strokeWidth: 2.5, color: WD.ink))
                 : Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(widget.icon, size: 20,
+              AppIcon(widget.icon, size: 20,
                   color: enabled ? WD.text : AppTheme.disabledText),
               const SizedBox(width: 8),
               Flexible(
@@ -1318,7 +1319,7 @@ class _DeleteButton extends StatelessWidget {
             color: AppTheme.error.withValues(alpha: 0.6), width: 1.5),
       ),
       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        const Icon(Icons.delete_outline_rounded, size: 18, color: AppTheme.error),
+        const AppIcon(Icons.delete_outline_rounded, size: 18, color: AppTheme.error),
         const SizedBox(width: 6),
         Text('Hapus Ruangan',
             style: WD.heading(size: 17, color: AppTheme.error,
