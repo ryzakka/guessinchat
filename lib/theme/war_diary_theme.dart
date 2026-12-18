@@ -1,38 +1,23 @@
-// lib/theme/war_diary_theme.dart
-//
-// Fondasi desain "War Diary": dokumen militer krem di atas meja kayu.
-// Butuh dependency: google_fonts (tambahkan di pubspec.yaml).
-//
-// Isi:
-//   WD               → palet warna + gaya teks
-//   WoodBackground   → meja kayu gelap + vignette
-//   PaperPanel       → panel kertas lusuh dengan garis tepi ganda
-//   SectionHeading   → judul bagian: ──── Teks ────
-//   DottedDivider    → garis titik-titik
-//   FolderTabBar     → tab bergaya map arsip
-//   BrushButton      → tombol sapuan kuas (aksi utama)
-//   PaperStripButton → tombol strip kertas (menu)
-//   KeyHint          → petunjuk tombol (A Pilih, B Kembali)
-
+import 'arcade.dart';
 import 'package:flutter/material.dart';
 import 'app_fonts.dart';
 import 'package:guessinchat/widgets/game_art.dart';
 
 abstract class WD {
   // Warna
-  static const paper = Color(0xFFE9E2D0);
-  static const paperLight = Color(0xFFF3EEDF);
-  static const paperDark = Color(0xFFD3C9AF);
-  static const wood = Color(0xFF2B2118);
-  static const woodLight = Color(0xFF4A3828);
-  static const edge = Color(0xFF8A7358);
-  static const ink = Color(0xFF26306B);
-  static const text = Color(0xFF2A2622);
-  static const textMuted = Color(0xFF6E6558);
-  static const sage = Color(0xFFA9C79B);
-  static const sageDark = Color(0xFF5E8A55);
-  static const brick = Color(0xFFC98A7E);
-  static const brickDark = Color(0xFF9E4B3E);
+  static const paper = Color(0xFFF5F4FF);
+  static const paperLight = Color(0xFFFFFFFF);
+  static const paperDark = Color(0xFFDAD7F4);
+  static const wood = Color(0xFF171538);
+  static const woodLight = Color(0xFF29245C);
+  static const edge = Color(0xFFCCC8EA);
+  static const ink = Color(0xFF5034C5);
+  static const text = Color(0xFF211F48);
+  static const textMuted = Color(0xFF656283);
+  static const sage = Color(0xFF78EBC7);
+  static const sageDark = Color(0xFF087B61);
+  static const brick = Color(0xFFFF98A9);
+  static const brickDark = Color(0xFFBA2351);
 
   // Judul & tombol: sans kondensed
   static TextStyle heading({
@@ -47,20 +32,21 @@ abstract class WD {
     letterSpacing: 0.3,
   );
 
-  // Teks formulir: mesin ketik
+  // Body copy
   static TextStyle typed({double size = 13, Color color = text}) => TextStyle(
     fontFamily: AppFonts.typed,
+    fontWeight: FontWeight.w600,
     fontSize: size,
     color: color,
     height: 1.45,
   );
 
-  // Catatan tangan
+  // Emphasis
   static TextStyle hand({double size = 20, Color color = ink}) => TextStyle(
     fontFamily: AppFonts.hand,
     fontSize: size,
     color: color,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w800,
   );
 }
 
@@ -73,31 +59,8 @@ class WoodBackground extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: WD.wood,
-      image: DecorationImage(
-        image: AssetImage(AssetResolver.resolve(GameAssets.bg1)),
-        fit: BoxFit.cover,
-        opacity: 0.35,
-      ),
-    ),
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          radius: 1.1,
-          colors: [Colors.transparent, Colors.black.withValues(alpha: 0.50)],
-          stops: const [0.55, 1],
-        ),
-      ),
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) => Sky(child: child);
 }
-
-// ─────────────────────────────────────────────────────────────
-// PANEL KERTAS
-// ─────────────────────────────────────────────────────────────
 
 class PaperPanel extends StatelessWidget {
   const PaperPanel({
@@ -112,39 +75,9 @@ class PaperPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: color,
-      // Tekstur kertas dari aset untuk panel kertas standar & gelap.
-      image: (color == WD.paper || color == WD.paperDark)
-          ? DecorationImage(
-        image: AssetImage(
-          AssetResolver.resolve(
-            color == WD.paperDark
-                ? GameAssets.cardDark
-                : GameAssets.cardLight,
-          ),
-        ),
-        fit: BoxFit.cover,
-        opacity: 0.55,
-      )
-          : null,
-      borderRadius: BorderRadius.circular(6),
-      border: Border.all(color: WD.edge, width: 1.5),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.45),
-          blurRadius: 14,
-          offset: const Offset(0, 6),
-        ),
-      ],
-    ),
-    padding: const EdgeInsets.all(5),
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border.all(color: WD.edge.withValues(alpha: 0.55)),
-      ),
-      child: Padding(padding: padding, child: child),
-    ),
+    decoration: Arcade.panel(color: color),
+    padding: padding,
+    child: child,
   );
 }
 
@@ -262,7 +195,7 @@ class _FolderTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const radius = BorderRadius.vertical(top: Radius.circular(10));
+    const radius = BorderRadius.all(Radius.circular(14));
     final height = (MediaQuery.textScalerOf(context).scale(14) * 1.4 + 32)
         .clamp(52.0, double.infinity);
     return Semantics(
@@ -272,7 +205,7 @@ class _FolderTab extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
         child: Material(
-          color: selected ? WD.paper : WD.paperDark.withValues(alpha: 0.85),
+          color: selected ? Arcade.gold : WD.paperLight,
           shape: RoundedRectangleBorder(
             borderRadius: radius,
             side: BorderSide(color: WD.edge, width: selected ? 1.5 : 1),
@@ -282,22 +215,26 @@ class _FolderTab extends StatelessWidget {
             onTap: onTap,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 160),
-              height: height + (selected ? 6 : 0),
+              height: height + 6,
               padding: const EdgeInsets.symmetric(vertical: 6),
               alignment: Alignment.center,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppIcon(icon, size: 20, color: selected ? WD.ink : WD.textMuted),
+                  AppIcon(
+                    icon,
+                    size: 20,
+                    color: selected ? WD.ink : WD.textMuted,
+                  ),
                   EmojiText(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: WD
                         .heading(
-                      size: 14,
-                      color: selected ? WD.ink : WD.textMuted,
-                    )
+                          size: 14,
+                          color: selected ? WD.ink : WD.textMuted,
+                        )
                         .copyWith(height: 1.2),
                   ),
                 ],
@@ -328,86 +265,37 @@ class BrushButton extends StatelessWidget {
   final Color color;
   final IconData? icon;
 
-  /// Emoji di awal label diganti aset; "Coba lagi" memakai spanduk teks.
-  List<Widget> _labelParts() {
-    final plain = label.trim();
-    if (plain.toLowerCase() == 'coba lagi') {
-      return const [
-        Flexible(
-          child: TextBanner(
-            TextBanners.cobaLagi,
-            width: 120,
-            label: 'Coba lagi',
-          ),
-        ),
-      ];
-    }
-    if (plain.startsWith('🚀')) {
-      return [
-        const UiIcon(UiIcons.play, size: 24),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            plain.substring('🚀'.length).trim(),
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ];
-    }
-    return [Flexible(child: EmojiText(label, textAlign: TextAlign.center))];
-  }
-
   @override
-  Widget build(BuildContext context) => Opacity(
-    opacity: onPressed == null ? 0.5 : 1,
-    child: CustomPaint(
-      painter: _BrushPainter(color),
-      child: TextButton(
-        onPressed: onPressed,
-        style: TextButton.styleFrom(
-          foregroundColor: WD.text,
-          minimumSize: const Size(160, 52),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-          textStyle: WD.hand(size: 22),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              AppIcon(icon, size: 20),
-              const SizedBox(width: 8),
-            ],
-            ..._labelParts(),
-          ],
-        ),
+  Widget build(BuildContext context) {
+    final danger = color == WD.brick;
+    final foreground = danger ? WD.brickDark : Arcade.ink;
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: danger
+            ? const Color(0xffffe1e7)
+            : color == WD.sage
+            ? Arcade.gold
+            : color,
+        foregroundColor: foreground,
+        minimumSize: const Size(128, 50),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        textStyle: Arcade.title(16, foreground),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
-    ),
-  );
-}
-
-class _BrushPainter extends CustomPainter {
-  _BrushPainter(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size s) {
-    final w = s.width, h = s.height;
-    final path = Path()
-      ..moveTo(6, h * 0.18)
-      ..quadraticBezierTo(w * 0.25, 0, w * 0.5, h * 0.08)
-      ..quadraticBezierTo(w * 0.8, 0, w - 4, h * 0.15)
-      ..quadraticBezierTo(w + 2, h * 0.5, w - 8, h * 0.85)
-      ..quadraticBezierTo(w * 0.7, h * 1.02, w * 0.45, h * 0.94)
-      ..quadraticBezierTo(w * 0.2, h, 4, h * 0.88)
-      ..quadraticBezierTo(-3, h * 0.5, 6, h * 0.18)
-      ..close();
-    canvas.drawPath(path, Paint()..color = color.withValues(alpha: 0.92));
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 21, color: foreground),
+            const SizedBox(width: 8),
+          ],
+          Flexible(child: EmojiText(label, textAlign: TextAlign.center)),
+        ],
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(_BrushPainter old) => old.color != color;
 }
 
 /// Tombol menu berbentuk strip kertas; item terpilih diberi panah + tint hijau.
@@ -437,17 +325,17 @@ class PaperStripButton extends StatelessWidget {
             width: 22,
             child: selected
                 ? const AppIcon(
-              Icons.play_arrow_rounded,
-              color: WD.paperLight,
-              size: 24,
-            )
+                    Icons.play_arrow_rounded,
+                    color: WD.paperLight,
+                    size: 24,
+                  )
                 : null,
           ),
           Expanded(
             child: Material(
-              color: selected ? const Color(0xFFDCE6C8) : WD.paperLight,
+              color: selected ? const Color(0xFFCEF8EB) : WD.paperLight,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: BorderRadius.circular(13),
                 side: BorderSide(
                   color: selected ? WD.sageDark : WD.edge,
                   width: selected ? 2 : 1.2,
@@ -488,11 +376,11 @@ class PaperStripButton extends StatelessWidget {
 /// Petunjuk tombol di pojok, mis. (A) Pilih.
 class KeyHint extends StatelessWidget {
   const KeyHint(
-      this.keyLabel,
-      this.label, {
-        super.key,
-        this.color = WD.sageDark,
-      });
+    this.keyLabel,
+    this.label, {
+    super.key,
+    this.color = WD.sageDark,
+  });
   final String keyLabel, label;
   final Color color;
 

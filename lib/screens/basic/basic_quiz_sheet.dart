@@ -176,7 +176,7 @@ class QuizSheet extends StatelessWidget {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(14),
                               boxShadow: [
                                 BoxShadow(
                                   color: darkColor.withValues(alpha: 0.45),
@@ -295,7 +295,7 @@ class QuizSheet extends StatelessWidget {
                   margin: const EdgeInsets.only(top: 12, bottom: 4),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(colors: [btnColor, darkColor]),
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(13),
                   ),
                 ),
                 // Mobile Header
@@ -312,7 +312,7 @@ class QuizSheet extends StatelessWidget {
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(14),
                           boxShadow: [
                             BoxShadow(
                               color: darkColor.withValues(alpha: 0.45),
@@ -456,7 +456,7 @@ class _SChip extends StatelessWidget {
         )
             : null,
         color: selected ? null : AppTheme.surface,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: selected ? dark.withValues(alpha: 0.55) : AppTheme.border,
           width: 1.5,
@@ -523,7 +523,7 @@ class _SDiffCard extends StatelessWidget {
         )
             : null,
         color: selected ? null : AppTheme.surface,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: selected ? dark.withValues(alpha: 0.55) : AppTheme.border,
           width: 1.5,
@@ -624,7 +624,7 @@ class _SCountPicker extends StatelessWidget {
                   )
                       : null,
                   color: sel ? null : AppTheme.surface,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: sel ? dark.withValues(alpha: 0.55) : AppTheme.border,
                     width: 1.5,
@@ -681,7 +681,7 @@ class _SCountPicker extends StatelessWidget {
                   color: count > 1
                       ? activeColor.withValues(alpha: 0.10)
                       : AppTheme.surfaceSubtle,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: count > 1
                         ? activeColor.withValues(alpha: 0.30)
@@ -740,7 +740,7 @@ class _SCountPicker extends StatelessWidget {
                 height: 42,
                 decoration: BoxDecoration(
                   color: activeColor.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: activeColor.withValues(alpha: 0.30),
                   ),

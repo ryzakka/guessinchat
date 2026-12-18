@@ -254,7 +254,7 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
           Positioned.fill(
             child: AnimatedBuilder(
               animation: Listenable.merge([_flashCtrl, _ambientCtrl]),
-              builder: (_, __) => CustomPaint(
+              builder: (_, _) => CustomPaint(
                 painter: _FlashAndAuroraPainter(
                   progress: _flashCtrl.value,
                   ambient: _ambientCtrl.value,
@@ -266,7 +266,7 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
           Positioned.fill(
             child: AnimatedBuilder(
               animation: _burstCtrl,
-              builder: (_, __) => CustomPaint(
+              builder: (_, _) => CustomPaint(
                 painter: _ParticleBurstPainter(
                   particles: _particles,
                   progress: _burstCtrl.value,
@@ -279,7 +279,7 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
             Positioned.fill(
               child: AnimatedBuilder(
                 animation: _confettiCtrl,
-                builder: (_, __) => CustomPaint(
+                builder: (_, _) => CustomPaint(
                   painter: _ConfettiRainPainter(
                     shards: _confetti,
                     progress: _confettiCtrl.value,
@@ -291,7 +291,7 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
             Positioned.fill(
               child: AnimatedBuilder(
                 animation: _tokenCtrl,
-                builder: (_, __) => _ScoreTokenLayer(
+                builder: (_, _) => _ScoreTokenLayer(
                   tokens: _tokens,
                   progress: _tokenCtrl.value,
                   isCorrect: event.isCorrect,
@@ -302,7 +302,7 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
             Center(
               child: AnimatedBuilder(
                 animation: _cardCtrl,
-                builder: (_, __) => FittedBox(
+                builder: (_, _) => FittedBox(
                   fit: BoxFit.scaleDown,
                   child: _CinematicResultCard(
                     event: event,
@@ -319,7 +319,7 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
               right: 16,
               child: AnimatedBuilder(
                 animation: Listenable.merge([_streakCtrl, _ambientCtrl]),
-                builder: (_, __) => _StreakBanner(
+                builder: (_, _) => _StreakBanner(
                   event: event,
                   progress: _streakCtrl.value,
                   ambient: _ambientCtrl.value,

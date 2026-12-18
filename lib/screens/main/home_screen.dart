@@ -1,3 +1,4 @@
+import '../../services/room_directory.dart';
 // Beranda adaptif: tindakan utama, gabung dengan kode, lalu ruang milik pemain.
 
 import 'package:flutter/material.dart';
@@ -56,11 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     final uid = _db.auth.currentUser?.id ?? '';
-    _roomsStream = _db
-        .from('rooms')
-        .stream(primaryKey: ['id'])
-        .eq('host_id', uid)
-        .order('created_at', ascending: false);
+    _roomsStream = roomDirectory(_db, hostId: uid);
 
     if (widget.sharedProfile != null) {
       _profile = widget.sharedProfile;
@@ -120,13 +117,13 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openProfile() => Navigator.push(
     context,
     PageRouteBuilder(
-      pageBuilder: (_, a, __) => ProfileScreen(
+      pageBuilder: (_, a, _) => ProfileScreen(
         onProfileSaved: (p) {
           setState(() => _profile = p);
           widget.onProfileChanged?.call(p);
         },
       ),
-      transitionsBuilder: (_, anim, __, child) => SlideTransition(
+      transitionsBuilder: (_, anim, _, child) => SlideTransition(
         position: Tween<Offset>(
           begin: const Offset(1, 0),
           end: Offset.zero,
@@ -138,45 +135,56 @@ class _HomeScreenState extends State<HomeScreen> {
   );
 
   void _goChat(
-      String code,
-      String name, {
-        String icon = '🎮',
-        String color = '#2B9AA1',
-        bool isTournamentRoom = false,
-      }) {
+    String code,
+    String name, {
+    String icon = '🎮',
+    String color = '#2B9AA1',
+    bool isTournamentRoom = false,
+    bool spectator = false,
+    String? hostId,
+  }) async {
     if (_profile == null) return;
-    Navigator.push(
+    await Navigator.push(
       context,
       PageRouteBuilder(
-        pageBuilder: (_, a, __) => isTournamentRoom
+        pageBuilder: (_, a, _) => isTournamentRoom
             ? TournamentScreen(
-          userName: _profile!.displayName,
-          userProfile: _profile!,
-          roomCode: code,
-          roomName: name,
-          roomIcon: icon,
-          roomColor: color,
-        )
+                userName: _profile!.displayName,
+                userProfile: _profile!,
+                roomCode: code,
+                spectator: spectator,
+                hostId: hostId,
+                roomName: name,
+                roomIcon: icon,
+                roomColor: color,
+              )
             : BasicChatScreen(
-          userName: _profile!.displayName,
-          userProfile: _profile!,
-          roomCode: code,
-          roomName: name,
-          roomIcon: icon,
-          roomColor: color,
-        ),
-        transitionsBuilder: (_, anim, __, child) =>
+                userName: _profile!.displayName,
+                userProfile: _profile!,
+                roomCode: code,
+                spectator: spectator,
+                hostId: hostId,
+                roomName: name,
+                roomIcon: icon,
+                roomColor: color,
+              ),
+        transitionsBuilder: (_, anim, _, child) =>
             FadeTransition(opacity: anim, child: child),
         transitionDuration: const Duration(milliseconds: 200),
       ),
     );
+    if (!mounted) return;
+    _reloadRooms();
+    await _loadProfile();
   }
 
   void _showDetail(Room room) => showRoomDetailSheet(
     context: context,
     room: room,
-    mode: RoomDetailMode.host,
-    onEnter: () {
+    mode: room.hostId == _db.auth.currentUser?.id && room.hostId != null
+        ? RoomDetailMode.host
+        : RoomDetailMode.guest,
+    onEnter: (spectator) {
       Navigator.pop(context);
       _goChat(
         room.code,
@@ -184,6 +192,8 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: room.roomIcon,
         color: room.roomColor,
         isTournamentRoom: room.isTournamentRoom,
+        hostId: room.hostId,
+        spectator: spectator,
       );
     },
     onDelete: () async {
@@ -234,21 +244,10 @@ class _HomeScreenState extends State<HomeScreen> {
     if (ok != true) return;
     try {
       await _db.rpc('delete_room', params: {'p_room_code': room.code});
+      if (mounted) _reloadRooms();
     } catch (_) {
-      try {
-        final sessions = await _db
-            .from('quiz_sessions')
-            .select('id')
-            .eq('room_code', room.code);
-        for (final s in (sessions as List)) {
-          await _db.from('quiz_answers').delete().eq('session_id', s['id']);
-        }
-        for (final t in ['quiz_sessions', 'scores', 'messages', 'presence']) {
-          await _db.from(t).delete().eq('room_code', room.code);
-        }
-        await _db.from('rooms').delete().eq('code', room.code);
-      } catch (e) {
-        if (mounted) _snack('Gagal menghapus: $e');
+      if (mounted) {
+        _snack('Ruang gagal dihapus. Periksa koneksi dan izin host.');
       }
     }
   }
@@ -259,16 +258,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _openProfile();
       return;
     }
-    if (room.hasPassword)
-      _showPassDialog(room);
-    else
-      _goChat(
-        room.code,
-        room.name,
-        icon: room.roomIcon,
-        color: room.roomColor,
-        isTournamentRoom: room.isTournamentRoom,
-      );
+    _showDetail(room);
   }
 
   void _toggleSearchMobile() {
@@ -300,7 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final data = await _db
           .from('rooms')
-          .select()
+          .select(Room.publicFields)
           .eq('code', code)
           .maybeSingle();
       if (!mounted) return;
@@ -330,235 +320,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _showPassDialog(Room room) {
-    final pwCtrl = TextEditingController();
-    bool isError = false, isChecking = false, pwVisible = false;
-    showDialog(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          backgroundColor: AppTheme.surface,
-          title: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFBBF24), Color(0xFFF59E0B)],
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Center(
-                  child: EmojiText('🔒', style: TextStyle(fontSize: 18)),
-                ),
-              ),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Text(
-                  'Ruang Terkunci',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-                ),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Masukkan sandi untuk masuk ke "${room.name}"',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Container(
-                decoration: BoxDecoration(
-                  color: isError
-                      ? AppTheme.errorLight
-                      : const Color(0xFFF0FAFA),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: isError
-                        ? AppTheme.error
-                        : AppTheme.primary.withValues(alpha: 0.25),
-                    width: 1.5,
-                  ),
-                ),
-                child: TextField(
-                  controller: pwCtrl,
-                  obscureText: !pwVisible,
-                  autofocus: true,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) async {
-                    set(() {
-                      isError = false;
-                      isChecking = true;
-                    });
-                    try {
-                      final ok = await _db.rpc(
-                        'check_room_password',
-                        params: {
-                          'room_code': room.code,
-                          'input_password': pwCtrl.text,
-                        },
-                      );
-                      if (ok == true && ctx.mounted) {
-                        Navigator.pop(ctx);
-                        _goChat(
-                          room.code,
-                          room.name,
-                          icon: room.roomIcon,
-                          color: room.roomColor,
-                          isTournamentRoom: room.isTournamentRoom,
-                        );
-                      } else {
-                        set(() {
-                          isError = true;
-                          isChecking = false;
-                        });
-                      }
-                    } catch (_) {
-                      set(() {
-                        isError = true;
-                        isChecking = false;
-                      });
-                    }
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Kata sandi...',
-                    hintStyle: const TextStyle(color: AppTheme.textHint),
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 13,
-                    ),
-                    prefixIcon: const AppIcon(
-                      Icons.key_rounded,
-                      size: 17,
-                      color: AppTheme.textHint,
-                    ),
-                    suffixIcon: GestureDetector(
-                      onTap: () => set(() => pwVisible = !pwVisible),
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 10),
-                        child: AppIcon(
-                          pwVisible
-                              ? Icons.visibility_off_rounded
-                              : Icons.visibility_rounded,
-                          size: 17,
-                          color: AppTheme.textHint,
-                        ),
-                      ),
-                    ),
-                    suffixIconConstraints: const BoxConstraints(
-                      minWidth: 0,
-                      minHeight: 0,
-                    ),
-                  ),
-                ),
-              ),
-              if (isError) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: const [
-                    AppIcon(
-                      Icons.info_outline_rounded,
-                      size: 13,
-                      color: AppTheme.error,
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      'Sandi salah! Coba lagi 🙈',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.error,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text(
-                'Batal',
-                style: TextStyle(color: AppTheme.textHint),
-              ),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primary,
-                foregroundColor: AppTheme.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                elevation: 0,
-              ),
-              onPressed: isChecking
-                  ? null
-                  : () async {
-                set(() {
-                  isError = false;
-                  isChecking = true;
-                });
-                try {
-                  final ok = await _db.rpc(
-                    'check_room_password',
-                    params: {
-                      'room_code': room.code,
-                      'input_password': pwCtrl.text,
-                    },
-                  );
-                  if (ok == true && ctx.mounted) {
-                    Navigator.pop(ctx);
-                    _goChat(
-                      room.code,
-                      room.name,
-                      icon: room.roomIcon,
-                      color: room.roomColor,
-                      isTournamentRoom: room.isTournamentRoom,
-                    );
-                  } else {
-                    set(() {
-                      isError = true;
-                      isChecking = false;
-                    });
-                  }
-                } catch (_) {
-                  set(() {
-                    isError = true;
-                    isChecking = false;
-                  });
-                }
-              },
-              child: isChecking
-                  ? const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppTheme.surface,
-                ),
-              )
-                  : const Text(
-                'Masuk 🚀',
-                style: TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _showCreateSheet() {
     if (_profile == null || _profile!.displayName == 'Pemain Baru') {
       _snack('Lengkapi profilmu dulu! 👆');
@@ -575,13 +336,17 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: icon,
             color: color,
             isTournamentRoom: isTournamentRoom,
+            hostId: _db.auth.currentUser?.id,
           ),
     );
   }
 
   void _snack(String msg) => ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: EmojiText(msg, style: const TextStyle(fontWeight: FontWeight.w600)),
+      content: EmojiText(
+        msg,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppTheme.primaryDark,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -591,13 +356,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _reloadRooms() {
     final uid = _db.auth.currentUser?.id ?? '';
-    setState(
-          () => _roomsStream = _db
-          .from('rooms')
-          .stream(primaryKey: ['id'])
-          .eq('host_id', uid)
-          .order('created_at', ascending: false),
-    );
+    setState(() => _roomsStream = roomDirectory(_db, hostId: uid));
   }
 
   @override
@@ -630,8 +389,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     error: _searchError,
                     onJoin: _doSearch,
                     onChanged: (_) {
-                      if (_searchError.isNotEmpty)
+                      if (_searchError.isNotEmpty) {
                         setState(() => _searchError = '');
+                      }
                     },
                   ),
                 ),
@@ -650,7 +410,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       tileColor: WD.paperLight,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(14),
                         side: const BorderSide(color: WD.edge, width: 1.3),
                       ),
                       leading: const AppIcon(
@@ -678,7 +438,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   title: 'Ruang saya',
                   count: rooms.length,
                   subtitle:
-                  'Buka kembali ruangmu atau bagikan kodenya ke teman.',
+                      'Buka kembali ruangmu atau bagikan kodenya ke teman.',
                 ),
               ),
               if (snapshot.hasError)
@@ -700,24 +460,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 )
               else if (rooms.isEmpty)
-                  SliverToBoxAdapter(
-                    child: LobbyMessage(
-                      title: 'Ruang pertamamu menunggu',
-                      message: 'Buat ruang baru untuk mengajak teman bermain.',
-                      action: _showCreateSheet,
-                      actionLabel: 'Buat ruang',
-                    ),
-                  )
-                else
-                  SliverLobbyRooms(
-                    rooms: rooms,
-                    tileBuilder: (room) => LiveLobbyRoomTile(
-                      key: ValueKey(room.code),
-                      room: room,
-                      owned: true,
-                      onOpen: () => _showDetail(room),
-                    ),
+                SliverToBoxAdapter(
+                  child: LobbyMessage(
+                    title: 'Ruang pertamamu menunggu',
+                    message: 'Buat ruang baru untuk mengajak teman bermain.',
+                    action: _showCreateSheet,
+                    actionLabel: 'Buat ruang',
                   ),
+                )
+              else
+                SliverLobbyRooms(
+                  rooms: rooms,
+                  tileBuilder: (room) => LiveLobbyRoomTile(
+                    key: ValueKey(room.code),
+                    room: room,
+                    owned: true,
+                    onOpen: () => _joinRoom(room),
+                  ),
+                ),
             ],
           );
         },

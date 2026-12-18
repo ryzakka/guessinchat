@@ -23,11 +23,6 @@ Color _darken(Color c, [double amt = 0.18]) =>
         .withLightness((HSLColor.fromColor(c).lightness - amt).clamp(0.0, 1.0))
         .toColor();
 
-Color _lighten(Color c, [double amt = 0.12]) =>
-    HSLColor.fromColor(c)
-        .withLightness((HSLColor.fromColor(c).lightness + amt).clamp(0.0, 1.0))
-        .toColor();
-
 // ─────────────────────────────────────────────────────────────
 // QUIZ HINT BANNER  — lebih tebal & dramatis
 // ─────────────────────────────────────────────────────────────
@@ -123,7 +118,7 @@ class _QuizHintBannerState extends State<QuizHintBanner>
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
               color: AppTheme.error.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(18),
             ),
             child: const Text('LIVE',
                 style: TextStyle(
@@ -239,7 +234,7 @@ class _TournamentBanner extends StatelessWidget {
             height: 8,
             decoration: BoxDecoration(
                 color: const Color(0xFFFDE68A),
-                borderRadius: BorderRadius.circular(4)),
+                borderRadius: BorderRadius.circular(14)),
           ),
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0.0, end: frac),
@@ -255,7 +250,7 @@ class _TournamentBanner extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                           colors: [AppTheme.warningAmber, AppTheme.warning]),
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(14),
                       boxShadow: [
                         BoxShadow(
                             color: AppTheme.warningAmber.withValues(alpha: 0.6),
@@ -424,7 +419,6 @@ class _TimerBadgeState extends State<TimerBadge>
   Widget build(BuildContext context) {
     final fraction = (widget.secondsLeft / 30.0).clamp(0.0, 1.0);
     final color    = _color;
-    final dark     = _darken(color, 0.15);
 
     // Skala shake lebih agresif untuk hard
     final shakeIntensity = switch (widget.diffKey) {
@@ -441,11 +435,11 @@ class _TimerBadgeState extends State<TimerBadge>
       ),
       decoration: BoxDecoration(
         color: _isPanic
-            ? const Color(0xFFF2DDD6)
+            ? const Color(0xFFFFE2EB)
             : _isUrgent
             ? WD.paperDark
             : WD.paperLight,
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(
           color: _isPanic || _isUrgent ? color : WD.edge,
           width: _isPanic ? 2.0 : 1.4,
@@ -537,9 +531,9 @@ class _StreakBadgeState extends State<StreakBadge>
   @override
   Widget build(BuildContext context) {
     final (String emoji, Color c1, Color c2, String label) = widget.streak >= 6
-        ? ('🌋', WD.brickDark, const Color(0xFF7A3328), 'INFERNO')
+        ? ('🌋', WD.brickDark, const Color(0xFF8B153E), 'INFERNO')
         : widget.streak >= 4
-        ? ('🔥', WD.brickDark, const Color(0xFF7A3328), 'ON FIRE')
+        ? ('🔥', WD.brickDark, const Color(0xFF8B153E), 'ON FIRE')
         : widget.streak == 3
         ? ('💥', AppTheme.orange, const Color(0xFF8A4620), 'HOT')
         : ('✨', AppTheme.warningAmber, AppTheme.warningBrown, 'STREAK');
@@ -554,7 +548,7 @@ class _StreakBadgeState extends State<StreakBadge>
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(
           color: WD.paperLight,
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(13),
           border: Border.all(color: c1, width: 2),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -583,7 +577,7 @@ class PointsBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final int point = kDifficultyPoints[difficultyKey] ?? 1;
     final (Color c1, Color c2, String emoji, String label) = switch (difficultyKey) {
-      'sulit' => (WD.brickDark, const Color(0xFF7A3328), '🔥', 'HARD'),
+      'sulit' => (WD.brickDark, const Color(0xFF8B153E), '🔥', 'HARD'),
       'sedang' => (AppTheme.orange, const Color(0xFF8A4620), '⚡', 'MED'),
       _ => (WD.sageDark, AppTheme.successMid, '⭐', 'EASY'),
     };
@@ -592,7 +586,7 @@ class PointsBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
         color: WD.paperLight,
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: c1, width: 1.5),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -718,10 +712,8 @@ class _OptionButtonState extends State<OptionButton>
             // Gabungkan dua animasi untuk bisa membuat color-flash berirama dengan getaran
               animation: Listenable.merge([_pulseCtrl, _wrongShakeCtrl]),
               builder: (context, child) {
-                final accent = widget.accentColor ?? AppTheme.primary;
                 final isSelected = widget.myChosenKey == widget.optionKey;
                 final isCorrectAnswer = widget.optionKey == widget.correctKey;
-                final canTap = !widget.hasAnswered && !widget.isClosed;
 
                 final isCorrectShown = widget.isClosed && isCorrectAnswer;
                 final isWrongShown = widget.isClosed && isSelected && !isCorrectAnswer;
@@ -735,13 +727,13 @@ class _OptionButtonState extends State<OptionButton>
                 List<BoxShadow> shadows = [];
 
                 if (isCorrectShown) {
-                  bgColor = const Color(0xFFDCE6C8);
+                  bgColor = const Color(0xFFCEF8EB);
                   borderColor = WD.sageDark;
                   chipColor = WD.sageDark;
                   trailingWidget = const AppIcon(Icons.check_circle_outline_rounded,
                       color: WD.sageDark, size: 26);
                 } else if (isWrongShown) {
-                  bgColor = Color.lerp(const Color(0xFFF2DDD6), const Color(0xFFE8C4BA), flashVal)!;
+                  bgColor = Color.lerp(const Color(0xFFFFE2EB), const Color(0xFFE8C4BA), flashVal)!;
                   borderColor = WD.brickDark;
                   textColor = AppTheme.errorDark;
                   chipColor = WD.brickDark;
@@ -771,7 +763,7 @@ class _OptionButtonState extends State<OptionButton>
                   constraints: const BoxConstraints(minHeight: 52),
                   decoration: BoxDecoration(
                     color: bgColor,
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(13),
                     border: Border.all(
                         color: borderColor,
                         width: isSelected || isCorrectShown ? 2.0 : 1.2),
@@ -893,7 +885,7 @@ class _MessageBubbleState extends State<MessageBubble>
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
                   color: WD.paperDark.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(13),
                   border: Border.all(color: WD.edge.withValues(alpha: 0.7)),
                 ),
                 child: Text(widget.msg.text,
@@ -913,25 +905,23 @@ class _MessageBubbleState extends State<MessageBubble>
     final bottomGap = widget.isLastInGroup ? 8.0 : 2.0;
 
     // Bubble corner radii — grouped style
-    final double tl = widget.isGrouped && !widget.isMe ? 2 : 5;
-    final double tr = widget.isGrouped && widget.isMe ? 2 : 5;
-    final double bl = widget.isLastInGroup && !widget.isMe ? 2 : 5;
-    final double br = widget.isLastInGroup && widget.isMe ? 2 : 5;
+    final double tl = widget.isGrouped && !widget.isMe ? 6 : 18;
+    final double tr = widget.isGrouped && widget.isMe ? 6 : 18;
+    final double bl = widget.isLastInGroup && !widget.isMe ? 6 : 18;
+    final double br = widget.isLastInGroup && widget.isMe ? 6 : 18;
 
-    // Pesan saya: kertas tinted sage (seperti strip menu terpilih)
     final myDecoration = BoxDecoration(
-      color: const Color(0xFFDCE6C8),
+      color: const Color(0xFFCEF8EB),
       borderRadius: BorderRadius.only(
           topLeft: Radius.circular(tl), topRight: Radius.circular(tr),
           bottomLeft: Radius.circular(bl), bottomRight: Radius.circular(br)),
       border: Border.all(color: WD.sageDark, width: 1.4),
       boxShadow: [
-        BoxShadow(color: Colors.black.withValues(alpha: 0.18),
+        BoxShadow(color: AppTheme.textPrimary.withValues(alpha: 0.06),
             blurRadius: 4, offset: const Offset(0, 2)),
       ],
     );
 
-    // Pesan lawan: kertas terang dengan tepi cokelat
     final theirDecoration = BoxDecoration(
       color: WD.paperLight,
       borderRadius: BorderRadius.only(
@@ -939,7 +929,7 @@ class _MessageBubbleState extends State<MessageBubble>
           bottomLeft: Radius.circular(bl), bottomRight: Radius.circular(br)),
       border: Border.all(color: WD.edge, width: 1.2),
       boxShadow: [
-        BoxShadow(color: Colors.black.withValues(alpha: 0.18),
+        BoxShadow(color: AppTheme.textPrimary.withValues(alpha: 0.06),
             blurRadius: 4, offset: const Offset(0, 2)),
       ],
     );
@@ -1104,7 +1094,6 @@ class _ChatInputBarState extends State<ChatInputBar>
   @override
   Widget build(BuildContext context) {
     final ac = widget.accentColor ?? AppTheme.primary;
-    final acDark = _darken(ac);
     final disabled = widget.isBotProcessing || widget.quizOpen;
     final canSend = _hasText && !disabled;
 
@@ -1119,7 +1108,7 @@ class _ChatInputBarState extends State<ChatInputBar>
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
+            color: AppTheme.textPrimary.withValues(alpha: 0.08),
             blurRadius: 10,
             offset: const Offset(0, -3),
           ),
@@ -1151,7 +1140,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                     constraints: const BoxConstraints(maxHeight: 120),
                     decoration: BoxDecoration(
                       color: WD.paperLight,
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(13),
                       border: Border.all(
                         color: _focused ? WD.sageDark : WD.edge,
                         width: _focused ? 2.0 : 1.2,
@@ -1164,9 +1153,10 @@ class _ChatInputBarState extends State<ChatInputBar>
                       maxLines: null,
                       style: WD.typed(size: 14),
                       decoration: InputDecoration(
+                        filled: false,
                         hintText: disabled
-                            ? (widget.quizOpen ? '⏳ Kuis sedang berlangsung...' : 'Menunggu...')
-                            : 'Tulis pesan...',
+                            ? (widget.quizOpen ? '⏳ Kuis berlangsung…' : 'Menunggu...')
+                            : 'Tulis pesan…',
                         hintStyle: WD.typed(size: 13.5, color: WD.textMuted),
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
@@ -1193,7 +1183,7 @@ class _ChatInputBarState extends State<ChatInputBar>
                       height: 48,
                       decoration: BoxDecoration(
                         color: canSend ? WD.sage : WD.paperDark,
-                        borderRadius: BorderRadius.circular(3),
+                        borderRadius: BorderRadius.circular(13),
                         border: Border.all(
                             color: canSend ? WD.sageDark : WD.edge,
                             width: canSend ? 2 : 1.2),
@@ -1251,7 +1241,6 @@ class _QuizActionBtnState extends State<_QuizActionBtn>
   @override
   Widget build(BuildContext context) {
     final active = widget.onTap != null && !widget.quizOpen;
-    final dark = _darken(widget.accent);
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -1268,8 +1257,8 @@ class _QuizActionBtnState extends State<_QuizActionBtn>
           decoration: BoxDecoration(
             color: widget.quizOpen
                 ? WD.paperDark
-                : active ? const Color(0xFFDCE6C8) : WD.paperDark,
-            borderRadius: BorderRadius.circular(3),
+                : active ? const Color(0xFFCEF8EB) : WD.paperDark,
+            borderRadius: BorderRadius.circular(13),
             border: Border.all(
               color: active ? WD.sageDark : WD.edge,
               width: active ? 2 : 1.2,
@@ -1451,7 +1440,7 @@ class PlayerProfileSheet extends StatelessWidget {
             width: 44, height: 5,
             decoration: BoxDecoration(
               gradient: LinearGradient(colors: [avatarColor, dark]),
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(13),
             ),
           ),
         ),
@@ -1756,7 +1745,7 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
     final accuracy       = total > 0 ? correctPlayers.length / total : 0.0;
 
     final (Color diffColor, String diffEmoji, Color diffDark) = switch (diffKey) {
-      'sulit'  => (WD.brickDark,        '🔥', const Color(0xFF7A3328)),
+      'sulit'  => (WD.brickDark,        '🔥', const Color(0xFF8B153E)),
       'sedang' => (AppTheme.warningAmber, '⚡', AppTheme.warningBrown),
       _        => (WD.sageDark,      '⭐', AppTheme.successMid),
     };
@@ -1766,7 +1755,6 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
         ? WD.sageDark
         : accuracy > 0 ? AppTheme.warningAmber
         : WD.textMuted;
-    final Color accentDark = _darken(accentColor, 0.14);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
@@ -1777,7 +1765,7 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
           duration: const Duration(milliseconds: 220),
           decoration: BoxDecoration(
             color: WD.paperLight,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: _expanded ? accentColor : WD.edge,
               width: _expanded ? 1.8 : 1.3,
@@ -1899,7 +1887,7 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: WD.paperDark.withValues(alpha: 0.6),
-                              borderRadius: BorderRadius.circular(3),
+                              borderRadius: BorderRadius.circular(13),
                               border: Border.all(color: WD.edge, width: 1),
                             ),
                             child: Column(
@@ -1925,8 +1913,8 @@ class _QuizResultBubbleState extends State<QuizResultBubble>
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 9),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFDCE6C8),
-                              borderRadius: BorderRadius.circular(3),
+                              color: const Color(0xFFCEF8EB),
+                              borderRadius: BorderRadius.circular(13),
                               border: Border.all(color: WD.sageDark, width: 1.6),
                             ),
                             child: Row(children: [
@@ -2008,7 +1996,7 @@ class _ScorePill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: correct ? const Color(0xFFDCE6C8) : const Color(0xFFF2DDD6),
+        color: correct ? const Color(0xFFCEF8EB) : const Color(0xFFFFE2EB),
         borderRadius: BorderRadius.circular(2),
         border: Border.all(color: color, width: 1.2),
       ),
@@ -2092,7 +2080,7 @@ class _PlayerGroup extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(9, 8, 9, 9),
       decoration: BoxDecoration(
         color: WD.paperDark.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: color.withValues(alpha: 0.7), width: 1.2),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

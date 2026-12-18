@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:guessinchat/theme/war_diary_theme.dart';
-import 'game_art.dart';
+import '../theme/arcade.dart';
 
-/// Kerangka navigasi gaya War Diary.
-/// Desktop (≥1000px): menu strip kertas di sisi kiri, seperti menu utama.
-/// Mobile: tab map arsip di bawah layar (disembunyikan saat keyboard terbuka).
 class AppNavigationFrame extends StatelessWidget {
   const AppNavigationFrame({
     super.key,
@@ -15,85 +11,112 @@ class AppNavigationFrame extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final Widget child;
-
-  static const _labels = ['Beranda', 'Jelajah', 'Peringkat'];
-  static const _icons = [
-    Icons.home_rounded,
-    Icons.explore_rounded,
-    Icons.leaderboard_rounded,
+  static const items = [
+    ('Beranda', Icons.home_rounded),
+    ('Jelajah', Icons.explore_rounded),
+    ('Peringkat', Icons.leaderboard_rounded),
   ];
 
-  @override
-  Widget build(BuildContext context) {
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final rail = box.maxWidth >= 1000 && box.maxHeight >= 520;
-        return Scaffold(
-          backgroundColor: WD.wood,
-          resizeToAvoidBottomInset: true,
-          body: WoodBackground(
-            child: Row(
+  Widget destination(int index, {bool rail = false}) {
+    final active = selectedIndex == index;
+    final color = active ? Arcade.ink : Arcade.ice;
+    return Semantics(
+      selected: active,
+      button: true,
+      child: Material(
+        animationDuration: const Duration(milliseconds: 180),
+        color: active ? Arcade.gold : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => onSelected(index),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              vertical: rail ? 14 : 7,
+              horizontal: rail ? 18 : 4,
+            ),
+            child: Flex(
+              direction: rail ? Axis.horizontal : Axis.vertical,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                if (rail) _sideMenu(),
-                Expanded(child: child),
+                Icon(items[index].$2, color: color, size: 24),
+                SizedBox(height: 2, width: rail ? 12 : 0),
+                if (rail)
+                  Expanded(
+                    child: Text(
+                      items[index].$1,
+                      style: Arcade.title(17, color),
+                    ),
+                  )
+                else
+                  FittedBox(
+                    child: Text(
+                      items[index].$1,
+                      style: Arcade.title(13, color),
+                    ),
+                  ),
               ],
             ),
           ),
-          bottomNavigationBar: rail || keyboard
-              ? null
-              : Container(
-            key: const ValueKey('mobile-navigation'),
-            color: WD.wood,
-            padding: const EdgeInsets.only(left: 6, right: 6, top: 6),
-            child: SafeArea(
-              top: false,
-              child: FolderTabBar(
-                labels: _labels,
-                icons: _icons,
-                selectedIndex: selectedIndex,
-                onSelected: onSelected,
-              ),
-            ),
-          ),
-        );
-      },
+        ),
+      ),
     );
   }
 
-  Widget _sideMenu() => SizedBox(
-    key: const ValueKey('desktop-navigation'),
-    width: 248,
-    child: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 24, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final rail = size.width >= 1000 && size.height >= 520;
+    return Scaffold(
+      backgroundColor: Arcade.night,
+      body: Sky(
+        child: Row(
           children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 22, bottom: 28),
-              child: const GameArt(
-                GameAssets.logo3,
-                width: 170,
-                height: 113,
-                label: 'GuessInChat',
+            if (rail)
+              Container(
+                key: const ValueKey('desktop-navigation'),
+                width: 212,
+                color: const Color(0x99121036),
+                child: SafeArea(
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 36,
+                    ),
+                    children: [
+                      const GameLogo(size: 32),
+                      const SizedBox(height: 42),
+                      for (int i = 0; i < items.length; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: destination(i, rail: true),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            for (var i = 0; i < _labels.length; i++)
-              PaperStripButton(
-                label: _labels[i],
-                icon: _icons[i],
-                selected: i == selectedIndex,
-                onTap: () => onSelected(i),
-              ),
-            const Spacer(),
-            const Padding(
-              padding: EdgeInsets.only(left: 22),
-              child: KeyHint('A', 'Pilih'),
-            ),
+            Expanded(child: child),
           ],
         ),
       ),
-    ),
-  );
+      bottomNavigationBar: rail || MediaQuery.viewInsetsOf(context).bottom > 0
+          ? null
+          : SafeArea(
+              top: false,
+              child: Padding(
+                key: const ValueKey('mobile-navigation'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                child: Row(
+                  children: [
+                    for (int i = 0; i < items.length; i++)
+                      Expanded(child: destination(i)),
+                  ],
+                ),
+              ),
+            ),
+    );
+  }
 }

@@ -115,16 +115,16 @@ const _kCategories = [
 const _kConfetti = [
   _Dot(0.08, 0.05, 7.0, Color(0xFFC9962B)),
   _Dot(0.88, 0.07, 5.5, Color(0xFFB5707F)),
-  _Dot(0.72, 0.14, 4.5, Color(0xFF5E8A55)),
+  _Dot(0.72, 0.14, 4.5, Color(0xFF087B61)),
   _Dot(0.18, 0.20, 6.5, Color(0xFF4A7C99)),
   _Dot(0.95, 0.24, 4.5, Color(0xFFC9962B)),
   _Dot(0.04, 0.38, 5.5, Color(0xFF7A5C8A)),
   _Dot(0.82, 0.40, 7.5, Color(0xFFB5707F)),
-  _Dot(0.55, 0.09, 4.5, Color(0xFF5E8A55)),
+  _Dot(0.55, 0.09, 4.5, Color(0xFF087B61)),
   _Dot(0.40, 0.32, 5.5, Color(0xFFB85C2A)),
   _Dot(0.65, 0.44, 3.5, Color(0xFF4A7C99)),
   _Dot(0.30, 0.60, 4.5, Color(0xFFC9962B)),
-  _Dot(0.90, 0.55, 6.5, Color(0xFF5E8A55)),
+  _Dot(0.90, 0.55, 6.5, Color(0xFF087B61)),
   _Dot(0.12, 0.75, 5.5, Color(0xFFB5707F)),
   _Dot(0.70, 0.80, 4.5, Color(0xFF7A5C8A)),
 ];
@@ -239,7 +239,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
       ),
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppTheme.primaryDark,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
     ),
   );
@@ -348,12 +348,12 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
                   color: AppTheme.background,
                   border: Border.all(color: WD.edge, width: 1.5),
                   borderRadius: isDesktop
-                      ? BorderRadius.circular(6)
+                      ? BorderRadius.circular(18)
                       : const BorderRadius.vertical(top: Radius.circular(10)),
                 ),
                 child: ClipRRect(
                   borderRadius: isDesktop
-                      ? BorderRadius.circular(6)
+                      ? BorderRadius.circular(18)
                       : const BorderRadius.vertical(top: Radius.circular(10)),
                   child: _step == 0
                       ? _buildTypeSelector(isDesktop)
@@ -368,7 +368,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
   }
 
   // ══════════════════════════════════════════════════════════════
-  // LANGKAH 1 — Pilih Tipe Arena
+  // LANGKAH 1 — Pilih arena
   // ══════════════════════════════════════════════════════════════
   Widget _buildTypeSelector(bool isDesktop) {
     final header = Container(
@@ -402,7 +402,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pilih Tipe Arena',
+                      'Pilih arena',
                       style: WD.heading(
                         size: isDesktop ? 32 : 26,
                         weight: FontWeight.w800,
@@ -410,7 +410,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Tentukan jenis sesi yang ingin kamu buat',
+                      'Langkah 1 dari 2 • Mode bermain',
                       style: WD.typed(size: 12, color: AppTheme.textHint),
                     ),
                   ],
@@ -433,12 +433,11 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
     final cardBiasa = _TypeCard(
       emoji: '💬',
       title: 'Arena Biasa',
-      subtitle: 'Obrolan santai + kuis bebas kapan saja',
+      subtitle: 'Ngobrol sambil adu cepat',
       features: const [
-        '✅ Kuis soal tunggal bebas',
+        '✅ Mulai kuis kapan saja',
         '✅ Obrolan real-time',
-        '✅ Leaderboard room',
-        '❌ Tidak bisa mulai turnamen',
+        '✅ Peringkat dalam ruang',
       ],
       gradientColors: const [WD.ink, WD.ink],
       shadowColor: WD.ink,
@@ -448,11 +447,10 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
     final cardTurnamen = _TypeCard(
       emoji: '🏆',
       title: 'Arena Turnamen',
-      subtitle: 'Arena kompetisi resmi dengan sistem ronde',
+      subtitle: 'Bersaing dalam beberapa ronde',
       features: const [
-        '✅ Semua fitur Arena Biasa',
-        '✅ Mode turnamen multi-ronde',
-        '✅ Klasemen dinamis antar ronde',
+        '✅ Semua pemain bersiap bersama',
+        '✅ Klasemen setiap ronde',
         '✅ Podium & peringkat akhir',
       ],
       gradientColors: const [WD.brickDark, WD.brickDark],
@@ -587,7 +585,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
         ),
       ),
       const SizedBox(height: 16),
-      const _SectionLabel('Suasana Room'),
+      const _SectionLabel('Suasana ruang'),
       _SectionCard(
         child: _FeatureChoiceGrid(
           selected: _roomMood,
@@ -758,7 +756,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
                         child: IgnorePointer(
                           child: AnimatedBuilder(
                             animation: _dotAnim,
-                            builder: (_, __) => CustomPaint(
+                            builder: (_, _) => CustomPaint(
                               painter: _ConfettiPainter(_dotAnim.value),
                             ),
                           ),
@@ -916,11 +914,11 @@ class _TypeCardState extends State<_TypeCard>
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: WD.paperLight,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(color: WD.edge, width: 1.5),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.30),
+                color: AppTheme.textPrimary.withValues(alpha: 0.09),
                 blurRadius: 8,
                 offset: const Offset(0, 4),
               ),
@@ -936,7 +934,8 @@ class _TypeCardState extends State<_TypeCard>
                     height: 50,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: accent.withValues(alpha:.08),
+                      borderRadius:BorderRadius.circular(15),
                       border: Border.all(color: accent, width: 2),
                     ),
                     child: EmojiText(
@@ -965,7 +964,7 @@ class _TypeCardState extends State<_TypeCard>
                     ),
                   ),
                   const SizedBox(width: 8),
-                  if (widget.badge != null)
+                  if (widget.badge != null && MediaQuery.sizeOf(context).width >= 500)
                     Transform.rotate(
                       angle: -math.pi / 80,
                       child: Container(
@@ -975,7 +974,7 @@ class _TypeCardState extends State<_TypeCard>
                         ),
                         decoration: BoxDecoration(
                           border: Border.all(color: WD.brickDark, width: 1.6),
-                          borderRadius: BorderRadius.circular(3),
+                          borderRadius: BorderRadius.circular(13),
                         ),
                         child: Text(
                           widget.badge!,
@@ -997,7 +996,7 @@ class _TypeCardState extends State<_TypeCard>
               ...widget.features.map(
                     (f) => Padding(
                   padding: const EdgeInsets.only(bottom: 5),
-                  child: EmojiText(f, style: WD.typed(size: 12)),
+                  child: EmojiText(f, style: WD.typed(size: 14)),
                 ),
               ),
             ],
@@ -1030,7 +1029,7 @@ class _DetailHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: isDesktop
-            ? const BorderRadius.only(topLeft: Radius.circular(6))
+            ? const BorderRadius.only(topLeft: Radius.circular(18))
             : const BorderRadius.vertical(top: Radius.circular(10)),
         border: const Border(bottom: BorderSide(color: AppTheme.border)),
       ),
@@ -1064,7 +1063,7 @@ class _DetailHeader extends StatelessWidget {
                   height: 36,
                   decoration: BoxDecoration(
                     color: AppTheme.surfaceSubtle,
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(13),
                     border: Border.all(color: WD.edge),
                   ),
                   child: const AppIcon(
@@ -1085,15 +1084,13 @@ class _DetailHeader extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      isTournament
-                          ? 'Arena kompetisi multi-ronde'
-                          : 'Obrolan & kuis santai',
+                      'Langkah 2 dari 2 • Detail arena',
                       style: WD.typed(size: 11, color: AppTheme.textHint),
                     ),
                   ],
                 ),
               ),
-              if (!isDesktop) ...[
+              if (!isDesktop && MediaQuery.sizeOf(context).width >= 440) ...[
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -1104,7 +1101,7 @@ class _DetailHeader extends StatelessWidget {
                       color: isTournament ? WD.brickDark : accent,
                       width: 1.6,
                     ),
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(13),
                   ),
                   child: EmojiText(
                     isTournament ? '🏆 Turnamen' : '💬 Biasa',
@@ -1123,7 +1120,7 @@ class _DetailHeader extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(13),
                   border: Border.all(
                     color: accent.withValues(alpha: 0.25),
                     width: 1.5,
@@ -1195,11 +1192,11 @@ class _PreviewCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: WD.paperLight,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: WD.edge, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.30),
+            color: AppTheme.textPrimary.withValues(alpha: 0.09),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -1296,8 +1293,8 @@ class _FeatureChoiceGrid extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: active ? const Color(0xFFDCE6C8) : WD.paperLight,
-              borderRadius: BorderRadius.circular(3),
+              color: active ? const Color(0xFFCEF8EB) : WD.paperLight,
+              borderRadius: BorderRadius.circular(13),
               border: Border.all(
                 color: active
                     ? accent.withValues(alpha: 0.55)
@@ -1335,7 +1332,7 @@ class _MiniTag extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
       border: Border.all(color: WD.ink.withValues(alpha: 0.5), width: 1.2),
-      borderRadius: BorderRadius.circular(3),
+      borderRadius: BorderRadius.circular(13),
     ),
     child: EmojiText(
       label,
@@ -1385,7 +1382,7 @@ class _IconGrid extends StatelessWidget {
               color: sel
                   ? accent.withValues(alpha: 0.12)
                   : AppTheme.surfaceSubtle,
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(13),
               border: Border.all(
                 color: sel ? accent : Colors.transparent,
                 width: 2,
@@ -1514,7 +1511,7 @@ class _CatGrid extends StatelessWidget {
               color: sel
                   ? accent.withValues(alpha: 0.10)
                   : AppTheme.surfaceSubtle,
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(13),
               border: Border.all(
                 color: sel ? accent.withValues(alpha: 0.4) : Colors.transparent,
               ),
@@ -1602,7 +1599,7 @@ class _CreateButtonState extends State<_CreateButton>
             color: enabled
                 ? (widget.isTournament ? WD.brick : WD.sage)
                 : AppTheme.disabled,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: enabled
                   ? (widget.isTournament ? WD.brickDark : WD.sageDark)
@@ -1612,7 +1609,7 @@ class _CreateButtonState extends State<_CreateButton>
             boxShadow: enabled
                 ? [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.30),
+                color: AppTheme.textPrimary.withValues(alpha: 0.09),
                 blurRadius: 0,
                 offset: const Offset(0, 3),
               ),
@@ -1678,7 +1675,7 @@ class _SectionLabel extends StatelessWidget {
             weight: FontWeight.w700,
           ).copyWith(letterSpacing: 1.2),
         ),
-        if (trailing != null) trailing!,
+        ?trailing,
       ],
     ),
   );
@@ -1693,7 +1690,7 @@ class _SectionCard extends StatelessWidget {
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: AppTheme.surface,
-      borderRadius: BorderRadius.circular(3),
+      borderRadius: BorderRadius.circular(13),
       border: Border.all(color: WD.edge, width: 1.2),
     ),
     child: child,
@@ -1724,7 +1721,7 @@ class _Field extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
       color: AppTheme.surface,
-      borderRadius: BorderRadius.circular(3),
+      borderRadius: BorderRadius.circular(13),
       border: Border.all(color: WD.edge, width: 1.2),
     ),
     child: TextField(
@@ -1785,7 +1782,7 @@ class _Toggle extends StatelessWidget {
         Switch.adaptive(
           value: active,
           onChanged: (_) => onTap(),
-          activeColor: accent,
+          activeThumbColor: accent,
         ),
       ],
     ),

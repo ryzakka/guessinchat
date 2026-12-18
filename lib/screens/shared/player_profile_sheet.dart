@@ -48,21 +48,7 @@ Future<void> showPlayerProfile({
 
   if (!context.mounted) return;
 
-  int totalScore = 0;
-  if (profileData != null) {
-    try {
-      final userId = profileData['id'] as String?;
-      if (userId != null && userId.isNotEmpty) {
-        final rows =
-        await sb.from('scores').select('score').eq('user_id', userId);
-        for (final row in (rows as List)) {
-          totalScore += (row['score'] as int? ?? 0);
-        }
-      }
-    } catch (_) {}
-  }
-
-  if (!context.mounted) return;
+  final totalScore=profileData?['total_score'] as int? ?? 0;
 
   showModalBottomSheet(
     context: context,
@@ -539,9 +525,13 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
       UserProfile p, Color color, Color colorDark, double? accuracy) {
     final acc = accuracy ?? 0.0;
     final Color ringColor;
-    if (acc >= 70) ringColor = AppTheme.success;
-    else if (acc >= 40) ringColor = AppTheme.warningAmber;
-    else ringColor = AppTheme.error;
+    if (acc >= 70) {
+      ringColor = AppTheme.success;
+    } else if (acc >= 40) {
+      ringColor = AppTheme.warningAmber;
+    } else {
+      ringColor = AppTheme.error;
+    }
 
     final ringDark = HSLColor.fromColor(ringColor)
         .withLightness(
@@ -571,7 +561,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
         // Animated ring
         AnimatedBuilder(
           animation: _ringAnim,
-          builder: (_, __) => SizedBox(
+          builder: (_, _) => SizedBox(
             width: 104, height: 104,
             child: CustomPaint(
               painter: _RingPainter(
@@ -691,7 +681,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
       final acc = p.accuracy;
       if (acc == null) {
         emoji = '💡';
-        title = 'Pemain Pasif';
+        title = 'Menunggu jawaban pertama';
         body = 'Sudah ${p.totalGames}x bergabung tapi belum menjawab.';
       } else if (acc >= 80) {
         emoji = '🏆';
@@ -704,7 +694,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
       } else {
         emoji = '💪';
         title = 'Masih Belajar';
-        body = 'Tapi semangat tidak pernah padam!';
+        body = '${p.totalCorrect} dari ${p.totalAnswered} soal dijawab benar.';
       }
     }
 

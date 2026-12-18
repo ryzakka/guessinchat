@@ -1,7 +1,7 @@
-/// Bundled typefaces keep the War Diary design available without font requests.
+/// Local typefaces keep the UI available offline.
 abstract class AppFonts {
   static const body = 'Barlow';
   static const heading = 'BarlowCondensed';
-  static const typed = 'SpecialElite';
-  static const hand = 'Caveat';
+  static const typed = body;
+  static const hand = heading;
 }

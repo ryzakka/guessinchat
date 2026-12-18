@@ -3,6 +3,14 @@
 // MODEL RUANGAN (ROOM MODEL)
 // ==========================================
 class Room {
+  // rooms_public does not expose mode, capacity or spectator settings.
+  static const publicFields =
+      'id,code,name,created_at,host_id,host_name,has_password,'
+      'description,room_icon,room_color,preferred_category,room_mode,room_mood,'
+      'max_players,powerups_enabled,spectators_enabled,is_tournament_room,'
+      'tournament_mode,tournament_current,tournament_total,'
+      'next_tournament_category,next_tournament_difficulty';
+
   final String id;
   final String code;
   final String name;
@@ -105,7 +113,8 @@ class Room {
       tournamentTotal: json['tournament_total'] as int? ?? 5,
       tournamentCurrent: json['tournament_current'] as int? ?? 0,
       nextTournamentCategory: json['next_tournament_category'] as String? ?? '',
-      nextTournamentDifficulty: json['next_tournament_difficulty'] as String? ?? 'mudah',
+      nextTournamentDifficulty:
+          json['next_tournament_difficulty'] as String? ?? 'mudah',
       roomMood: json['room_mood'] as String? ?? 'casual',
       roomMode: json['room_mode'] as String? ?? 'regular',
       maxPlayers: json['max_players'] as int? ?? 0,
@@ -117,7 +126,11 @@ class Room {
   /// Untuk insert ke Supabase saat membuat ruang baru.
   /// Password dikirim plaintext — akan di-hash otomatis oleh
   /// trigger trg_hash_room_password di sisi server (bcrypt).
-  Map<String, dynamic> toInsertJson({String? password, String? hostId, String? hostName}) {
+  Map<String, dynamic> toInsertJson({
+    String? password,
+    String? hostId,
+    String? hostName,
+  }) {
     return {
       'code': code,
       'name': name,
@@ -137,7 +150,7 @@ class Room {
       'powerups_enabled': powerupsEnabled,
       if (preferredCategory != null) 'preferred_category': preferredCategory,
       if (password != null && password.isNotEmpty) 'password': password,
-      if (hostId != null) 'host_id': hostId,
+      'host_id': ?hostId,
     };
   }
 }

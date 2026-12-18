@@ -171,7 +171,7 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
         const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: WD.paperLight,
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(13),
           border: Border.all(color: WD.edge, width: 1.2),
         ),
         child: Row(children: [
@@ -213,7 +213,7 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
       height: 110,
       child: AnimatedBuilder(
         animation: _draw,
-        builder: (_, __) => GestureDetector(
+        builder: (_, _) => GestureDetector(
           onTapDown: (d) => _handleTap(d.localPosition),
           child: CustomPaint(
             size: const Size(double.infinity, 110),
@@ -281,7 +281,7 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
         height: 40,
         decoration: BoxDecoration(
           color: WD.paperDark.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(13),
         ),
       ),
       const SizedBox(height: 12),
@@ -289,7 +289,7 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
         height: 110,
         decoration: BoxDecoration(
           color: WD.paperDark.withValues(alpha: 0.4),
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(13),
         ),
       ),
     ]);
@@ -340,7 +340,7 @@ class _TrendChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
         border: Border.all(color: c, width: 1.5),
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(13),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Text(isUp ? '▲' : '▼',
@@ -376,7 +376,7 @@ class _MiniStat extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
         decoration: BoxDecoration(
           color: WD.paperLight,
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(13),
           border: Border.all(color: WD.edge, width: 1.2),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

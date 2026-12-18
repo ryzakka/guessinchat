@@ -1,10 +1,3 @@
-// lib/screens/leaderboard/leaderboard_screen.dart
-// 🏆 Papan Peringkat v10 — "Buku Catatan" bergaya War Diary
-//
-// Logika (load, urut, filter, tier, delta peringkat) tidak berubah dari v9.
-// Yang berubah hanya lapisan visual: kayu, map arsip, kartu berkas,
-// baris buku catatan, dan strip kertas.
-
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/user_profile.dart';
 import '../../app_theme.dart';
+import '../../theme/arcade.dart';
 import '../../theme/war_diary_theme.dart';
 import '../shared/player_profile_sheet.dart';
 import '../profile/edit_profile_screen.dart' show kFrames, ProfileFramedAvatar;
@@ -34,19 +28,6 @@ extension _FilterX on _Filter {
         return 'Game';
       case _Filter.efficiency:
         return 'Efisiensi';
-    }
-  }
-
-  String get emoji {
-    switch (this) {
-      case _Filter.score:
-        return '🏆';
-      case _Filter.accuracy:
-        return '🎯';
-      case _Filter.games:
-        return '🎮';
-      case _Filter.efficiency:
-        return '⚡';
     }
   }
 
@@ -464,7 +445,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                 label: 'Coba lagi nanti',
               ),
               const SizedBox(height: 8),
-              Text('Arsip belum terbuka', style: WD.heading(size: 24)),
+              Text('Peringkat belum bisa dimuat', style: WD.heading(size: 24)),
               const SizedBox(height: 12),
               Text(
                 _loadError!,
@@ -495,7 +476,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           ),
           const SizedBox(height: 16),
           Text(
-            'Membuka arsip peringkat…',
+            'Memuat peringkat…',
             style: WD.hand(size: 26, color: WD.paperLight),
           ),
         ],
@@ -517,12 +498,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
             child: Column(
               children: [
                 _header(),
-                if (_players.isNotEmpty) ...[
+                if (_players.isNotEmpty && MediaQuery.sizeOf(context).height >= 560) ...[
                   _statStrip(),
                   const SizedBox(height: 14),
                 ],
                 FolderTabBar(
-                  labels: const ['Global', 'Per Tier'],
+                  labels: const ['Global', 'Per level'],
                   icons: const [
                     Icons.public_rounded,
                     Icons.military_tech_rounded,
@@ -540,7 +521,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                       color: WD.paper,
                       border: Border.all(color: WD.edge, width: 1.5),
                       borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(2),
+                        top: Radius.circular(18),
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -550,7 +531,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                         ),
                       ],
                     ),
-                    child: ClipRect(
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(17)),
                       child: TabBarView(
                         controller: _tab,
                         children: [_globalTab(), _tierTab()],
@@ -576,18 +558,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const GameArt(
-                GameAssets.logo2,
-                width: 72,
-                height: 48,
-                label: 'GuessInChat',
-              ),
-              const SizedBox(height: 2),
-              const TextBanner(
-                TextBanners.peringkat,
-                width: 220,
-                label: 'Papan Peringkat',
-              ),
+              Text('Peringkat',style:Arcade.title(32)),
               if (_players.isNotEmpty)
                 Text(
                   '${_players.length} pemain terdaftar',
@@ -981,7 +952,7 @@ Widget _avatar(UserProfile p, double size) {
   );
 }
 
-const _kSageTint = Color(0xFFDCE6C8);
+const _kSageTint = Color(0xFFCEF8EB);
 
 // ══════════════════════════════════════════════════════════════
 // FILTER (sticky) — strip kertas, terpilih = tint hijau
@@ -1016,7 +987,7 @@ class _FilterDelegate extends SliverPersistentHeaderDelegate {
                 child: Material(
                   color: on ? _kSageTint : WD.paperLight,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(13),
                     side: BorderSide(
                       color: on ? WD.sageDark : WD.edge,
                       width: on ? 2 : 1.2,
@@ -1031,8 +1002,10 @@ class _FilterDelegate extends SliverPersistentHeaderDelegate {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          UiIcon(f.asset, size: 18),
-                          const SizedBox(width: 4),
+                          if (MediaQuery.sizeOf(ctx).width > 460) ...[
+                            UiIcon(f.asset, size: 18),
+                            const SizedBox(width: 4),
+                          ],
                           Flexible(
                             child: Text(
                               f.label,
@@ -1080,7 +1053,7 @@ class _RefreshStamp extends StatelessWidget {
     child: Material(
       color: WD.paperLight,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(13),
         side: const BorderSide(color: WD.edge, width: 1.2),
       ),
       child: InkWell(
@@ -1127,7 +1100,7 @@ class _MemoStat extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(10, 6, 10, 4),
     decoration: BoxDecoration(
       color: WD.paperLight,
-      borderRadius: BorderRadius.circular(3),
+      borderRadius: BorderRadius.circular(13),
       border: Border.all(color: WD.edge, width: 1.2),
       boxShadow: [
         BoxShadow(
@@ -1229,11 +1202,11 @@ class _PodiumCard extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(top: first ? 0 : 20),
       child: Material(
-        color: first ? _kSageTint : WD.paperLight,
+        color: first ? const Color(0xfffff0bc) : WD.paperLight,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(13),
           side: BorderSide(
-            color: isMe ? WD.ink : (first ? WD.sageDark : WD.edge),
+            color: isMe ? WD.ink : (first ? Arcade.gold : WD.edge),
             width: (isMe || first) ? 2 : 1.2,
           ),
         ),
@@ -1334,7 +1307,7 @@ class _MyRankCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
         color: WD.paperLight,
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: WD.ink, width: 2),
       ),
       child: Column(
@@ -1406,7 +1379,7 @@ class _MyRankCard extends StatelessWidget {
             const DottedDivider(),
             const SizedBox(height: 8),
             _GapBar(
-              gap: gap!,
+              gap: gap,
               aboveName: above!.displayName,
               progress: prog,
             ),
@@ -1471,7 +1444,7 @@ class _GapBar extends StatelessWidget {
             tween: Tween(begin: 0, end: progress),
             duration: const Duration(milliseconds: 800),
             curve: Curves.easeOutCubic,
-            builder: (_, v, __) => Align(
+            builder: (_, v, _) => Align(
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                 widthFactor: v.clamp(0.0, 1.0),
@@ -1516,7 +1489,7 @@ class _RankRow extends StatelessWidget {
       child: Material(
         color: isMe ? _kSageTint : WD.paperLight,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(13),
           side: BorderSide(
             color: isMe ? WD.sageDark : WD.edge,
             width: isMe ? 2 : 1.1,
@@ -1746,7 +1719,7 @@ class _TierPicker extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
       itemCount: levels.length,
-      separatorBuilder: (_, __) => const SizedBox(width: 8),
+      separatorBuilder: (_, _) => const SizedBox(width: 8),
       itemBuilder: (_, i) {
         final lv = levels[i];
         final on = i == selectedIdx;
@@ -1756,7 +1729,7 @@ class _TierPicker extends StatelessWidget {
           child: Material(
             color: on ? _kSageTint : WD.paperLight,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(13),
               side: BorderSide(
                 color: on ? WD.sageDark : WD.edge,
                 width: on ? 2 : 1.2,
@@ -1820,7 +1793,7 @@ class _TierInfoCard extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
     decoration: BoxDecoration(
       color: WD.paperLight,
-      borderRadius: BorderRadius.circular(3),
+      borderRadius: BorderRadius.circular(13),
       border: Border.all(color: WD.edge, width: 1.2),
     ),
     child: Row(

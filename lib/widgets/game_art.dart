@@ -253,26 +253,36 @@ class ArtPanel extends StatelessWidget {
 class PlayMedalCollection extends StatelessWidget {
   const PlayMedalCollection({super.key, required this.totalGames});
   final int totalGames;
+  int? get nextTarget => GameAssets.medalTargets
+      .where((target) => target > totalGames)
+      .firstOrNull;
+
   @override
   Widget build(BuildContext context) => PaperPanel(
     padding: const EdgeInsets.fromLTRB(14, 12, 14, 18),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TextBanner(
-          TextBanners.medaliKamu,
-          width: 170,
-          label: 'Medali Main Terus',
-        ),
+        Text('Koleksi medali', style: WD.heading(size: 23, weight: FontWeight.w800)),
         const SizedBox(height: 8),
-        Text(
-          '$totalGames permainan tercatat. Buka medali dengan terus bermain.',
-          style: WD.typed(size: 12.5, color: WD.textMuted),
-        ),
-        const SizedBox(height: 4),
-        const GameArt(GameAssets.melody, width: 200, height: 28),
-        const SizedBox(height: 14),
-        const DottedDivider(),
+        if (nextTarget case final target?) ...[
+          Text('${target - totalGames} permainan lagi untuk medali berikutnya',
+              style: WD.typed(size: 14, color: WD.ink)),
+          const SizedBox(height: 8),
+          LinearProgressIndicator(
+            value: (totalGames / target).clamp(0.0, 1.0),
+            minHeight: 9,
+            color: WD.ink,
+            backgroundColor: WD.paperDark,
+            borderRadius: BorderRadius.circular(8),
+            semanticsLabel: 'Target medali',
+            semanticsValue: '$totalGames dari $target permainan',
+          ),
+          const SizedBox(height: 4),
+          Text('$totalGames / $target permainan', style: WD.typed(color: WD.textMuted)),
+        ] else
+          Text('Semua medali terbuka! • $totalGames permainan',
+              style: WD.heading(size: 18, color: WD.sageDark)),
         const SizedBox(height: 16),
         Wrap(
           spacing: 8,

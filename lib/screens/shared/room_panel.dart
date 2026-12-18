@@ -52,6 +52,7 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
   late final TabController _tabCtrl;
 
   List _members = [];
+  late Set<String> _online=widget.onlinePlayers.toSet();
   bool _loading = true;
 
   // Animasi masuk
@@ -135,18 +136,14 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
         upsertPlayer(name: name, uid: selfUid);
       }
 
-      // 1. Ambil dari tabel presence untuk melacak user_id semua orang.
       try {
-        final presRes = await _sb
-            .from('presence')
-            .select('player_name, user_id, role, status')
-            .eq('room_code', widget.roomCode);
-
+        final presRes=await _sb.rpc('get_online_players',params:{'p_room_code':widget.roomCode});
+        _online={for(final p in presRes) if(p['status']!='left') p['player_name'] as String};
         for (final p in presRes) {
           final name = p['player_name']?.toString() ?? '';
           final uid = p['user_id']?.toString() ?? '';
           final role = p['role']?.toString() ?? 'player';
-          final status = p['status']?.toString() ?? 'online';
+          final status = p['is_ready']==true?'ready':p['status']?.toString() ?? 'online';
           upsertPlayer(name: name, uid: uid, role: role, status: status);
         }
       } catch (e) {
@@ -282,7 +279,7 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
                     height: 5,
                     decoration: BoxDecoration(
                       color: AppTheme.border,
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(13),
                     ),
                   ),
                 ),
@@ -452,15 +449,15 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
       if (nameB == widget.hostName) return 1;
       if (nameA == widget.myName) return -1;
       if (nameB == widget.myName) return 1;
-      final onA = widget.onlinePlayers.contains(nameA) ? 0 : 1;
-      final onB = widget.onlinePlayers.contains(nameB) ? 0 : 1;
+      final onA = _online.contains(nameA) ? 0 : 1;
+      final onB = _online.contains(nameB) ? 0 : 1;
       final r = onA.compareTo(onB);
       if (r != 0) return r;
       return nameA.compareTo(nameB);
     });
 
     final onlineCount = sorted
-        .where((m) => widget.onlinePlayers.contains(m['player_name']))
+        .where((m) => _online.contains(m['player_name']))
         .length;
 
     return Column(
@@ -490,9 +487,9 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
             itemBuilder: (ctx, i) {
               final m = sorted[i];
               final name = m['player_name'] as String;
-              final isHost = name == widget.hostName;
+              final isHost = m['role']=='host' || (!_online.contains(name) && name == widget.hostName);
               final isMe = name == widget.myName;
-              final isOnline = widget.onlinePlayers.contains(name);
+              final isOnline = _online.contains(name);
               final userId = m['user_id'] as String? ?? '';
               final emoji =
                   m['emoji'] as String? ?? widget.initialsForName(name);
@@ -564,7 +561,7 @@ class _RoomInfoPanelState extends State<RoomInfoPanel>
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppTheme.warningAmber.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(18),
                 ),
                 child: const Text(
                   'Top 3 disorot',
@@ -796,7 +793,7 @@ class _PlayerRowState extends State<_PlayerRow>
                             ),
                             decoration: BoxDecoration(
                               color: widget.color.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(18),
                             ),
                             child: Text(
                               'Kamu',
@@ -817,7 +814,7 @@ class _PlayerRowState extends State<_PlayerRow>
                             ),
                             decoration: BoxDecoration(
                               color: AppTheme.textMuted.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(18),
                             ),
                             child: const Text(
                               'SPECTATOR 👁',
@@ -843,7 +840,7 @@ class _PlayerRowState extends State<_PlayerRow>
                                   AppTheme.primaryDark,
                                 ],
                               ),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(18),
                             ),
                             child: const EmojiText(
                               'HOST 👑',
@@ -1071,7 +1068,7 @@ class _ScoreRowState extends State<_ScoreRow>
                             ),
                             decoration: BoxDecoration(
                               color: widget.color.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(18),
                             ),
                             child: Text(
                               'Kamu',

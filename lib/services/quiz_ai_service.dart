@@ -38,8 +38,9 @@ class QuizAiService {
         throw const QuizAiException('Peladen AI mengirim soal kosong.');
       }
       return questions.map((item) {
-        if (item is! Map)
+        if (item is! Map) {
           throw const QuizAiException('Format soal AI tidak valid.');
+        }
         final row = Map<String, dynamic>.from(item);
         final options = row['options'];
         if (row['question'] is! String ||

@@ -15,7 +15,11 @@ enum PlayerPresenceStatus { online, ready, answering, answered, idle, left }
 class PlayerStatusChip extends StatelessWidget {
   final String status;
   final bool compact;
-  const PlayerStatusChip({super.key, required this.status, this.compact = false});
+  const PlayerStatusChip({
+    super.key,
+    required this.status,
+    this.compact = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -44,8 +48,10 @@ class PlayerStatusChip extends StatelessWidget {
           switch (status) {
             'idle' => UiIcon(UiIcons.tidur, size: compact ? 12 : 15),
             'left' => UiIcon(UiIcons.keluar, size: compact ? 12 : 15),
-            'ready' || 'answering' || 'answered' =>
-              Text(data.$1, style: TextStyle(fontSize: compact ? 9 : 11)),
+            'ready' || 'answering' || 'answered' => Text(
+              data.$1,
+              style: TextStyle(fontSize: compact ? 9 : 11),
+            ),
             _ => UiIcon(UiIcons.online, size: compact ? 11 : 13),
           },
           const SizedBox(width: 4),
@@ -99,114 +105,92 @@ class RoomMoodChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = colorFor(mood);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: compact ? 7 : 9, vertical: compact ? 3 : 5),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 7 : 9,
+        vertical: compact ? 3 : 5,
+      ),
       decoration: BoxDecoration(
         color: c.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: c.withValues(alpha: 0.24)),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        EmojiArt(emojiFor(mood), size: compact ? 11 : 13),
-        const SizedBox(width: 5),
-        Text(
-          labelFor(mood),
-          style: TextStyle(
-            fontSize: compact ? 10 : 11.5,
-            fontWeight: FontWeight.w800,
-            color: c,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          EmojiArt(emojiFor(mood), size: compact ? 11 : 13),
+          const SizedBox(width: 5),
+          Text(
+            labelFor(mood),
+            style: TextStyle(
+              fontSize: compact ? 10 : 11.5,
+              fontWeight: FontWeight.w800,
+              color: c,
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
 
 class PowerupBar extends StatelessWidget {
   final Map<String, int> amounts;
-  final ValueChanged<String> onUse;
-  const PowerupBar({super.key, required this.amounts, required this.onUse});
+  final Set<String> active;
+  final ValueChanged<String>? onUse;
+  const PowerupBar({
+    super.key,
+    required this.amounts,
+    required this.onUse,
+    this.active = const {},
+  });
 
   @override
   Widget build(BuildContext context) {
-    final items = const [
-      ('fifty_fifty', '🧠', '50:50'),
-      ('time_freeze', '⏳', '+Waktu'),
-      ('double_point', '🔥', 'Dobelan'),
-      ('shield', '🛡️', 'Tameng'),
-    ];
-
-    return SizedBox(
-      height: 42,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        itemBuilder: (_, i) {
-          final item = items[i];
-          final amount = amounts[item.$1] ?? 0;
-          final enabled = amount > 0;
-          return GestureDetector(
-            onTap: enabled
-                ? () {
-              HapticFeedback.lightImpact();
-              onUse(item.$1);
-            }
-                : null,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 160),
-              opacity: enabled ? 1 : 0.45,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(
-                    color: enabled
-                        ? AppTheme.primary.withValues(alpha: 0.30)
-                        : AppTheme.border,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 7,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  EmojiArt(item.$2, size: 18),
-                  const SizedBox(width: 6),
-                  Text(
-                    item.$3,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primary.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      '$amount',
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        color: AppTheme.primaryDark,
-                      ),
-                    ),
-                  ),
-                ]),
-              ),
-            ),
-          );
-        },
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemCount: items.length,
+    const items = [
+      (
+        'fifty_fifty',
+        Icons.filter_2_rounded,
+        '50:50',
+        'Hilangkan dua pilihan salah',
       ),
+      (
+        'double_point',
+        Icons.bolt_rounded,
+        'Poin ×2',
+        'Gandakan poin jika jawaban benar',
+      ),
+      (
+        'shield',
+        Icons.shield_outlined,
+        'Pelindung',
+        'Pertahankan rekor beruntun jika salah',
+      ),
+    ];
+    return Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      children: [
+        for (final item in items)
+          if (active.contains(item.$1) || (amounts[item.$1] ?? 0) > 0)
+            ActionChip(
+              tooltip: item.$4,
+              avatar: Icon(
+                active.contains(item.$1) ? Icons.check_circle : item.$2,
+                size: 18,
+              ),
+              label: Text(
+                active.contains(item.$1)
+                    ? '${item.$3} aktif'
+                    : '${item.$3} · ${amounts[item.$1]}',
+              ),
+              onPressed: onUse == null || active.contains(item.$1)
+                  ? null
+                  : () {
+                      HapticFeedback.lightImpact();
+                      onUse!(item.$1);
+                    },
+            ),
+      ],
     );
   }
 }
@@ -235,28 +219,38 @@ class RematchBanner extends StatelessWidget {
           ],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.30)),
+        border: Border.all(
+          color: const Color(0xFFF59E0B).withValues(alpha: 0.30),
+        ),
       ),
-      child: Row(children: [
-        const EmojiText('🔁', style: TextStyle(fontSize: 22)),
-        const SizedBox(width: 10),
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Main lagi?', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
-              SizedBox(height: 2),
-              Text('Mulai ronde baru dengan momentum yang sama.', style: TextStyle(fontSize: 11, color: AppTheme.textHint)),
-            ],
+      child: Row(
+        children: [
+          const EmojiText('🔁', style: TextStyle(fontSize: 22)),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Main lagi?',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'Mulai ronde baru dengan momentum yang sama.',
+                  style: TextStyle(fontSize: 11, color: AppTheme.textHint),
+                ),
+              ],
+            ),
           ),
-        ),
-        TextButton(
-          onPressed: isHost ? onStart : onRequest,
-          child: isHost
-              ? const TextBanner(TextBanners.mulai, width: 64, label: 'Mulai')
-              : const Text('Minta'),
-        ),
-      ]),
+          TextButton(
+            onPressed: isHost ? onStart : onRequest,
+            child: isHost
+                ? const TextBanner(TextBanners.mulai, width: 64, label: 'Mulai')
+                : const Text('Minta'),
+          ),
+        ],
+      ),
     );
   }
 }

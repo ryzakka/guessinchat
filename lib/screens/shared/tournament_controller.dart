@@ -113,18 +113,11 @@ mixin TournamentMixin<T extends StatefulWidget> on State<T> {
 
 
   // ── END TOURNAMENT ─────────────────────────────────────────
+  Future<List<Map<String,dynamic>>> readStandings();
   Future<void> endTournament() async {
-    if (!mounted) return;
-
-    final scores = await _sb
-        .from('scores')
-        .select('player_name, score')
-        .eq('room_code', roomCode)
-        .order('score', ascending: false);
-
-    if (!mounted) return;
-
-    final podiumScores = List<Map<String, dynamic>>.from(scores as List);
+    if(!mounted)return;
+    final podiumScores=await readStandings();
+    if(!mounted)return;
     final rounds = tournamentTotal;
 
     final payload = jsonEncode({
@@ -143,10 +136,8 @@ mixin TournamentMixin<T extends StatefulWidget> on State<T> {
       jsonDecode(payload) as Map<String, dynamic>,
     );
 
-    setState(() {
-      isTournamentMode = false;
-      tournamentCurrent = 0;
-    });
+    if(!mounted)return;
+    isTournamentMode=false;
 
     if (mounted) {
       showTournamentPodium(podiumScores, rounds);
@@ -177,15 +168,6 @@ mixin TournamentMixin<T extends StatefulWidget> on State<T> {
         transitionDuration: const Duration(milliseconds: 380),
       ),
     );
-  }
-}
-
-Color _colorForRank(int rank) {
-  switch (rank) {
-    case 1: return AppTheme.warningAmber;
-    case 2: return const Color(0xFF94A3B8);
-    case 3: return AppTheme.warningBrown;
-    default: return AppTheme.slateIndigo;
   }
 }
 
@@ -223,7 +205,6 @@ const _kTeal      = Color(0xFF2B9AA1);   // warna primer app
 const _kTealLt    = Color(0xFF37B1B6);
 const _kTealDk    = Color(0xFF1A7A80);
 const _kText      = Color(0xFFE2E8F0);
-const _kTextDim   = Color(0xFF64748B);
 
 Color _rankAccent(int rank) => switch (rank) {
   1 => _kGold,
@@ -376,7 +357,9 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
   void dispose() {
     _stageCtrl.dispose(); _pulseCtrl.dispose(); _crownCtrl.dispose();
     _entryCtrl.dispose(); _listCtrl.dispose(); _confCtrl.dispose();
-    for (final c in _rowCtrls) c.dispose();
+    for (final c in _rowCtrls) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -398,7 +381,7 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
           Positioned(top: -60, left: 0, right: 0,
             child: AnimatedBuilder(
               animation: _pulseCtrl,
-              builder: (_, __) => Container(
+              builder: (_, _) => Container(
                 height: 320,
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
@@ -419,7 +402,7 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
           // ── Confetti
           Positioned.fill(child: AnimatedBuilder(
             animation: _confCtrl,
-            builder: (_, __) => CustomPaint(
+            builder: (_, _) => CustomPaint(
               painter: _ConfettiPainter(
                   confetti: _confetti, progress: _confCtrl.value),
             ),
@@ -623,7 +606,7 @@ class _PodiumStage extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: Listenable.merge([stageCtrl, pulseCtrl, crownCtrl]),
-      builder: (_, __) {
+      builder: (_, _) {
         final tRise  = CurvedAnimation(
             parent: stageCtrl, curve: Curves.easeOutCubic).value;
         final tFade  = CurvedAnimation(
@@ -703,7 +686,7 @@ class _PodiumStage extends StatelessWidget {
                   final isFirst = rank == 1;
                   final av      = _avColor(name);
                   final pal     = _kMedPal[_stageRankIdx[col]];
-                  final accent  = pal[1] as Color;
+                  final accent  = pal[1];
                   final glow    = isFirst ? pulse : 0.0;
 
                   return Expanded(
@@ -741,7 +724,7 @@ class _PodiumStage extends StatelessWidget {
                                   width: isFirst ? 3.0 : 2.0),
                               boxShadow: [
                                 BoxShadow(
-                                  color: (pal[2] as Color).withValues(
+                                  color: (pal[2]).withValues(
                                       alpha: 0.50 + glow * 0.25),
                                   blurRadius: 14 + glow * 10,
                                   offset: const Offset(0, 4),
@@ -803,7 +786,7 @@ class _PodiumStage extends StatelessWidget {
                                   ),
                                   child: Text('$score',
                                       style: TextStyle(
-                                          color: pal[0] as Color,
+                                          color: pal[0],
                                           fontSize: isFirst ? 12 : 10,
                                           fontWeight: FontWeight.w900,
                                           decoration: TextDecoration.none)),
@@ -856,7 +839,7 @@ class _StagePainter extends CustomPainter {
       canvas.drawRRect(
         RRect.fromLTRBAndCorners(x0 + 2, yTop + 5, x1 - 2, h + 8),
         Paint()
-          ..color = (pal[2] as Color).withValues(alpha: 0.60)
+          ..color = (pal[2]).withValues(alpha: 0.60)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
       );
 
@@ -872,7 +855,7 @@ class _StagePainter extends CustomPainter {
 
       canvas.drawPath(path, Paint()
         ..shader = LinearGradient(
-          colors: [pal[0] as Color, pal[1] as Color, pal[2] as Color],
+          colors: [pal[0], pal[1], pal[2]],
           stops: const [0.0, 0.5, 1.0],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -880,7 +863,7 @@ class _StagePainter extends CustomPainter {
 
       // Accent border top edge
       canvas.drawPath(path, Paint()
-        ..color = (pal[3] as Color).withValues(alpha: 0.35)
+        ..color = (pal[3]).withValues(alpha: 0.35)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0);
 
@@ -1259,7 +1242,7 @@ class _PlayerRowState extends State<_PlayerRow>
             // Animated score bar
             AnimatedBuilder(
               animation: _barCtrl,
-              builder: (_, __) {
+              builder: (_, _) {
                 final animRatio = CurvedAnimation(
                     parent: _barCtrl, curve: Curves.easeOutCubic).value;
                 final barColor = isTop3 ? accent
@@ -1503,7 +1486,7 @@ class _StarfieldState extends State<_Starfield>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _c,
-    builder: (_, __) => CustomPaint(
+    builder: (_, _) => CustomPaint(
         painter: _StarPainter(t: _c.value, stars: _data),
         child: const SizedBox.expand()),
   );

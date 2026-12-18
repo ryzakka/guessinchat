@@ -1,6 +1,4 @@
-// lib/screens/profile/profile_screen.dart
-// ProfileScreen v9.1 — "Berkas Pemain" bergaya War Diary + Aset Lengkap
-
+import 'arena_history.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -61,17 +59,6 @@ class _ProfileScreenState extends State<ProfileScreen>
     if (userId == null) return;
     _realtimeChannel = supabase
         .channel('profile_realtime_$userId')
-        .onPostgresChanges(
-      event: PostgresChangeEvent.all,
-      schema: 'public',
-      table: 'profiles',
-      filter: PostgresChangeFilter(
-        type: PostgresChangeFilterType.eq,
-        column: 'id',
-        value: userId,
-      ),
-      callback: (_) => _loadProfile(isRefresh: true),
-    )
         .onPostgresChanges(
       event: PostgresChangeEvent.all,
       schema: 'public',
@@ -256,7 +243,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         ),
         const SizedBox(height: 14),
         Text(
-          'Membuka berkas…',
+          'Memuat profil…',
           style: WD.hand(size: 26, color: WD.paperLight),
         ),
       ],
@@ -304,6 +291,10 @@ class _ProfileScreenState extends State<ProfileScreen>
           ScoreChartWidget(userId: p.userId, accentColor: WD.ink),
         );
         final lower = <Widget>[
+          if(p!=null) BrushButton(label:'Riwayat & lencana',icon:Icons.history_rounded,
+            onPressed:()=>showModalBottomSheet<void>(context:context,isScrollControlled:true,
+              showDragHandle:true,backgroundColor:WD.paperLight,
+              builder:(_)=>ArenaHistory(userId:p.userId))),
           if (p != null)
             _stagger(5, PlayMedalCollection(totalGames: p.totalGames)),
           if (p != null)
@@ -373,7 +364,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   content,
                   const SizedBox(height: 28),
                   BrushButton(
-                    label: 'Ubah Berkas',
+                    label: 'Edit profil',
                     icon: Icons.edit_rounded,
                     onPressed: _openEditProfile,
                   ),
@@ -397,6 +388,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         onTap: () => Navigator.maybePop(context),
       ),
       const Spacer(),
+      IconButton(tooltip:'Muat ulang profil',icon:const Icon(Icons.refresh_rounded,color:WD.ink),onPressed:()=>_loadProfile(isRefresh:true)),
       if (_profile != null)
         _PaperAction(
           icon: Icons.edit_rounded,
@@ -510,42 +502,10 @@ class _ProfileScreenState extends State<ProfileScreen>
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
       child: Column(
         children: [
-          // Kepala formulir
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  children: [
-                    Text('BERKAS PEMAIN', style: WD.heading(size: 22)),
-                    Text(
-                      'atau',
-                      style: WD.typed(size: 10, color: WD.textMuted),
-                    ),
-                    Text(
-                      'RINGKASAN INTEL',
-                      style: WD.heading(
-                        size: 18,
-                        color: WD.textMuted,
-                        weight: FontWeight.w500,
-                      ).copyWith(
-                        decoration: TextDecoration.lineThrough,
-                        decorationColor: WD.brickDark,
-                        decorationThickness: 2,
-                      ),
-                    ),
-                    Text(
-                      '(Coret judul yang tidak perlu)',
-                      style: WD.typed(size: 10, color: WD.textMuted),
-                    ),
-                  ],
-                ),
-              ),
-              Text('C. $code', style: WD.typed(size: 14)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Container(height: 2, color: WD.text.withValues(alpha: 0.75)),
+          Row(children:[
+            Expanded(child:Text('Profil pemain',style:WD.heading(size:24,weight:FontWeight.w800))),
+            Text('ID $code',style:WD.typed(size:13,color:WD.textMuted)),
+          ]),
           const SizedBox(height: 18),
           if (compact) ...[
             photo,
@@ -581,7 +541,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeading('Ringkasan Peristiwa'),
+          const SectionHeading('Statistik permainan'),
           const SizedBox(height: 10),
           for (final r in rows) ...[
             _LedgerRow(label: r.$1, value: r.$2, iconAsset: r.$3),
@@ -618,7 +578,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionHeading('Pangkat'),
+            const SectionHeading('Level pemain'),
             const SizedBox(height: 14),
             _rankRow('Kecerdasan', level, p?.totalCorrect ?? 0, 'benar'),
             const SizedBox(height: 12),
@@ -690,7 +650,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeading('Catatan Komandan'),
+          const SectionHeading('Tips bermain'),
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1001,7 +961,7 @@ class _PaperAction extends StatelessWidget {
     child: Material(
       color: WD.paperLight,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(13),
         side: const BorderSide(color: WD.edge, width: 1.2),
       ),
       child: InkWell(
@@ -1039,7 +999,7 @@ class _Stamp extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         border: Border.all(color: color.withValues(alpha: 0.85), width: 2),
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(13),
       ),
       child: EmojiText(
         label.toUpperCase(),
@@ -1122,7 +1082,7 @@ class _InkBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(1),
       child: AnimatedBuilder(
         animation: progress,
-        builder: (_, __) => Align(
+        builder: (_, _) => Align(
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
             widthFactor: (value * progress.value).clamp(0.0, 1.0),
@@ -1217,7 +1177,7 @@ class _LevelSheetState extends State<_LevelSheet> {
                         padding: const EdgeInsets.only(bottom: 14),
                         child: Column(
                           children: [
-                            const SectionHeading('Daftar Pangkat'),
+                            const SectionHeading('Daftar level'),
                             const SizedBox(height: 6),
                             Text(
                               'Capaian saat ini: $value $unit',
@@ -1252,8 +1212,8 @@ class _LevelSheetState extends State<_LevelSheet> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: isCurrent ? const Color(0xFFDCE6C8) : WD.paperLight,
-            borderRadius: BorderRadius.circular(3),
+            color: isCurrent ? const Color(0xFFCEF8EB) : WD.paperLight,
+            borderRadius: BorderRadius.circular(13),
             border: Border.all(
               color: isCurrent ? WD.sageDark : WD.edge,
               width: isCurrent ? 2 : 1.2,

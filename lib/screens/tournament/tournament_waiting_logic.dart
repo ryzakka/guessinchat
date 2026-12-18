@@ -18,7 +18,6 @@
 //            TournamentWaitingLogicMixin { ... }
 
 import 'dart:async';
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -27,16 +26,10 @@ import 'package:guessinchat/widgets/game_art.dart';
 
 // ── Warna tema ────────────────────────────────────────────────
 const _kRed     = Color(0xFFDC2626);
-const _kRedDk   = Color(0xFF7F1D1D);
 const _kYellow  = Color(0xFFFBBF24);
 const _kYellDk  = Color(0xFFD97706);
 const _kGreen   = Color(0xFF10B981);
-const _kGreenDk = Color(0xFF065F46);
 
-Color _tDarken(Color c, [double a = 0.15]) {
-  final h = HSLColor.fromColor(c);
-  return h.withLightness((h.lightness - a).clamp(0.0, 1.0)).toColor();
-}
 
 // ─────────────────────────────────────────────────────────────
 // MIXIN
@@ -194,8 +187,9 @@ on State<T>, QuizControllerMixin<T> {
         tournamentCurrWait  = d['tournament_current']       as int?    ?? 0;
         nextCatWait         = d['next_tournament_category'] as String? ?? '';
         nextDiffWait        = d['next_tournament_difficulty'] as String? ?? 'mudah';
-        if (!tournamentModeWait)
+        if (!tournamentModeWait) {
           nextTotalWait     = d['tournament_total']         as int?    ?? 5;
+        }
       });
     } catch (e) { debugPrint('loadRoomState: $e'); }
   }

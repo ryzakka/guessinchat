@@ -42,7 +42,7 @@ void main() {
           home: Scaffold(
             body: CreateRoomSheet(
               profile: UserProfile.defaults('layout-test-user'),
-              onCreated: (_, __, ___, ____, {bool isTournamentRoom = false}) {},
+              onCreated: (_, _, _, _, {bool isTournamentRoom = false}) {},
             ),
           ),
         ),

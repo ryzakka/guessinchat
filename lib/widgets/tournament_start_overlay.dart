@@ -175,7 +175,7 @@ class _TournamentStartOverlayState extends State<TournamentStartOverlay>
           _confettiCtrl,
           _exitCtrl,
         ]),
-        builder: (_, __) {
+        builder: (_, _) {
           return Opacity(
             opacity: exitOpacity.clamp(0.0, 1.0),
             child: Transform.scale(

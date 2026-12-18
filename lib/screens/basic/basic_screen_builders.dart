@@ -1,3 +1,5 @@
+import '../../widgets/game_feature_widgets.dart' show PowerupBar;
+import '../../widgets/message_actions.dart';
 // lib/screens/basic/basic_screen_builders.dart
 //
 // ╔══════════════════════════════════════════════════════════╗
@@ -19,15 +21,9 @@ import 'package:guessinchat/theme/war_diary_theme.dart';
 import 'package:guessinchat/widgets/game_art.dart';
 
 // Helpers
-Color _darken(Color c, [double amt = 0.18]) =>
-    HSLColor.fromColor(c)
-        .withLightness((HSLColor.fromColor(c).lightness - amt).clamp(0.0, 1.0))
-        .toColor();
-
-Color _lighten(Color c, [double amt = 0.12]) =>
-    HSLColor.fromColor(c)
-        .withLightness((HSLColor.fromColor(c).lightness + amt).clamp(0.0, 1.0))
-        .toColor();
+Color _darken(Color c, [double amt = 0.18]) => HSLColor.fromColor(c)
+    .withLightness((HSLColor.fromColor(c).lightness - amt).clamp(0.0, 1.0))
+    .toColor();
 
 extension BasicScreenBuilders on BasicChatScreenState {
   // ═══════════════════════════════════════════════════════════
@@ -48,12 +44,10 @@ extension BasicScreenBuilders on BasicChatScreenState {
       child: Container(
         decoration: BoxDecoration(
           color: WD.paper,
-          border: const Border(
-            bottom: BorderSide(color: WD.edge, width: 1.5),
-          ),
+          border: const Border(bottom: BorderSide(color: WD.edge, width: 1.5)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
+              color: WD.text.withValues(alpha: 0.10),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -72,9 +66,12 @@ extension BasicScreenBuilders on BasicChatScreenState {
                   child: Row(
                     children: [
                       // Back button
-                      _NavButton(
-                        icon: Icons.logout_rounded,
-                        onTap: leaveRoomAndGoHome,
+                      Tooltip(
+                        message: 'Keluar ruang',
+                        child: _NavButton(
+                          icon: Icons.logout_rounded,
+                          onTap: leaveRoomAndGoHome,
+                        ),
                       ),
                       const SizedBox(width: 8),
 
@@ -103,7 +100,11 @@ extension BasicScreenBuilders on BasicChatScreenState {
                                   Flexible(
                                     child: Text(
                                       roomName,
-                                      style: WD.heading(size: 20),
+                                      style: WD.heading(
+                                        size: 20,
+                                        weight: FontWeight.w800,
+                                      ),
+                                      maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
@@ -124,14 +125,20 @@ extension BasicScreenBuilders on BasicChatScreenState {
                       // Ruang biasa: tidak ada tombol 🏆 tournament
                       if (isHost) ...[
                         const SizedBox(width: 4),
-                        _NavButton(emoji: '⚙️', onTap: showHostMenu),
+                        Tooltip(
+                          message: 'Pengaturan host',
+                          child: _NavButton(emoji: '⚙️', onTap: showHostMenu),
+                        ),
                       ],
                       const SizedBox(width: 4),
-                      _NavButton(
-                        icon: Icons.leaderboard_rounded,
-                        iconColor: accent,
-                        onTap: showScoreboard,
-                        accent: accent,
+                      Tooltip(
+                        message: 'Papan skor',
+                        child: _NavButton(
+                          icon: Icons.leaderboard_rounded,
+                          iconColor: accent,
+                          onTap: showScoreboard,
+                          accent: accent,
+                        ),
                       ),
                       const SizedBox(width: 2),
                     ],
@@ -214,13 +221,13 @@ extension BasicScreenBuilders on BasicChatScreenState {
                       child: isEmoji
                           ? EmojiArt(ini, size: 11)
                           : Text(
-                        ini,
-                        style: const TextStyle(
-                          fontSize: 7.5,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
-                      ),
+                              ini,
+                              style: const TextStyle(
+                                fontSize: 7.5,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
                     ),
                   ),
                 );
@@ -286,174 +293,194 @@ extension BasicScreenBuilders on BasicChatScreenState {
   // ═══════════════════════════════════════════════════════════
   Widget buildMessageList() {
     return StreamBuilder<List>(
-    stream: messagesStream,
-    builder: (ctx, snap) {
-      if (snap.connectionState == ConnectionState.waiting) {
-        return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _SpinningLoader(),
-              const SizedBox(height: 16),
-              const TextBanner(
-                TextBanners.memuat,
-                width: 200,
-                label: 'Memuat arena...',
-              ),
-            ],
-          ),
-        );
-      }
-
-      final rawMessages = snap.data ?? [];
-      WidgetsBinding.instance.addPostFrameCallback((_) => scrollToBottom());
-
-      if (rawMessages.isNotEmpty) {
-        if (!isHost) {
-          final last = rawMessages.last;
-          final isBot = last['is_bot'] == true;
-          final lastText = (last['text'] as String? ?? '').toLowerCase();
-          final looksLoading = isBot && lastText.contains('menyiapkan soal');
-          final shouldLoad = looksLoading && activeQuiz == null;
-          if (shouldLoad != nonHostBotLoading) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) setNonHostBotLoading(shouldLoad);
-            });
-          }
+      stream: messagesStream,
+      builder: (ctx, snap) {
+        if (snap.hasError) {
+          return const Center(
+            child: Text('Obrolan terputus. Periksa koneksi lalu masuk lagi.'),
+          );
         }
-        // Ruang biasa: hanya deteksi sinyal REQUEST kuis dari non-host ke host
-        // (tidak ada sinyal PODIUM/START/RACE — itu khusus ruang turnamen)
-        if (isHost) {
-          for (int i = rawMessages.length - 1; i >= 0; i--) {
-            final t = rawMessages[i]['text'] as String? ?? '';
-            if (t.startsWith('🎯REQUEST:')) {
-              final msgId = rawMessages[i]['id']?.toString() ?? t;
-              WidgetsBinding.instance.addPostFrameCallback(
-                    (_) => handleQuizRequestMessage(t, msgId),
-              );
-              break;
-            }
-          }
-        }
-      }
-
-      // Empty state — more playful
-      if (rawMessages.isEmpty) {
-        return Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(12),
+        if (snap.connectionState == ConnectionState.waiting) {
+          return Center(
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _FloatingEmptyState(),
-                const SizedBox(height: 20),
-                const Text(
-                  'Arena masih sepi!',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    color: AppTheme.textPrimary,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppTheme.primary.withValues(alpha: 0.08),
-                        AppTheme.primaryLight.withValues(alpha: 0.04),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: AppTheme.primary.withValues(alpha: 0.15),
-                    ),
-                  ),
-                  child: const EmojiText(
-                    'Mulai obrolan atau tekan 🎯 untuk kuis!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppTheme.primaryDark,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                _SpinningLoader(),
+                const SizedBox(height: 16),
+                const TextBanner(
+                  TextBanners.memuat,
+                  width: 200,
+                  label: 'Memuat arena...',
                 ),
               ],
             ),
-          ),
-        );
-      }
+          );
+        }
 
-      final messages =
-      rawMessages.map((m) => ChatMessage.fromJson(m)).toList();
+        final rawMessages = snap.data ?? [];
+        WidgetsBinding.instance.addPostFrameCallback((_) => scrollToBottom());
 
-      // Lebar pesan dibatasi agar nyaman dibaca di layar lebar
-      return Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: ListView.builder(
-            controller: scrollController,
-            padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
-            itemCount: messages.length,
-            itemBuilder: (ctx, i) {
-              final msg = messages[i];
-              if (msg.isBot) {
-                if (msg.text.startsWith('📊RESULT:')) {
-                  return QuizResultBubble(rawText: msg.text);
-                }
-                return const SizedBox.shrink();
+        if (rawMessages.isNotEmpty) {
+          if (!isHost) {
+            final last = rawMessages.last;
+            final isBot = last['is_bot'] == true;
+            final lastText = (last['text'] as String? ?? '').toLowerCase();
+            final looksLoading = isBot && lastText.contains('menyiapkan soal');
+            final shouldLoad = looksLoading && activeQuiz == null;
+            if (shouldLoad != nonHostBotLoading) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) setNonHostBotLoading(shouldLoad);
+              });
+            }
+          }
+          // Ruang biasa: hanya deteksi sinyal REQUEST kuis dari non-host ke host
+          // (tidak ada sinyal PODIUM/START/RACE — itu khusus ruang turnamen)
+          if (isHost) {
+            for (int i = rawMessages.length - 1; i >= 0; i--) {
+              final t = rawMessages[i]['text'] as String? ?? '';
+              if (rawMessages[i]['is_bot'] == true &&
+                  t.startsWith('🎯REQUEST:')) {
+                final at = DateTime.tryParse(
+                  rawMessages[i]['created_at'] ?? '',
+                );
+                if (at == null || at.isBefore(chatJoinedAt)) break;
+                final msgId = rawMessages[i]['id']?.toString() ?? t;
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => handleQuizRequestMessage(t, msgId),
+                );
+                break;
               }
-              final isMe = currentUserId.isNotEmpty
-                  ? msg.isMe(currentUserId)
-                  : (msg.sender == userName && !msg.isBot);
+            }
+          }
+        }
 
-              final prevMsg = i > 0 ? messages[i - 1] : null;
-              final nextMsg =
-              i < messages.length - 1 ? messages[i + 1] : null;
-              final sameAsPrev =
-                  prevMsg != null &&
-                      !prevMsg.isBot &&
-                      prevMsg.sender == msg.sender &&
-                      msg.createdAt.difference(prevMsg.createdAt).inMinutes < 3;
-              final sameAsNext =
-                  nextMsg != null &&
-                      !nextMsg.isBot &&
-                      nextMsg.sender == msg.sender &&
-                      nextMsg.createdAt.difference(msg.createdAt).inMinutes < 3;
-              final showDate =
-                  i == 0 ||
-                      !_sameDay(messages[i - 1].createdAt, msg.createdAt);
-              final topGap = (!sameAsPrev && i > 0) ? 6.0 : 0.0;
-
-              return Column(
+        // Empty state — more playful
+        if (rawMessages.isEmpty) {
+          return Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (showDate) _DateDivider(date: msg.createdAt),
-                  if (topGap > 0) SizedBox(height: topGap),
-                  MessageBubble(
-                    msg: msg,
-                    isMe: isMe,
-                    avatarColor: avatarColorForSender(msg.sender),
-                    initials: initialsFor(msg.sender),
-                    avatarFrame: avatarFrameForSender(msg.sender),
-                    onAvatarTap: () =>
-                        showPlayerProfileFromChat(msg.sender, msg.senderId),
-                    isGrouped: sameAsPrev,
-                    isLastInGroup: !sameAsNext,
+                  _FloatingEmptyState(),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Arena masih sepi!',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: AppTheme.textPrimary,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          AppTheme.primary.withValues(alpha: 0.08),
+                          AppTheme.primaryLight.withValues(alpha: 0.04),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: AppTheme.primary.withValues(alpha: 0.15),
+                      ),
+                    ),
+                    child: const EmojiText(
+                      'Mulai obrolan atau tekan 🎯 untuk kuis!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.primaryDark,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ],
-              );
-            },
+              ),
+            ),
+          );
+        }
+
+        final messages = rawMessages
+            .map((m) => ChatMessage.fromJson(m))
+            .toList();
+
+        // Lebar pesan dibatasi agar nyaman dibaca di layar lebar
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView.builder(
+              controller: scrollController,
+              padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+              itemCount: messages.length,
+              itemBuilder: (ctx, i) {
+                final msg = messages[i];
+                if (msg.isBot) {
+                  if (msg.senderId == 'bot_commentator') {
+                    return CommentatorLine(msg.text);
+                  }
+                  if (msg.text.startsWith('📊RESULT:')) {
+                    return QuizResultBubble(rawText: msg.text);
+                  }
+                  return const SizedBox.shrink();
+                }
+                final isMe = currentUserId.isNotEmpty
+                    ? msg.isMe(currentUserId)
+                    : (msg.sender == userName && !msg.isBot);
+
+                final prevMsg = i > 0 ? messages[i - 1] : null;
+                final nextMsg = i < messages.length - 1
+                    ? messages[i + 1]
+                    : null;
+                final sameAsPrev =
+                    prevMsg != null &&
+                    !prevMsg.isBot &&
+                    prevMsg.sender == msg.sender &&
+                    msg.createdAt.difference(prevMsg.createdAt).inMinutes < 3;
+                final sameAsNext =
+                    nextMsg != null &&
+                    !nextMsg.isBot &&
+                    nextMsg.sender == msg.sender &&
+                    nextMsg.createdAt.difference(msg.createdAt).inMinutes < 3;
+                final showDate =
+                    i == 0 ||
+                    !_sameDay(messages[i - 1].createdAt, msg.createdAt);
+                final topGap = (!sameAsPrev && i > 0) ? 6.0 : 0.0;
+
+                return Column(
+                  children: [
+                    if (showDate) _DateDivider(date: msg.createdAt),
+                    if (topGap > 0) SizedBox(height: topGap),
+                    MessageActions(
+                      message: msg,
+                      playerName: userName,
+                      isMe: isMe,
+                      child: MessageBubble(
+                        msg: msg,
+                        isMe: isMe,
+                        avatarColor: avatarColorForSender(msg.sender),
+                        initials: initialsFor(msg.sender),
+                        avatarFrame: avatarFrameForSender(msg.sender),
+                        onAvatarTap: () =>
+                            showPlayerProfileFromChat(msg.sender, msg.senderId),
+                        isGrouped: sameAsPrev,
+                        isLastInGroup: !sameAsNext,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
-        ),
-      );
-    },
+        );
+      },
     );
   }
 
@@ -524,14 +551,25 @@ extension BasicScreenBuilders on BasicChatScreenState {
   // ═══════════════════════════════════════════════════════════
   Widget buildQuizPanel() {
     final quiz = activeQuiz!;
-    final difficulty =
-    (quiz['difficulty'] as String? ?? selectedDifficultyKey).toLowerCase();
+    final difficulty = (quiz['difficulty'] as String? ?? selectedDifficultyKey)
+        .toLowerCase();
     final label = switch (difficulty) {
       'sulit' => 'Sulit',
       'sedang' => 'Sedang',
       _ => 'Mudah',
     };
     return QuizRoundPanel(
+      spectator: spectator,
+      blocked: !canPlay,
+      submitting: submitting,
+      hiddenKeys: hiddenKeys,
+      tools: inventory.isEmpty
+          ? null
+          : PowerupBar(
+              amounts: inventory,
+              active: usedItems,
+              onUse: canPlay ? activateItem : null,
+            ),
       roundId: quiz['id'] ?? 'quiz',
       question: quiz['question'] as String? ?? '',
       options: quizOptionTexts(quiz['options']),
@@ -544,15 +582,15 @@ extension BasicScreenBuilders on BasicChatScreenState {
       onAnswer: submitAnswer,
       answers: quizAnswers,
       details:
-      '$selectedCategoryLabel · $label · +${kDifficultyPoints[difficulty] ?? 1} poin',
+          '$selectedCategoryLabel · $label · +${kDifficultyPoints[difficulty] ?? 1} poin',
       extra: currentStreak >= 2
           ? Align(
-        alignment: Alignment.centerLeft,
-        child: StreakBadge(
-          streak: currentStreak,
-          multiplierText: streakMultiplierText(currentStreak),
-        ),
-      )
+              alignment: Alignment.centerLeft,
+              child: StreakBadge(
+                streak: currentStreak,
+                multiplierText: streakMultiplierText(currentStreak),
+              ),
+            )
           : null,
     );
   }
@@ -595,7 +633,7 @@ class _LiveQuizBannerState extends State<_LiveQuizBanner>
     final dark = _darken(widget.accent);
     return AnimatedBuilder(
       animation: _pulse,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         padding: const EdgeInsets.fromLTRB(14, 9, 14, 10),
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -822,12 +860,12 @@ class _NavButtonState extends State<_NavButton>
           child: Center(
             child: widget.icon != null
                 ? AppIcon(
-              widget.icon,
-              size: 18,
-              color:
-              widget.iconColor ??
-                  (hasAccent ? ac : AppTheme.textPrimary),
-            )
+                    widget.icon,
+                    size: 18,
+                    color:
+                        widget.iconColor ??
+                        (hasAccent ? ac : AppTheme.textPrimary),
+                  )
                 : EmojiArt(widget.emoji ?? '', size: 20),
           ),
         ),
@@ -1016,11 +1054,12 @@ class _BouncingDotsState extends State<_BouncingDots>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) => Row(
+      builder: (_, _) => Row(
         mainAxisSize: MainAxisSize.min,
         children: List.generate(4, (i) {
-          final offset =
-          sin((_ctrl.value * 2 * pi) - (i * pi / 3)).clamp(-1.0, 1.0);
+          final offset = sin(
+            (_ctrl.value * 2 * pi) - (i * pi / 3),
+          ).clamp(-1.0, 1.0);
           return Container(
             margin: const EdgeInsets.only(right: 4),
             width: 7,

@@ -5,14 +5,12 @@
 // Tidak bergantung ke basic_chat_widgets.
 
 import 'dart:convert';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:guessinchat/models/chat_message.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/screens/profile/edit_profile_screen.dart' show kFrames, ProfileFramedAvatar;
-import '../shared/quiz_constants.dart';
 import 'package:guessinchat/widgets/game_art.dart';
 
 // ─────────────────────────────────────────────────────────────

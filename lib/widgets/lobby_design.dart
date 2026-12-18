@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+import '../theme/arcade.dart';
 import 'package:flutter/material.dart';
 import '../screens/practice.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
@@ -63,14 +63,6 @@ class LobbyPageHeader extends StatelessWidget {
   final UserProfile? profile;
   final VoidCallback onProfile;
 
-  static String? _banner(String t) {
-    final k = t.toLowerCase();
-    if (k.startsWith('beranda')) return TextBanners.beranda;
-    if (k.startsWith('jelajah')) return TextBanners.jelajah;
-    if (k.contains('peringkat')) return TextBanners.peringkat;
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 20),
@@ -80,35 +72,15 @@ class LobbyPageHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (eyebrow.toUpperCase() == 'GUESSINCHAT')
-                const GameArt(
-                  GameAssets.logo2,
-                  width: 72,
-                  height: 48,
-                  label: 'GuessInChat',
-                )
-              else
+              if (MediaQuery.sizeOf(context).width < 1000)
                 Text(
                   eyebrow,
-                  style: WD.typed(size: 11, color: WD.paperDark),
+                  style: Arcade.title(
+                    12,
+                    Arcade.mint,
+                  ).copyWith(letterSpacing: 2),
                 ),
-              const SizedBox(height: 2),
-              if (_banner(title) != null)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextBanner(_banner(title)!, width: 210, label: title),
-                )
-              else
-                EmojiText(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: WD.heading(
-                    size: 34,
-                    color: WD.paperLight,
-                    weight: FontWeight.w800,
-                  ),
-                ),
+              Text(title, style: Arcade.title(32)),
             ],
           ),
         ),
@@ -118,7 +90,7 @@ class LobbyPageHeader extends StatelessWidget {
           child: Material(
             color: WD.paperLight,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(13),
               side: const BorderSide(color: WD.edge, width: 1.2),
             ),
             child: InkWell(
@@ -210,7 +182,7 @@ class JoinByCodeCard extends StatelessWidget {
                   filled: true,
                   fillColor: WD.paperLight,
                   labelText: 'Kode ruang',
-                  hintText: 'Contoh: RM-ABC123',
+                  hintText: 'Kode teman',
                   labelStyle: WD.typed(size: 13, color: WD.textMuted),
                   hintStyle: WD.typed(size: 13, color: WD.textMuted),
                   prefixIcon: const AppIcon(
@@ -219,11 +191,11 @@ class JoinByCodeCard extends StatelessWidget {
                     color: WD.ink,
                   ),
                   enabledBorder: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(3)),
+                    borderRadius: BorderRadius.all(Radius.circular(13)),
                     borderSide: BorderSide(color: WD.edge, width: 1.2),
                   ),
                   focusedBorder: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(3)),
+                    borderRadius: BorderRadius.all(Radius.circular(13)),
                     borderSide: BorderSide(color: WD.ink, width: 2),
                   ),
                 ),
@@ -241,7 +213,7 @@ class JoinByCodeCard extends StatelessWidget {
                     backgroundColor: WD.ink,
                     disabledBackgroundColor: WD.paperDark,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(13),
                     ),
                   ),
                   onPressed: loading || value.text.trim().isEmpty
@@ -249,13 +221,13 @@ class JoinByCodeCard extends StatelessWidget {
                       : onJoin,
                   icon: loading
                       ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : const AppIcon(Icons.arrow_forward_rounded, size: 20),
                 ),
               ),
@@ -295,33 +267,15 @@ class HomeLobbyHero extends StatelessWidget {
     builder: (context, box) {
       final wide = box.maxWidth >= 820;
       final greeting = displayName == null || displayName == 'Pemain Baru'
-          ? 'Selamat datang, prajurit.'
-          : 'Halo, $displayName.';
-      final hero = PaperPanel(
-        padding: EdgeInsets.all(wide ? 24 : 16),
+          ? 'Selamat datang!'
+          : 'Halo, $displayName!';
+      final hero = Container(
+        decoration: Arcade.panel(color: Arcade.plum),
+        padding: EdgeInsets.all(wide ? 22 : 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              children: [
-                Text(
-                  'CATATAN HARIAN',
-                  style: WD.typed(size: 11, color: WD.textMuted),
-                ),
-                const Spacer(),
-                const GameArt(
-                  GameAssets.logo1,
-                  width: 84,
-                  height: 56,
-                  label: 'GuessInChat',
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            const DottedDivider(),
-            const SizedBox(height: 14),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
                   child: Column(
@@ -331,34 +285,23 @@ class HomeLobbyHero extends StatelessWidget {
                         greeting,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: WD.hand(size: wide ? 24 : 20),
+                        style: Arcade.title(17, Arcade.mint),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 6),
                       Text(
-                        'Kuis seru,\nbareng teman.',
-                        style: WD.heading(
-                          size: wide ? 48 : 34,
-                          weight: FontWeight.w800,
-                        ).copyWith(height: 1.05),
+                        'Mau main apa?',
+                        style: Arcade.title(wide ? 34 : 27),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                FoxArt(FoxPose.greeting, size: wide ? 108 : 68),
+                FoxArt(FoxPose.greeting, size: wide ? 94 : 78),
               ],
             ),
-            if (wide) ...[
-              const SizedBox(height: 12),
-              Text(
-                'Buat ruang, bagikan kode, dan adu pengetahuan bersama.',
-                style: WD.typed(size: 13, color: WD.textMuted),
-              ),
-            ],
-            SizedBox(height: wide ? 20 : 14),
+            const SizedBox(height: 16),
             Wrap(
-              spacing: 14,
-              runSpacing: 8,
+              spacing: 10,
+              runSpacing: 10,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 BrushButton(
@@ -367,20 +310,18 @@ class HomeLobbyHero extends StatelessWidget {
                   icon: Icons.add_rounded,
                   onPressed: onCreate,
                 ),
-                TextButton.icon(
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: Arcade.violet),
                   onPressed: () => openPractice(context),
                   icon: const Icon(Icons.bolt_rounded),
-                  label: Text('Latihan solo', style: WD.heading(size: 18)),
+                  label: const Text('Latihan solo'),
                 ),
                 if (wide)
                   TextButton.icon(
                     onPressed: onExplore,
-                    style: TextButton.styleFrom(
-                      foregroundColor: WD.ink,
-                      minimumSize: const Size(48, 48),
-                    ),
-                    label: Text('Jelajahi ruang', style: WD.heading(size: 18)),
-                    icon: const AppIcon(Icons.explore_outlined, size: 19),
+                    style: TextButton.styleFrom(foregroundColor: Colors.white),
+                    label: const Text('Jelajahi ruang'),
+                    icon: const Icon(Icons.explore_rounded),
                   ),
               ],
             ),
@@ -412,70 +353,42 @@ class LobbyStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 20),
-    child: Align(
-      alignment: Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Container(
-          decoration: BoxDecoration(
-            color: WD.paper,
-            border: Border.all(color: WD.edge, width: 1.5),
-          ),
-          child: Row(
-            children: [
-              _cell('Ruang saya', '$rooms', UiIcons.ruanganSaya),
-              _cell(
-                'Total poin',
-                '${profile?.totalScore ?? 0}',
-                UiIcons.totalPoin,
-              ),
-              _cell(
-                'Akurasi',
-                profile?.accuracy == null
-                    ? '—'
-                    : '${profile!.accuracy!.round()}%',
-                UiIcons.akurasi,
-                last: true,
-              ),
-            ],
-          ),
+    padding: const EdgeInsets.symmetric(vertical: 18),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _cell('Ruang saya', '$rooms', Icons.meeting_room_rounded, Arcade.mint),
+        const SizedBox(width: 8),
+        _cell(
+          'Total poin',
+          '${profile?.totalScore ?? 0}',
+          Icons.stars_rounded,
+          Arcade.gold,
         ),
-      ),
+        const SizedBox(width: 8),
+        _cell(
+          'Akurasi',
+          profile?.accuracy == null ? '—' : '${profile!.accuracy!.round()}%',
+          Icons.track_changes_rounded,
+          Arcade.ice,
+        ),
+      ],
     ),
   );
-
-  Widget _cell(String label, String value, String icon, {bool last = false}) =>
+  Widget _cell(String label, String value, IconData icon, Color tint) =>
       Expanded(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            border: Border(
-              right: last ? BorderSide.none : const BorderSide(color: WD.edge),
-            ),
-          ),
-          child: Row(
+          decoration: Arcade.panel(color: Arcade.plum, radius: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+          child: Column(
             children: [
-              UiIcon(icon, size: 30),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    EmojiText(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: WD.heading(size: 14, color: WD.ink),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: WD.typed(size: 20),
-                    ),
-                  ],
+              Icon(icon, color: tint, size: 24),
+              const SizedBox(height: 5),
+              FittedBox(child: Text(value, style: Arcade.title(22))),
+              FittedBox(
+                child: Text(
+                  label,
+                  style: WD.typed(size: 13, color: Arcade.ice),
                 ),
               ),
             ],
@@ -517,7 +430,7 @@ class LobbySectionHeading extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
                 decoration: BoxDecoration(
                   color: WD.sage,
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(13),
                 ),
                 child: Text('$count', style: WD.heading(size: 15)),
               ),
@@ -565,15 +478,6 @@ class LobbyMessage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          TextBanner(
-            !isError
-                ? TextBanners.kosong
-                : message.toLowerCase().contains('koneksi')
-                ? TextBanners.offline
-                : TextBanners.peladenSibuk,
-            width: 190,
-          ),
-          const SizedBox(height: 8),
           EmojiText(title, style: WD.heading(size: 24)),
           const SizedBox(height: 6),
           EmojiText(message, style: WD.typed(size: 13, color: WD.textMuted)),
@@ -592,27 +496,18 @@ class LobbyMessage extends StatelessWidget {
   );
 }
 
-/// Cap stempel miring, mis. TURNAMEN atau RUANG BIASA.
 class _Stamp extends StatelessWidget {
   const _Stamp(this.label, this.color);
   final String label;
   final Color color;
-
   @override
-  Widget build(BuildContext context) => Transform.rotate(
-    angle: -math.pi / 80,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        border: Border.all(color: color, width: 1.6),
-        borderRadius: BorderRadius.circular(3),
-      ),
-      child: EmojiText(
-        label,
-        style: WD.heading(size: 13, color: color, weight: FontWeight.w800)
-            .copyWith(letterSpacing: 1.2),
-      ),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: .1),
+      borderRadius: BorderRadius.circular(12),
     ),
+    child: Text(label, style: Arcade.title(12, color)),
   );
 }
 
@@ -631,11 +526,11 @@ class LobbyRoomTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: owned ? const Color(0xFFE2E9CF) : WD.paperLight,
+    color: owned ? const Color(0xFFE4FFF6) : WD.paperLight,
     elevation: 3,
     shadowColor: Colors.black,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(14),
       side: BorderSide(
         color: owned ? WD.sageDark : WD.edge,
         width: owned ? 1.8 : 1.3,
@@ -656,7 +551,8 @@ class LobbyRoomTile extends StatelessWidget {
                   height: 46,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: WD.paper,
+                    borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: WD.edge),
                     boxShadow: [
                       BoxShadow(
@@ -673,7 +569,11 @@ class LobbyRoomTile extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: _Stamp(
-                      room.isTournamentRoom ? 'TURNAMEN' : 'RUANG BIASA',
+                      room.isTournamentRoom
+                          ? 'TURNAMEN'
+                          : room.roomMode == 'duel'
+                          ? 'DUEL 1V1'
+                          : 'RUANG BIASA',
                       room.isTournamentRoom ? WD.brickDark : WD.ink,
                     ),
                   ),
@@ -694,7 +594,8 @@ class LobbyRoomTile extends StatelessWidget {
               room.name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: WD.heading(size: 24, weight: FontWeight.w700)
+              style: WD
+                  .heading(size: 24, weight: FontWeight.w700)
                   .copyWith(height: 1.1),
             ),
             const SizedBox(height: 6),
@@ -702,8 +603,8 @@ class LobbyRoomTile extends StatelessWidget {
               room.description.isNotEmpty
                   ? room.description
                   : (room.preferredCategory?.isNotEmpty == true
-                  ? room.preferredCategory!
-                  : 'Semua kategori'),
+                        ? room.preferredCategory!
+                        : 'Semua kategori'),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: WD.typed(size: 11.5, color: WD.textMuted),
@@ -717,8 +618,10 @@ class LobbyRoomTile extends StatelessWidget {
                   child: Text(
                     players == null
                         ? (room.hostName.isEmpty
-                        ? room.code
-                        : 'Host: ${room.hostName}')
+                              ? room.code
+                              : 'Host: ${room.hostName}')
+                        : room.roomMode == 'duel' || room.maxPlayers > 0
+                        ? '$players/${room.roomMode == 'duel' ? 2 : room.maxPlayers} pemain'
                         : '$players pemain online',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -776,7 +679,7 @@ class SliverLobbyRooms extends StatelessWidget {
           : 1;
       return SliverList(
         delegate: SliverChildBuilderDelegate(
-              (context, row) => Padding(
+          (context, row) => Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,

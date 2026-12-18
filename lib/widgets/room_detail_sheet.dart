@@ -33,8 +33,9 @@
 //   4. Host berkunci TETAP wajib memasukkan sandi
 // ══════════════════════════════════════════════════════════════
 
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../services/arena_rules.dart';
+
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -87,7 +88,7 @@ Future<void> showRoomDetailSheet({
   required BuildContext context,
   required Room room,
   required RoomDetailMode mode,
-  required VoidCallback onEnter,
+  required ValueChanged<bool> onEnter,
   VoidCallback? onDelete,
 }) {
   return showModalBottomSheet(
@@ -99,8 +100,9 @@ Future<void> showRoomDetailSheet({
     builder: (sheetContext) {
       final size = MediaQuery.sizeOf(sheetContext);
       final isDesktop = size.width >= 960;
-      final maxWidth =
-      isDesktop ? size.width.clamp(520.0, 720.0).toDouble() : double.infinity;
+      final maxWidth = isDesktop
+          ? size.width.clamp(520.0, 720.0).toDouble()
+          : double.infinity;
       final maxHeight = isDesktop ? size.height * 0.86 : size.height * 0.92;
 
       return Padding(
@@ -138,7 +140,7 @@ class RoomDetailSheet extends StatefulWidget {
   final Room room;
   final Color accent;
   final RoomDetailMode mode;
-  final VoidCallback onEnter;
+  final ValueChanged<bool> onEnter;
   final VoidCallback? onDelete;
 
   const RoomDetailSheet({
@@ -161,6 +163,8 @@ class _RoomDetailSheetState extends State<RoomDetailSheet>
   late final Animation<Offset> _slide;
 
   final _pwCtrl = TextEditingController();
+  bool _spectator = false;
+  String? _joinError;
   bool _showPw = false;
   bool _isChecking = false;
   bool _locked = false;
@@ -221,6 +225,7 @@ class _RoomDetailSheetState extends State<RoomDetailSheet>
     if (_isChecking || _locked) return;
     setState(() {
       _isChecking = true;
+      _joinError = null;
       _locked = true;
       _pwError = false;
     });
@@ -245,12 +250,53 @@ class _RoomDetailSheetState extends State<RoomDetailSheet>
       setState(() {
         _isChecking = false;
         _locked = false;
-        _pwError = true;
+        _pwError = false;
+        _joinError = 'Kata sandi belum bisa diperiksa. Coba lagi.';
       });
     }
   }
 
-  void _doEnter() => widget.onEnter();
+  Future<void> _doEnter() async {
+    final db = Supabase.instance.client;
+    setState(() {
+      _locked = true;
+      _joinError = null;
+    });
+    try {
+      final uid = db.auth.currentUser?.id;
+      if (uid == null) {
+        setState(() => _joinError = 'Masuk kembali untuk bergabung.');
+        return;
+      }
+      if (!_spectator && (room.maxPlayers > 0 || room.roomMode == 'duel')) {
+        final list = await db.rpc(
+          'get_online_players',
+          params: {'p_room_code': room.code},
+        );
+        if (!mounted) return;
+        if (roomFull(room, List<ArenaRow>.from(list), uid)) {
+          setState(
+            () => _joinError = !isHost && room.spectatorsEnabled
+                ? 'Kursi pemain penuh. Kamu masih bisa menonton.'
+                : 'Kursi pemain penuh. Coba lagi nanti.',
+          );
+          return;
+        }
+      }
+      widget.onEnter(_spectator);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _joinError = 'Gagal memeriksa ruang. Coba lagi.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _locked = false;
+          _isChecking = false;
+        });
+      }
+    }
+  }
 
   void _cancelPw() {
     if (_isChecking) return;
@@ -361,37 +407,54 @@ class _RoomDetailSheetState extends State<RoomDetailSheet>
                       ),
                     ),
 
+                  if (!isHost && room.spectatorsEnabled)
+                    SwitchListTile(
+                      title: const Text('Masuk sebagai penonton'),
+                      subtitle: const Text(
+                        'Ikuti obrolan tanpa menjawab atau mendapat poin.',
+                      ),
+                      value: _spectator,
+                      onChanged: _locked
+                          ? null
+                          : (v) => setState(() {
+                              _spectator = v;
+                              _joinError = null;
+                            }),
+                    ),
+                  if (_joinError != null)
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(
+                        _joinError!,
+                        style: const TextStyle(color: AppTheme.error),
+                      ),
+                    ),
                   // ── Password field (animated) ──────────────
                   AnimatedSize(
                     duration: const Duration(milliseconds: 220),
                     curve: Curves.easeOutCubic,
                     child: _showPw
                         ? Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
-                      child: _PwField(
-                        ctrl: _pwCtrl,
-                        accent: accent,
-                        dark: dark,
-                        isChecking: _isChecking,
-                        hasError: _pwError,
-                        visible: _pwVisible,
-                        onToggleVisible: () =>
-                            setState(() => _pwVisible = !_pwVisible),
-                        onSubmit: _submitPassword,
-                        onCancel: _isChecking ? null : _cancelPw,
-                      ),
-                    )
+                            padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+                            child: _PwField(
+                              ctrl: _pwCtrl,
+                              accent: accent,
+                              dark: dark,
+                              isChecking: _isChecking,
+                              hasError: _pwError,
+                              visible: _pwVisible,
+                              onToggleVisible: () =>
+                                  setState(() => _pwVisible = !_pwVisible),
+                              onSubmit: _submitPassword,
+                              onCancel: _isChecking ? null : _cancelPw,
+                            ),
+                          )
                         : const SizedBox.shrink(),
                   ),
 
                   // ── CTA masuk ────────────────────────────
                   Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      14,
-                      12,
-                      14,
-                      showDel ? 6 : 14,
-                    ),
+                    padding: EdgeInsets.fromLTRB(14, 12, 14, showDel ? 6 : 14),
                     child: _EnterButton(
                       label: _isChecking
                           ? 'Memverifikasi...'
@@ -401,6 +464,8 @@ class _RoomDetailSheetState extends State<RoomDetailSheet>
                           ? 'Masukkan Sandi'
                           : isHost
                           ? 'Masuk sebagai Host'
+                          : _spectator
+                          ? 'Tonton arena'
                           : 'Masuk ke Arena Kuis!',
                       icon: _showPw
                           ? Icons.check_circle_rounded
@@ -480,7 +545,7 @@ class _Banner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: WD.paperLight,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: WD.edge, width: 1.3),
       ),
       clipBehavior: Clip.hardEdge,
@@ -571,10 +636,9 @@ class _Banner extends StatelessWidget {
                   children: [
                     Text(
                       room.name,
-                      style: WD.heading(
-                        size: 24,
-                        weight: FontWeight.w800,
-                      ).copyWith(height: 1.1),
+                      style: WD
+                          .heading(size: 24, weight: FontWeight.w800)
+                          .copyWith(height: 1.1),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -613,6 +677,11 @@ class _Banner extends StatelessWidget {
                             label: '⚔️ Duel 1v1',
                             color: AppTheme.error,
                           ),
+                        if (room.maxPlayers > 0 && room.roomMode != 'duel')
+                          _Chip(
+                            label: 'Maks. ${room.maxPlayers} pemain',
+                            color: accent,
+                          ),
                         if (room.powerupsEnabled)
                           const _Chip(
                             label: '⚡ Power-up',
@@ -620,7 +689,7 @@ class _Banner extends StatelessWidget {
                           ),
                         if (room.spectatorsEnabled)
                           const _Chip(
-                            label: '👁 Spectator',
+                            label: 'Penonton diizinkan',
                             color: AppTheme.textSecondary,
                           ),
                       ],
@@ -647,44 +716,46 @@ class _StatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List>(
-    stream: Supabase.instance.client
-        .from('presence')
-        .stream(primaryKey: ['id'])
-        .eq('room_code', room.code),
-    builder: (_, snap) {
-      final cutoff = DateTime.now().subtract(const Duration(seconds: 45));
-      final count = (snap.data ?? []).where((r) {
-        final lastSeen = DateTime.tryParse(r['last_seen'] as String? ?? '');
-        return lastSeen != null && lastSeen.isAfter(cutoff);
-      }).length;
-      final online = count > 0;
+      stream: Supabase.instance.client
+          .from('presence')
+          .stream(primaryKey: ['id'])
+          .eq('room_code', room.code),
+      builder: (_, snap) {
+        final cutoff = DateTime.now().subtract(const Duration(seconds: 45));
+        final count = (snap.data ?? []).where((r) {
+          final lastSeen = DateTime.tryParse(r['last_seen'] as String? ?? '');
+          return isParticipant(r) &&
+              lastSeen != null &&
+              lastSeen.isAfter(cutoff);
+        }).length;
+        final online = count > 0;
 
-      return Row(
-        children: [
-          Expanded(
-            child: _StatTile(
-              emoji: online ? '🟢' : '💤',
-              value: online ? '$count Pemain' : 'Kosong',
-              label: 'Sedang online',
-              valueColor: online ? AppTheme.online : AppTheme.textHint,
-              accent: online ? AppTheme.online : AppTheme.textHint,
-            ),
-          ),
-          if (room.hostName.isNotEmpty) ...[
-            const SizedBox(width: 8),
+        return Row(
+          children: [
             Expanded(
               child: _StatTile(
-                emoji: '👑',
-                value: room.hostName,
-                label: 'Host ruangan',
-                valueColor: accent,
-                accent: accent,
+                emoji: online ? '🟢' : '💤',
+                value: online ? '$count Pemain' : 'Kosong',
+                label: 'Sedang online',
+                valueColor: online ? AppTheme.online : AppTheme.textHint,
+                accent: online ? AppTheme.online : AppTheme.textHint,
               ),
             ),
+            if (room.hostName.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatTile(
+                  emoji: '👑',
+                  value: room.hostName,
+                  label: 'Host ruangan',
+                  valueColor: accent,
+                  accent: accent,
+                ),
+              ),
+            ],
           ],
-        ],
-      );
-    },
+        );
+      },
     );
   }
 }
@@ -705,7 +776,7 @@ class _StatTile extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
     decoration: BoxDecoration(
       color: WD.paperLight,
-      borderRadius: BorderRadius.circular(3),
+      borderRadius: BorderRadius.circular(13),
       border: Border.all(color: WD.edge, width: 1.2),
     ),
     child: Row(
@@ -719,11 +790,13 @@ class _StatTile extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: WD.heading(
-                  size: 17,
-                  color: valueColor,
-                  weight: FontWeight.w800,
-                ).copyWith(height: 1.1),
+                style: WD
+                    .heading(
+                      size: 17,
+                      color: valueColor,
+                      weight: FontWeight.w800,
+                    )
+                    .copyWith(height: 1.1),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -850,7 +923,7 @@ class _MetaTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
       decoration: BoxDecoration(
         color: WD.paperLight,
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(color: WD.edge, width: 1.2),
       ),
       child: Row(
@@ -876,11 +949,13 @@ class _MetaTile extends StatelessWidget {
                 ),
                 EmojiText(
                   item.value,
-                  style: WD.heading(
-                    size: 16,
-                    color: item.color,
-                    weight: FontWeight.w800,
-                  ).copyWith(letterSpacing: item.mono ? 1.0 : 0.3),
+                  style: WD
+                      .heading(
+                        size: 16,
+                        color: item.color,
+                        weight: FontWeight.w800,
+                      )
+                      .copyWith(letterSpacing: item.mono ? 1.0 : 0.3),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -907,7 +982,7 @@ class _DescRow extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
     decoration: BoxDecoration(
       color: WD.paperLight,
-      borderRadius: BorderRadius.circular(3),
+      borderRadius: BorderRadius.circular(13),
       border: Border.all(color: WD.edge, width: 1.2),
     ),
     child: Row(
@@ -960,7 +1035,7 @@ class _TournamentStrip extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: WD.paperLight,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: WD.edge, width: 1.5),
       ),
       clipBehavior: Clip.hardEdge,
@@ -984,7 +1059,7 @@ class _TournamentStrip extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       border: Border.all(color: WD.brickDark, width: 1.6),
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(13),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1013,7 +1088,7 @@ class _TournamentStrip extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: WD.brickDark,
-                        borderRadius: BorderRadius.circular(3),
+                        borderRadius: BorderRadius.circular(13),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -1099,7 +1174,7 @@ class _TournamentStrip extends StatelessWidget {
                 children: [
                   Expanded(
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(17),
                       child: Stack(
                         children: [
                           Container(height: 8, color: WD.paperDark),
@@ -1107,7 +1182,7 @@ class _TournamentStrip extends StatelessWidget {
                             tween: Tween(begin: 0.0, end: progress),
                             duration: const Duration(milliseconds: 700),
                             curve: Curves.easeOutCubic,
-                            builder: (_, v, __) => FractionallySizedBox(
+                            builder: (_, v, _) => FractionallySizedBox(
                               widthFactor: v,
                               child: Container(
                                 height: 8,
@@ -1289,7 +1364,7 @@ class _Chip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: solid ? color : color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(
           color: solid ? dark : color.withValues(alpha: 0.55),
           width: 1.3,
@@ -1399,21 +1474,21 @@ class _PwField extends StatelessWidget {
           height: 50,
           decoration: BoxDecoration(
             color: WD.paperLight,
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(13),
             border: Border.all(color: borderCol, width: hasError ? 2.0 : 1.5),
             boxShadow: hasError
                 ? [
-              BoxShadow(
-                color: AppTheme.error.withValues(alpha: 0.10),
-                blurRadius: 10,
-              ),
-            ]
+                    BoxShadow(
+                      color: AppTheme.error.withValues(alpha: 0.10),
+                      blurRadius: 10,
+                    ),
+                  ]
                 : [
-              BoxShadow(
-                color: accent.withValues(alpha: 0.08),
-                blurRadius: 8,
-              ),
-            ],
+                    BoxShadow(
+                      color: accent.withValues(alpha: 0.08),
+                      blurRadius: 8,
+                    ),
+                  ],
           ),
           child: TextField(
             controller: ctrl,
@@ -1531,9 +1606,9 @@ class _EnterButtonState extends State<_EnterButton>
       onTapDown: enabled ? (_) => _press.forward() : null,
       onTapUp: enabled
           ? (_) {
-        _press.reverse();
-        widget.onTap?.call();
-      }
+              _press.reverse();
+              widget.onTap?.call();
+            }
           : null,
       onTapCancel: enabled ? () => _press.reverse() : null,
       child: ScaleTransition(
@@ -1544,53 +1619,53 @@ class _EnterButtonState extends State<_EnterButton>
           height: 54,
           decoration: BoxDecoration(
             color: enabled ? WD.sage : AppTheme.disabled,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: enabled ? WD.sageDark : AppTheme.border,
               width: 1.8,
             ),
             boxShadow: enabled
                 ? [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.30),
-                blurRadius: 0,
-                offset: const Offset(0, 3),
-              ),
-            ]
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.30),
+                      blurRadius: 0,
+                      offset: const Offset(0, 3),
+                    ),
+                  ]
                 : null,
           ),
           child: Center(
             child: widget.isLoading
                 ? const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                color: WD.ink,
-              ),
-            )
-                : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppIcon(
-                  widget.icon,
-                  size: 20,
-                  color: enabled ? WD.text : AppTheme.disabledText,
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: EmojiText(
-                    widget.label,
-                    overflow: TextOverflow.ellipsis,
-                    style: WD.heading(
-                      size: 20,
-                      color: enabled ? WD.text : AppTheme.disabledText,
-                      weight: FontWeight.w800,
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: WD.ink,
                     ),
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppIcon(
+                        widget.icon,
+                        size: 20,
+                        color: enabled ? WD.text : AppTheme.disabledText,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: EmojiText(
+                          widget.label,
+                          overflow: TextOverflow.ellipsis,
+                          style: WD.heading(
+                            size: 20,
+                            color: enabled ? WD.text : AppTheme.disabledText,
+                            weight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
           ),
         ),
       ),
@@ -1613,7 +1688,7 @@ class _DeleteButton extends StatelessWidget {
       height: 44,
       decoration: BoxDecoration(
         color: AppTheme.error.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(13),
         border: Border.all(
           color: AppTheme.error.withValues(alpha: 0.6),
           width: 1.5,

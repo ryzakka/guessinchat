@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../practice.dart';
+import '../../theme/arcade.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -49,163 +50,170 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xff232c61);
     return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Color(0xfffff3d8),
-          image: DecorationImage(
-            image: AssetImage('assets/latar/latarbg1.webp'),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: SizedBox.expand(
-          child: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(18),
-                child: Container(
-                  constraints: const BoxConstraints(maxWidth: 444),
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 26),
-                  decoration: BoxDecoration(
-                    color: const Color(0xfffffbef),
-                    border: Border.all(color: ink, width: 3),
-                    borderRadius: BorderRadius.circular(32),
-                    boxShadow: const [
-                      BoxShadow(color: ink, offset: Offset(0, 7)),
-                    ],
+      backgroundColor: Arcade.night,
+      body: Sky(
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final wide = box.maxWidth >= 840;
+              final compact = box.maxHeight < 680;
+              final art = Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GameLogo(size: wide ? 68 : 48),
+                  const SizedBox(height: 16),
+                  FoxHero(
+                    height: wide
+                        ? (box.maxHeight * .38).clamp(170, 340)
+                        : compact
+                        ? 130
+                        : 199,
                   ),
-                  child: Column(
-                    children: [
-                      const FittedBox(
-                        child: Text.rich(
-                          TextSpan(
+                ],
+              );
+              final menu = Container(
+                constraints: const BoxConstraints(maxWidth: 425),
+                padding: EdgeInsets.all(
+                  wide
+                      ? 30
+                      : compact
+                      ? 16
+                      : 22,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xf51e1b4c),
+                  borderRadius: BorderRadius.circular(32),
+                  border: Border.all(color: const Color(0x559e98ff), width: 2),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x48100a29),
+                      blurRadius: 32,
+                      offset: Offset(0, 12),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Siap adu cepat?',
+                      textAlign: TextAlign.center,
+                      style: Arcade.title(wide ? 36 : 28),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Kejar skor tertinggi sebelum waktu habis!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Arcade.ice,
+                      ),
+                    ),
+                    SizedBox(height: compact ? 16 : 24),
+                    _mode(
+                      solo: true,
+                      title: 'Latihan solo · 3 soal',
+                      caption: '15 detik per soal • Tanpa login',
+                      onTap: () => openPractice(context),
+                    ),
+                    const SizedBox(height: 16),
+                    _mode(
+                      solo: false,
+                      title: _loading
+                          ? 'Membuka Google…'
+                          : 'Masuk dengan Google',
+                      caption: 'Buat ruang atau gabung dengan teman',
+                      onTap: _loading ? null : _signIn,
+                    ),
+                  ],
+                ),
+              );
+              return Center(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: box.maxWidth < 360 ? 12 : 22,
+                    vertical: 20,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1020),
+                    child: wide
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              TextSpan(text: 'Guess'),
-                              TextSpan(
-                                text: 'In',
-                                style: TextStyle(color: Color(0xffdf562d)),
-                              ),
-                              TextSpan(text: 'Chat'),
+                              Expanded(child: art),
+                              const SizedBox(width: 44),
+                              Flexible(child: menu),
+                            ],
+                          )
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              art,
+                              SizedBox(height: compact ? 16 : 26),
+                              menu,
                             ],
                           ),
-                          style: TextStyle(
-                            fontFamily: 'Barlow',
-                            fontSize: 54,
-                            letterSpacing: -2,
-                            fontWeight: FontWeight.w900,
-                            color: ink,
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        height: MediaQuery.sizeOf(context).height < 620
-                            ? 115
-                            : 194,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            const Positioned.fill(
-                              child: Center(
-                                child: AspectRatio(
-                                  aspectRatio: 1,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Color(0xffffdf77),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            TweenAnimationBuilder<double>(
-                              tween: Tween(begin: 0.82, end: 1),
-                              duration: const Duration(milliseconds: 550),
-                              curve: Curves.easeOutBack,
-                              builder: (_, value, child) =>
-                                  Transform.scale(scale: value, child: child),
-                              child: Image.asset(
-                                'assets/char/fox-terbangjatuhsenang.webp',
-                                excludeFromSemantics: true,
-                              ),
-                            ),
-                            for (final side in [-1, 1])
-                              Align(
-                                alignment: Alignment(side * 0.87, side * 0.45),
-                                child: Image.asset(
-                                  'assets/icon-ui/bintang.webp',
-                                  width: 36,
-                                  excludeFromSemantics: true,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      const Text(
-                        'Siap adu cepat?',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'Barlow',
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
-                          color: ink,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        'Main sendiri atau masuk dengan Google untuk menantang teman di arena.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'Barlow',
-                          fontSize: 16,
-                          height: 1.35,
-                          color: ink,
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      for (final solo in [true, false])
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(double.infinity, 54),
-                              backgroundColor: solo ? ink : Colors.white,
-                              foregroundColor: solo ? Colors.white : ink,
-                              side: const BorderSide(color: ink, width: 2),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              textStyle: const TextStyle(
-                                fontFamily: 'Barlow',
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            onPressed: solo
-                                ? () => openPractice(context)
-                                : _loading
-                                ? null
-                                : _signIn,
-                            icon: Icon(
-                              solo ? Icons.bolt_rounded : Icons.login_rounded,
-                              color: solo ? const Color(0xffffdb57) : ink,
-                            ),
-                            label: Text(
-                              solo
-                                  ? 'Latihan solo · 3 soal'
-                                  : _loading
-                                  ? 'Membuka Google…'
-                                  : 'Masuk dengan Google',
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ),
-                    ],
                   ),
                 ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _mode({
+    required bool solo,
+    required String title,
+    required String caption,
+    required VoidCallback? onTap,
+  }) {
+    return Material(
+      color: solo ? Arcade.gold : Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+          child: Row(
+            children: [
+              if (!solo && _loading)
+                const SizedBox.square(
+                  dimension: 24,
+                  child: CircularProgressIndicator(strokeWidth: 3),
+                )
+              else
+                Icon(
+                  solo ? Icons.bolt_rounded : Icons.groups_rounded,
+                  color: solo ? Arcade.ink : Arcade.violet,
+                  size: 30,
+                ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: Arcade.title(18, Arcade.ink)),
+                    const SizedBox(height: 4),
+                    Text(
+                      caption,
+                      style: const TextStyle(
+                        color: Color(0xff494166),
+                        height: 1.22,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+              const Icon(Icons.chevron_right_rounded, color: Arcade.ink),
+            ],
           ),
         ),
       ),

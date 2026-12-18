@@ -172,7 +172,7 @@ class _TournamentRaceOverlayState extends State<TournamentRaceOverlay>
           _particleCtrl,
           _exitCtrl,
         ]),
-        builder: (_, __) {
+        builder: (_, _) {
           final enter = _easeOutBack(_enterCtrl.value);
           return Opacity(
             opacity: exitOpacity.clamp(0.0, 1.0),

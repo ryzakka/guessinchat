@@ -62,7 +62,7 @@ class _WaitingHeaderState extends State<WaitingHeader>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _c,
-    builder: (_, __) => Column(children: [
+    builder: (_, _) => Column(children: [
       Transform.translate(
         offset: Offset(0, -5 + _c.value * 5),
         child: Container(width: 68, height: 68,
@@ -529,7 +529,7 @@ class ProgressBanner extends StatelessWidget {
             tween: Tween(begin: 0.0, end: frac),
             duration: const Duration(milliseconds: 700),
             curve: Curves.easeOutCubic,
-            builder: (_, v, __) => FractionallySizedBox(
+            builder: (_, v, _) => FractionallySizedBox(
               widthFactor: v,
               child: Container(height: 5, decoration: BoxDecoration(
                   gradient: const LinearGradient(colors: [_kYellDk, _kYellow]),
@@ -828,7 +828,7 @@ class _FireBgState extends State<FireBg>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _c,
-    builder: (_, __) => CustomPaint(
+    builder: (_, _) => CustomPaint(
         painter: _FBP(_c.value), child: const SizedBox.expand()),
   );
 }

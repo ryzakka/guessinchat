@@ -17,6 +17,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:guessinchat/services/quiz_ai_service.dart';
 import 'package:guessinchat/widgets/quiz_effects_overlay.dart';
+import '../../services/arena_rules.dart';
 import 'quiz_constants.dart';
 import 'game_feature_service.dart';
 
@@ -28,7 +29,35 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
   String get roomCode;
   String get userName;
   String get currentUserId;
+  bool get isHost;
+  bool get spectator;
+  String get roomRole => isHost
+      ? 'host'
+      : spectator
+      ? 'spectator'
+      : 'player';
   bool get isTournamentMode;
+  bool presenceConfirmed = false;
+  bool _joining = false;
+  bool get separatePresenceFeed => false;
+  int _queueVersion = 0;
+  int? _submitting;
+  bool get submitting =>
+      _submitting != null && _submitting == activeQuiz?['id'];
+  int? _usingItem;
+  bool get usingItem => _usingItem != null && _usingItem == activeQuiz?['id'];
+  final Set<String> usedItems = {};
+  final Map<String, int> inventory = {};
+  Set<String> hiddenKeys = {};
+  bool get canPlay =>
+      !spectator &&
+      presenceConfirmed &&
+      secondsLeft > 0 &&
+      !submitting &&
+      !usingItem;
+  Future<void> onJoinedRoom();
+  Future<void> onRemovedFromRoom();
+
   int get tournamentTotal;
   int get tournamentCurrent;
 
@@ -73,6 +102,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
   // ── Tournament race overlay ────────────────────────────────
   /// Snapshot skor sebelum ronde ini (untuk hitung delta posisi)
   List<Map<String, dynamic>> previousScoreSnapshot = [];
+
   /// true = tampilkan race overlay setelah jawab
   bool showRaceOverlay = false;
 
@@ -98,12 +128,9 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
   RealtimeChannel? _presenceChannel;
   bool _presenceLeaving = false;
   bool _isPanelClosing = false;
-  int? _lastClosedSessionId;
+  int? _closingId;
   // Guard: true saat pertama kali loadActiveQuiz() dipanggil (saat join room)
   bool _isFirstLoad = true;
-
-  // Waktu saat user join room — digunakan untuk mengabaikan sesi lama
-  late final DateTime _joinedAt;
 
   // Guard agar logika post-close hanya dieksekusi sekali per sesi
   int? _postCloseHandledId;
@@ -136,6 +163,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
     _resultSentForSessionId = null;
     _raceOverlayShownForSessionId = null;
     _postCloseHandledId = null;
+    _queueVersion++;
     _questionQueue.clear();
     _pendingCount = 0;
   }
@@ -152,24 +180,35 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
   // ────────────────────────────────────────────────────────
 
   void initQuiz() {
-    _joinedAt = DateTime.now().toUtc();
     // Panel slide dari bawah
     panelAnim = AnimationController(
-        vsync: _vsync, duration: const Duration(milliseconds: 320));
-    panelSlide = Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
-        .animate(CurvedAnimation(parent: panelAnim, curve: Curves.easeOutCubic));
+      vsync: _vsync,
+      duration: const Duration(milliseconds: 320),
+    );
+    panelSlide = Tween<Offset>(
+      begin: const Offset(0, 1),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: panelAnim, curve: Curves.easeOutCubic));
 
     // Shake opsi salah
     shakeAnim = AnimationController(
-        vsync: _vsync, duration: const Duration(milliseconds: 400));
-    shakeOffset = Tween<double>(begin: 0, end: 1)
-        .animate(CurvedAnimation(parent: shakeAnim, curve: Curves.elasticIn));
+      vsync: _vsync,
+      duration: const Duration(milliseconds: 400),
+    );
+    shakeOffset = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: shakeAnim, curve: Curves.elasticIn));
 
     // Timer shake 5 detik terakhir
     timerShakeAnim = AnimationController(
-        vsync: _vsync, duration: const Duration(milliseconds: 300));
-    timerShakeOffset = Tween<double>(begin: 0, end: 1).animate(
-        CurvedAnimation(parent: timerShakeAnim, curve: Curves.elasticIn));
+      vsync: _vsync,
+      duration: const Duration(milliseconds: 300),
+    );
+    timerShakeOffset = Tween<double>(
+      begin: 0,
+      end: 1,
+    ).animate(CurvedAnimation(parent: timerShakeAnim, curve: Curves.elasticIn));
 
     _subscribeQuizRealtime();
     loadActiveQuiz();
@@ -206,11 +245,14 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
     }
 
     try {
-      await _sb.rpc('leave_room_presence', params: {
-        'p_room_code': roomCode,
-        'p_user_id': currentUserId.isNotEmpty ? currentUserId : null,
-        'p_player_name': currentUserId.isEmpty ? userName : null,
-      });
+      await _sb.rpc(
+        'leave_room_presence',
+        params: {
+          'p_room_code': roomCode,
+          'p_user_id': currentUserId.isNotEmpty ? currentUserId : null,
+          'p_player_name': currentUserId.isEmpty ? userName : null,
+        },
+      );
     } catch (e) {
       debugPrint('leave_room_presence RPC gagal, fallback delete langsung: $e');
       try {
@@ -243,49 +285,158 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
   // PRESENCE
   // ────────────────────────────────────────────────────────
 
+  Future<void> _loadInventory() async {
+    if (spectator || !mounted) return;
+    final settings = await _sb
+        .from('rooms')
+        .select('powerups_enabled')
+        .eq('code', roomCode)
+        .maybeSingle();
+    if (!mounted || settings?['powerups_enabled'] != true) return;
+    await GameFeatureService.grantDefaultPowerups(
+      roomCode: roomCode,
+      userId: currentUserId,
+      playerName: userName,
+    );
+    final rows = await GameFeatureService.loadPowerups(
+      roomCode: roomCode,
+      userId: currentUserId,
+    );
+    if (mounted) {
+      setState(() {
+        for (final row in rows) {
+          inventory[row['powerup_key'] as String] = row['amount'] as int;
+        }
+      });
+    }
+  }
+
+  Future<void> activateItem(String key) async {
+    final quiz = activeQuiz;
+    if (quiz == null ||
+        quiz['status'] != 'open' ||
+        !canPlay ||
+        hasAnswered ||
+        usedItems.contains(key) ||
+        !const ['fifty_fifty', 'shield', 'double_point'].contains(key) ||
+        (inventory[key] ?? 0) < 1) {
+      return;
+    }
+    final id = quiz['id'] as int;
+    if (remainingSeconds(quiz['created_at'], roundSeconds, DateTime.now()) <= 0) {
+      return;
+    }
+    final wrong = ['A', 'B', 'C', 'D']..remove(quiz['correct_key']);
+    if (key == 'fifty_fifty' && wrong.length != 3) return;
+    setState(() => _usingItem = id);
+    final ok = await GameFeatureService.usePowerup(
+      roomCode: roomCode,
+      userId: currentUserId,
+      powerupKey: key,
+    );
+    if (!mounted) return;
+    setState(() {
+      if (_usingItem == id) _usingItem = null;
+      if (!ok) return;
+      inventory[key] = inventory[key]! - 1;
+      if (activeQuiz?['id'] != id || activeQuiz?['status'] != 'open') return;
+      usedItems.add(key);
+      if (key == 'fifty_fifty') hiddenKeys = (wrong..shuffle()).take(2).toSet();
+    });
+    if (!ok) showSnackFromController('Power-up tidak tersedia. Coba lagi.');
+  }
+
   void _startPresence() {
     _presenceLeaving = false;
     _upsertPresence();
-    _presenceTimer =
-        Timer.periodic(const Duration(seconds: 15), (_) => _upsertPresence());
+    _presenceTimer = Timer.periodic(
+      const Duration(seconds: 15),
+      (_) => _upsertPresence(),
+    );
 
+    if (separatePresenceFeed) return;
     _presenceChannel = _sb
         .channel('presence_$roomCode')
         .onPostgresChanges(
-      event: PostgresChangeEvent.all,
-      schema: 'public',
-      table: 'presence',
-      filter: PostgresChangeFilter(
-        type: PostgresChangeFilterType.eq,
-        column: 'room_code',
-        value: roomCode,
-      ),
-      callback: (_) => loadOnlinePlayers(),
-    )
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'presence',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_code',
+            value: roomCode,
+          ),
+          callback: (_) => loadOnlinePlayers(),
+        )
         .subscribe();
 
     loadOnlinePlayers();
   }
 
   Future<void> _upsertPresence() async {
-    if (_presenceLeaving) return;
+    if (_presenceLeaving || _joining || currentUserId.isEmpty) return;
+    _joining = true;
     try {
-      await _sb.rpc('upsert_presence', params: {
-        'p_room_code': roomCode,
-        'p_player_name': userName,
-        'p_user_id': currentUserId.isNotEmpty ? currentUserId : null,
-        'p_role': 'player',
-        'p_status': 'online',
-      });
+      if (presenceConfirmed && !await _verifyMembership()) return;
+      if (!mounted || _presenceLeaving) return;
+      await _sb.rpc(
+        'upsert_presence',
+        params: {
+          'p_room_code': roomCode,
+          'p_player_name': userName,
+          'p_user_id': currentUserId.isNotEmpty ? currentUserId : null,
+          'p_role': roomRole,
+          'p_status': 'online',
+        },
+      );
+      if (!mounted || _presenceLeaving) return;
+      if (presenceConfirmed) {
+        if (activeQuiz == null || activeQuiz?['status'] == 'open') {
+          unawaited(loadActiveQuiz());
+        }
+        return;
+      }
+      setState(() => presenceConfirmed = true);
+      unawaited(
+        GameFeatureService.logRoomVisit(
+          roomCode: roomCode,
+          userId: currentUserId,
+          playerName: userName,
+          role: roomRole,
+        ),
+      );
+      unawaited(onJoinedRoom());
+      if (!separatePresenceFeed) unawaited(loadOnlinePlayers());
+      if (!spectator) {
+        unawaited(
+          _loadInventory().catchError((_) {
+            if (mounted) {
+              showSnackFromController('Inventaris belum bisa dimuat.');
+            }
+          }),
+        );
+      }
     } catch (e) {
-      debugPrint('Presence error: $e');
+      if (!mounted || _presenceLeaving) return;
+      if (e is PostgrestException && e.code == '23505') {
+        showSnackFromController(
+          'Nama pemain sudah dipakai di ruang ini. Ubah nama di profil.',
+        );
+        await onRemovedFromRoom();
+      } else if (!presenceConfirmed) {
+        showSnackFromController('Belum tersambung ke ruang. Mencoba lagi…');
+      }
+    } finally {
+      _joining = false;
     }
   }
 
   Future<void> loadOnlinePlayers() async {
     try {
-      final result = await _sb
-          .rpc('get_online_players', params: {'p_room_code': roomCode});
+      final result = await _sb.rpc(
+        'get_online_players',
+        params: {'p_room_code': roomCode},
+      );
       if (mounted) {
         setState(() {
           onlinePlayers = (result as List)
@@ -302,31 +453,70 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
   // REALTIME SUBSCRIPTION
   // ────────────────────────────────────────────────────────
 
+  Future<bool> _verifyMembership() async {
+    try {
+      final row = await _sb
+          .from('presence')
+          .select('id')
+          .eq('room_code', roomCode)
+          .eq('user_id', currentUserId)
+          .maybeSingle();
+      if (row == null && mounted && !_presenceLeaving) {
+        showSnackFromController('Keanggotaan ruang berakhir.');
+        await onRemovedFromRoom();
+      }
+      return row != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
   void _subscribeQuizRealtime() {
     _quizChannel = _sb
         .channel('quiz_$roomCode')
         .onPostgresChanges(
-      event: PostgresChangeEvent.all,
-      schema: 'public',
-      table: 'quiz_sessions',
-      filter: PostgresChangeFilter(
-        type: PostgresChangeFilterType.eq,
-        column: 'room_code',
-        value: roomCode,
-      ),
-      callback: (_) => loadActiveQuiz(),
-    )
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'room_events',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_code',
+            value: roomCode,
+          ),
+          callback: (event) {
+            final row = event.newRecord;
+            if (!mounted || _presenceLeaving) return;
+            final payload = row['payload'];
+            if (row['event_type'] == 'player_kicked' &&
+                payload is Map &&
+                payload['target_user_id'] == currentUserId) {
+              showSnackFromController('Host mengeluarkanmu dari ruang.');
+              onRemovedFromRoom();
+            }
+          },
+        )
         .onPostgresChanges(
-      event: PostgresChangeEvent.all,
-      schema: 'public',
-      table: 'quiz_answers',
-      filter: PostgresChangeFilter(
-        type: PostgresChangeFilterType.eq,
-        column: 'room_code',
-        value: roomCode,
-      ),
-      callback: (_) => loadQuizAnswers(),
-    )
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'quiz_sessions',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_code',
+            value: roomCode,
+          ),
+          callback: (_) => loadActiveQuiz(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'quiz_answers',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'room_code',
+            value: roomCode,
+          ),
+          callback: (_) => loadQuizAnswers(),
+        )
         .subscribe();
   }
 
@@ -361,18 +551,13 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
       final String status = data['status'] as String? ?? 'open';
       final int incomingId = int.tryParse('${data['id']}') ?? -1;
 
-      // ── Abaikan sesi CLOSED yang sudah lama sebelum user join ─
-      // Toleransi 10 detik untuk clock-skew server vs klien.
-      // Sesi OPEN tidak pernah diabaikan agar panel selalu muncul.
-      final String? createdAtStr = data['created_at'] as String?;
-      if (createdAtStr != null && status == 'closed') {
-        final createdAt = DateTime.tryParse(createdAtStr)?.toUtc();
-        if (createdAt != null &&
-            createdAt.isBefore(_joinedAt.subtract(const Duration(seconds: 10)))) {
-          // Sesi ini sudah ditutup sebelum kita join — abaikan
-          _dismissPanel();
-          return;
-        }
+      final currentId = activeQuiz?['id'] as int?;
+      if (currentId != null && currentId > incomingId) return;
+      if (status == 'closed') {
+        if (currentId != incomingId) return;
+        _quizTimer?.cancel();
+        secondsLeft = 0;
+        if (_closingId == incomingId) return;
       }
 
       // ── Sesi yang sudah kita handle post-close-nya ─────────
@@ -401,14 +586,17 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
 
         // Trigger race overlay untuk SEMUA pemain
         if (isTournamentMode && _raceOverlayShownForSessionId != incomingId) {
-          _raceOverlayShownForSessionId = incomingId; // set sinkron sebelum delay
+          _raceOverlayShownForSessionId =
+              incomingId; // set sinkron sebelum delay
           // Delay kecil agar overlay muncul setelah feedback panel terlihat
           Future.delayed(const Duration(milliseconds: 600), () {
             if (mounted) triggerRaceOverlay();
           });
         }
 
+        if (activeQuiz?['id'] != incomingId) return;
         if (_postCloseHandledId != incomingId) {
+          _status('online');
           _postCloseHandledId = incomingId;
           _runPostClose();
         }
@@ -434,6 +622,13 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
 
       setState(() {
         activeQuiz = data;
+        usedItems.clear();
+        hiddenKeys = {};
+        secondsLeft = remainingSeconds(
+          data['created_at'],
+          roundSeconds,
+          DateTime.now(),
+        );
         hasAnswered = false;
         myChosenKey = null;
         quizAnswers = [];
@@ -441,10 +636,15 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
         // dalam delayed 600ms sebelum muncul. Biarkan dismiss via _runPostClose.
       });
 
-      if (isTournamentMode) snapshotScoresBeforeRound();
+      if (isTournamentMode && presenceConfirmed) snapshotScoresBeforeRound();
+      if (!spectator && presenceConfirmed) unawaited(_status('answering'));
 
       if (!panelAnim.isDismissed) await panelAnim.reverse();
-      if (!mounted) return;
+      if (!mounted ||
+          activeQuiz?['id'] != incomingId ||
+          activeQuiz?['status'] != 'open') {
+        return;
+      }
       panelAnim.forward();
       _startTimer();
       await _loadAnswersForSession(incomingId);
@@ -492,10 +692,9 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
 
       // Parse difficulty & category dari soal terakhir
       final diffKey = (quiz['difficulty'] as String? ?? 'mudah').toLowerCase();
-      final diffLabel = kDifficulties.firstWhere(
-            (d) => d.$3 == diffKey,
-        orElse: () => kDifficulties[0],
-      ).$1;
+      final diffLabel = kDifficulties
+          .firstWhere((d) => d.$3 == diffKey, orElse: () => kDifficulties[0])
+          .$1;
       final catLabel = selectedCategoryLabel;
 
       final correctPlayers = quizAnswers
@@ -511,25 +710,27 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
           .toList();
 
       final payload = jsonEncode({
-        'question':        question,
-        'correct_key':     correctKey,
-        'correct_text':    correctText,
-        'category':        catLabel,
-        'difficulty':      diffLabel,
-        'difficulty_key':  diffKey,
+        'question': question,
+        'correct_key': correctKey,
+        'correct_text': correctText,
+        'category': catLabel,
+        'difficulty': diffLabel,
+        'difficulty_key': diffKey,
         'correct_players': correctPlayers,
-        'wrong_players':   wrongPlayers,
+        'wrong_players': wrongPlayers,
       });
 
       await _sb.from('messages').insert({
         'room_code': roomCode,
-        'sender':    'Bot Kuis (AI)',
+        'sender': 'Bot Kuis (AI)',
         'sender_id': 'bot',
-        'text':      '📊RESULT:$payload',
-        'is_bot':    true,
+        'text': '📊RESULT:$payload',
+        'is_bot': true,
       });
 
-      final commentary = GameFeatureService.commentaryFromResultPayload(payload);
+      final commentary = GameFeatureService.commentaryFromResultPayload(
+        payload,
+      );
       await GameFeatureService.postBotCommentary(
         roomCode: roomCode,
         text: commentary,
@@ -552,18 +753,19 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
       // Kirim sinyal race ke room_events agar event turnamen tidak bercampur
       // dengan chat manusia/bot biasa.
       final sessionId = activeQuiz?['id'];
-      if (sessionId != null) {
-        _emitRoomEvent('tournament_race', {'session_id': sessionId})
-            .catchError((e) => debugPrint('RACE event error: $e'));
+      if (isHost && sessionId != null) {
+        _emitRoomEvent('tournament_race', {
+          'session_id': sessionId,
+        }).catchError((e) => debugPrint('RACE event error: $e'));
       }
 
       Future.delayed(const Duration(seconds: 5), () {
-        if (!mounted) return;
+        if (!mounted || activeQuiz?['id'] != sessionId) return;
         _tournamentNextScheduled = false;
         if (showRaceOverlay) dismissRaceOverlay();
         // Tutup panel dulu, baru panggil soal berikutnya
         panelAnim.reverse().then((_) {
-          if (!mounted) return;
+          if (!mounted || activeQuiz?['id'] != sessionId) return;
           setState(() {
             activeQuiz = null;
             hasAnswered = false;
@@ -575,7 +777,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
       });
     } else {
       _schedulePanelClose();
-      if (isTournamentMode && tournamentCurrent >= tournamentTotal) {
+      if (isHost && isTournamentMode && tournamentCurrent >= tournamentTotal) {
         Future.delayed(const Duration(seconds: 4), () {
           if (mounted && !_tournamentEndCalled) {
             _tournamentEndCalled = true;
@@ -596,15 +798,16 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
     if (panelAnim.isDismissed) panelAnim.forward();
 
     _panelCloseTimer?.cancel();
+    final closingId = activeQuiz?['id'];
     _panelCloseTimer = Timer(const Duration(seconds: 5), () async {
       if (!mounted) return;
       await panelAnim.reverse();
-      if (!mounted) return;
+      if (!mounted || activeQuiz?['id'] != closingId) return;
       setState(() {
-        activeQuiz   = null;
-        hasAnswered  = false;
-        myChosenKey  = null;
-        quizAnswers  = [];
+        activeQuiz = null;
+        hasAnswered = false;
+        myChosenKey = null;
+        quizAnswers = [];
         _isPanelClosing = false;
       });
 
@@ -620,7 +823,8 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
   void _resetPanelClosingState() {
     _panelCloseTimer?.cancel();
     _isPanelClosing = false;
-    _tournamentNextScheduled = false; // reset agar soal berikutnya bisa dijadwalkan
+    _tournamentNextScheduled =
+        false; // reset agar soal berikutnya bisa dijadwalkan
   }
 
   void _dismissPanel() {
@@ -658,11 +862,13 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
           .select()
           .eq('session_id', sessionId);
       if (!mounted) return;
+      if (activeQuiz?['id'] != sessionId) return;
       final list = List<Map<String, dynamic>>.from(answers as List);
+      if (list.length < quizAnswers.length) return;
       // Prioritaskan pencocokan user_id agar tidak salah detect pemain
       // lain yang kebetulan punya nama sama (misalnya dua guest bernama sama).
       final mine = list.firstWhere(
-            (a) => currentUserId.isNotEmpty
+        (a) => currentUserId.isNotEmpty
             ? a['user_id'] == currentUserId
             : a['player_name'] == userName,
         orElse: () => <String, dynamic>{},
@@ -689,7 +895,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
     if (sessionId == null) return;
 
     await _loadAnswersForSession(sessionId);
-    if (!mounted) return;
+    if (!mounted || activeQuiz?['id'] != sessionId) return;
 
     // Setelah update jawaban, cek apakah semua pemain sudah jawab
     if (quiz['status'] == 'open') {
@@ -703,214 +909,166 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
 
   void _startTimer() {
     _quizTimer?.cancel();
-    setState(() => secondsLeft = roundSeconds);
-    _quizTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
-      setState(() => secondsLeft--);
-      if (secondsLeft <= 5 && secondsLeft > 0) {
-        timerShakeAnim.forward(from: 0);
+    final quiz = activeQuiz!;
+    final created =
+        quiz['created_at'] as String? ??
+        DateTime.now().toUtc().toIso8601String();
+    _quizTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted ||
+          activeQuiz?['id'] != quiz['id'] ||
+          activeQuiz?['status'] != 'open') {
+        timer.cancel();
+        return;
       }
-      if (secondsLeft <= 0) {
-        t.cancel();
-        _onTimerExpired();
+      final left = remainingSeconds(created, roundSeconds, DateTime.now());
+      if (left != secondsLeft) setState(() => secondsLeft = left);
+      if (left > 0 && left <= 5) timerShakeAnim.forward(from: 0);
+      if (left == 0 && (isHost || timer.tick % 4 == 0)) {
+        if (isHost) {
+          _closeSession(quiz['id'] as int);
+        } else {
+          loadActiveQuiz();
+        }
       }
     });
   }
 
-  Future<void> _onTimerExpired() async {
-    final quiz = activeQuiz;
-    if (quiz == null) return;
-    final rawId = quiz['id'];
-    final sessionId = rawId is int ? rawId : int.tryParse('$rawId');
-    if (sessionId == null) return;
-    await _closeSession(sessionId);
-  }
-
-  // ────────────────────────────────────────────────────────
-  // SUBMIT JAWABAN
-  // ────────────────────────────────────────────────────────
+  Future<void> _status(String status) => GameFeatureService.setPresenceStatus(
+    roomCode: roomCode,
+    userId: currentUserId,
+    playerName: userName,
+    status: status,
+  );
 
   Future<void> submitAnswer(String chosenKey) async {
     final quiz = activeQuiz;
-    if (quiz == null || hasAnswered) return;
+    if (quiz == null ||
+        quiz['status'] != 'open' ||
+        hasAnswered ||
+        !canPlay ||
+        hiddenKeys.contains(chosenKey)) {
+      return;
+    }
+    final sessionId = quiz['id'] as int;
+    if (remainingSeconds(quiz['created_at'], roundSeconds, DateTime.now()) <=
+        0) {
+      setState(() => secondsLeft = 0);
+      return;
+    }
+    final correct = chosenKey == quiz['correct_key'];
+    final difficulty = quiz['difficulty'] as String? ?? 'mudah';
+    final streak = correct
+        ? currentStreak + 1
+        : usedItems.contains('shield')
+        ? currentStreak
+        : 0;
+    final points = correct
+        ? awardedPoints(
+            kDifficultyPoints[difficulty] ?? 1,
+            streak,
+            doubled: usedItems.contains('double_point'),
+          )
+        : 0;
+    final uid = currentUserId;
+    final name = userName;
+    final code = roomCode;
 
-    final rawSessionId = quiz['id'];
-    final sessionId = rawSessionId is int ? rawSessionId : int.tryParse('$rawSessionId');
-    if (sessionId == null) return;
-
-    GameFeatureService.setPresenceStatus(
-      roomCode: roomCode,
-      userId: currentUserId,
-      playerName: userName,
-      status: 'answering',
-    );
-
-    // Guard server-side friendly: cek apakah user ini sudah pernah menjawab.
-    // Unique index di DB tetap menjadi pagar terakhir untuk race condition.
+    setState(() => _submitting = sessionId);
     try {
-      var existingQuery = _sb
-          .from('quiz_answers')
-          .select('id, chosen_key')
-          .eq('session_id', sessionId);
-      final existing = currentUserId.isNotEmpty
-          ? await existingQuery.eq('user_id', currentUserId).maybeSingle()
-          : await existingQuery.eq('player_name', userName).maybeSingle();
-      if (existing != null) {
-        if (!mounted) return;
-        setState(() {
-          hasAnswered = true;
-          myChosenKey = existing['chosen_key'] as String?;
-        });
-        return;
-      }
-    } catch (e) {
-      debugPrint('Cek jawaban existing gagal: $e');
-    }
-
-    final correctKey = quiz['correct_key'] as String;
-    final isCorrect = chosenKey == correctKey;
-
-    setState(() {
-      hasAnswered = true;
-      myChosenKey = chosenKey;
-    });
-
-    // Streak
-    if (isCorrect) {
-      currentStreak++;
-    } else {
-      currentStreak = 0;
-    }
-
-    // ── Efek visual — satu event ke QuizEffectsOverlay ───────
-    if (isCorrect) {
-      final String diffKeyEarly =
-      (quiz['difficulty'] as String? ?? 'mudah').toLowerCase();
-      final int baseEarly = kDifficultyPoints[diffKeyEarly] ?? 1;
-      final double multEarly = currentStreak >= 4
-          ? 3.0
-          : currentStreak == 3
-          ? 2.0
-          : currentStreak == 2
-          ? 1.5
-          : 1.0;
-      final int pointEarly = (baseEarly * multEarly).ceil();
-
-      final String? streakLabel = currentStreak >= 2
-          ? (currentStreak >= 7
-          ? '🔥 UNSTOPPABLE! ×${streakMultiplierText(currentStreak)}'
-          : currentStreak >= 5
-          ? '⚡ ON FIRE! ×${streakMultiplierText(currentStreak)}'
-          : currentStreak == 4
-          ? '💥 QUAD! ×${streakMultiplierText(currentStreak)}'
-          : currentStreak == 3
-          ? '💥 TRIPLE! ×${streakMultiplierText(currentStreak)}'
-          : '✨ STREAK ×${streakMultiplierText(currentStreak)}')
-          : null;
-
-      // Satu setState — QuizEffectsOverlay mengelola semua timing internal
-      setState(() {
-        quizEffectEvent = QuizEffectEvent(
-          isCorrect: true,
-          points: pointEarly,
-          streak: currentStreak,
-          diffKey: diffKeyEarly,
-          streakLabel: streakLabel,
-        );
-      });
-    } else {
-      setState(() {
-        doShake = true;
-        quizEffectEvent = QuizEffectEvent(
-          isCorrect: false,
-          points: 0,
-          streak: 0,
-          diffKey: (quiz['difficulty'] as String? ?? 'mudah').toLowerCase(),
-        );
-      });
-      shakeAnim.forward(from: 0).then((_) {
-        if (mounted) setState(() => doShake = false);
-      });
-      // Race overlay dipicu dari _closeSession / loadActiveQuiz
-    }
-
-
-    try {
+      // The unique session/user constraint is the final arbiter across tabs.
       await _sb.from('quiz_answers').insert({
         'session_id': sessionId,
-        'room_code': roomCode,
-        'player_name': userName,
+        'room_code': code,
+        'player_name': name,
+        'user_id': uid,
         'chosen_key': chosenKey,
-        'is_correct': isCorrect,
-        if (currentUserId.isNotEmpty) 'user_id': currentUserId,
+        'is_correct': correct,
       });
-
-      GameFeatureService.setPresenceStatus(
-        roomCode: roomCode,
-        userId: currentUserId,
-        playerName: userName,
-        status: 'answered',
-      );
-
-      // Hitung poin (di luar blok agar bisa dipakai untuk update profil juga)
-      final String diffKey =
-      (activeQuiz?['difficulty'] as String? ?? 'mudah').toLowerCase();
-      final int basePoint = kDifficultyPoints[diffKey] ?? 1;
-      final double multiplier = currentStreak >= 4 ? 3.0
-          : currentStreak == 3 ? 2.0
-          : currentStreak == 2 ? 1.5
-          : 1.0;
-      final int point = isCorrect ? (basePoint * multiplier).ceil() : 0;
-
-      // Upsert skor room (selalu dipanggil agar baris ada di leaderboard room)
-      await _sb.rpc('upsert_score', params: {
-        'p_room_code':   roomCode,
-        'p_player_name': userName,
-        'p_add_score':   point,
-        if (currentUserId.isNotEmpty) 'p_user_id': currentUserId,
-      });
-
-      if (isCorrect) {
-        // Catat skor turnamen
-        if (isTournamentMode) {
-          onTournamentScoreUpdate(point);
-        }
+    } catch (e) {
+      if (!mounted || activeQuiz?['id'] != sessionId) return;
+      if (e is PostgrestException && e.code == '23505') {
+        await _loadAnswersForSession(sessionId);
+      } else {
+        await loadActiveQuiz();
       }
-
-      // Update statistik global profil (total_correct, total_answered, total_score)
-      // total_score di profil adalah akumulasi dari semua room, tidak terpengaruh reset room
-      if (currentUserId.isNotEmpty) {
-        _sb.rpc('update_player_stats', params: {
-          'p_user_id':    currentUserId,
-          'p_is_correct': isCorrect,
-          'p_score':      point,
-        }).catchError((e) => debugPrint('update_player_stats gagal: $e'));
-
-        if (isCorrect && currentStreak >= 5) {
+      if (!mounted || activeQuiz?['id'] != sessionId) return;
+      setState(() => _submitting = null);
+      showSnackFromController(
+        hasAnswered
+            ? 'Jawaban sudah tercatat.'
+            : activeQuiz?['status'] == 'open'
+            ? 'Jawaban belum terkonfirmasi. Coba lagi.'
+            : 'Ronde telah selesai.',
+      );
+      return;
+    }
+    if (mounted && activeQuiz?['id'] == sessionId) {
+      setState(() {
+        _submitting = null;
+        hasAnswered = true;
+        myChosenKey = chosenKey;
+        currentStreak = streak;
+      });
+      if (activeQuiz?['status'] == 'open') unawaited(_status('answered'));
+    }
+    // Both RPCs increment counters. Never retry them on an ambiguous response.
+    bool scored = true;
+    try {
+      await _sb.rpc(
+        'upsert_score',
+        params: {
+          'p_room_code': code,
+          'p_player_name': name,
+          'p_user_id': uid,
+          'p_add_score': points,
+        },
+      );
+    } catch (_) {
+      scored = false;
+      if (mounted) {
+        showSnackFromController(
+          'Jawaban tercatat, skor ruang belum terkonfirmasi.',
+        );
+      }
+    }
+    if (mounted && activeQuiz?['id'] == sessionId && scored) {
+      setState(
+        () => quizEffectEvent = QuizEffectEvent(
+          isCorrect: correct,
+          points: points,
+          streak: streak,
+          diffKey: difficulty,
+          streakLabel: correct && streak >= 2
+              ? 'Beruntun ×${streakMultiplierText(streak)}'
+              : null,
+        ),
+      );
+      if (!correct) shakeAnim.forward(from: 0);
+    }
+    try {
+      await _sb.rpc(
+        'update_player_stats',
+        params: {'p_user_id': uid, 'p_is_correct': correct, 'p_score': points},
+      );
+      if (correct && streak == 5) {
+        unawaited(
           GameFeatureService.awardMomentBadge(
-            userId: currentUserId,
-            playerName: userName,
-            roomCode: roomCode,
+            userId: uid,
+            playerName: name,
+            roomCode: code,
             badgeKey: 'streak_master',
             badgeLabel: '🔥 Streak Master',
-            payload: {'streak': currentStreak},
-          );
-        }
-        if (!isCorrect && currentStreak == 0) {
-          // Shield/power-up logic can consume this badge later; for now this is a safe moment hook.
-        }
+            payload: {'streak': streak},
+          ),
+        );
       }
-
-      // Cek apakah semua pemain sudah menjawab → tutup kuis
-      await _checkAndCloseQuiz();
-
-    } catch (e) {
-      debugPrint('Submit answer error: $e');
+    } catch (_) {
+      if (mounted) {
+        showSnackFromController('Statistik profil belum terkonfirmasi.');
+      }
     }
+    if (mounted && activeQuiz?['id'] == sessionId) await _checkAndCloseQuiz();
   }
-
-  /// Override untuk mencatat poin ke map turnamen di state induk
-  void onTournamentScoreUpdate(int point) {}
 
   /// Helper turnamen: cek antrian dulu, jika ada langsung insert.
   /// Jika kosong, generate soal baru via Gemini seperti biasa.
@@ -962,79 +1120,76 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
 
   /// Cek apakah semua pemain aktif sudah jawab. Jika ya, tutup sesi.
   Future<void> _checkAndCloseQuiz() async {
-    final quiz = activeQuiz;
-    if (quiz == null || quiz['status'] != 'open') return;
-
-    final rawId = quiz['id'];
-    final sessionId = rawId is int ? rawId : int.tryParse('$rawId');
-    if (sessionId == null) return;
-
-    // Sudah ditangani — jangan proses lagi
-    if (_postCloseHandledId == sessionId) return;
-
+    final id = activeQuiz?['id'];
+    if (!mounted ||
+        _presenceLeaving ||
+        !isHost ||
+        id is! int ||
+        activeQuiz?['status'] != 'open' ||
+        submitting) {
+      return;
+    }
     try {
-      // Ambil jumlah jawaban yang sudah masuk untuk sesi ini
-      final answerRows = await _sb
-          .from('quiz_answers')
-          .select('id')
-          .eq('session_id', sessionId);
-      final int answered = (answerRows as List).length;
-
-      // Gunakan onlinePlayers sebagai jumlah pemain aktif (lebih reliable).
-      // Fallback ke count_active_players jika onlinePlayers belum tersedia.
-      int activePlayers = onlinePlayers.isNotEmpty ? onlinePlayers.length : 0;
-      if (activePlayers <= 0) {
-        try {
-          final countResult = await _sb
-              .rpc('count_active_players', params: {'p_room_code': roomCode});
-          activePlayers =
-          countResult is int ? countResult : (int.tryParse('$countResult') ?? 1);
-        } catch (_) {
-          activePlayers = 1;
-        }
+      final online = await _sb.rpc(
+        'get_online_players',
+        params: {'p_room_code': roomCode},
+      );
+      if (mounted &&
+          activeQuiz?['id'] == id &&
+          everyoneAnswered(List<ArenaRow>.from(online), quizAnswers)) {
+        await _closeSession(id);
       }
-      if (activePlayers <= 0) return;
-
-      // Jangan tutup sesi jika jawaban masuk lebih banyak dari pemain yang
-      // terdeteksi online — bisa terjadi saat pemain baru join di tengah jalan
-      // tapi presence-nya belum ter-update. Dalam kasus ini, pakai jumlah
-      // jawaban yang masuk sebagai batas minimum untuk close.
-      final effectivePlayers = answered > activePlayers ? answered : activePlayers;
-
-      debugPrint('checkClose: answered=$answered / activePlayers=$activePlayers / effective=$effectivePlayers (onlinePlayers=${onlinePlayers.length})');
-
-      if (answered >= effectivePlayers) {
-        await _closeSession(sessionId);
-      }
-    } catch (e) {
-      debugPrint('Gagal cek close: $e');
+    } catch (_) {
+      /* The timer still closes the round. */
     }
   }
 
-  /// Titik tunggal untuk menutup sesi: tandai idempoten, RPC, update lokal, post-close.
   Future<void> _closeSession(int sessionId) async {
-    // Guard idempoten — set dulu sebelum await agar tidak ada double call
-    if (_postCloseHandledId == sessionId) return;
-    _postCloseHandledId = sessionId;
-    _quizTimer?.cancel();
-
-    // Tutup di DB (best-effort — jika gagal, local state tetap closed)
-    try {
-      if (_lastClosedSessionId != sessionId) {
-        _lastClosedSessionId = sessionId;
-        // Gunakan UPDATE langsung — tidak butuh constraint ON CONFLICT
-        await _sb
-            .from('quiz_sessions')
-            .update({'status': 'closed', 'closed_at': DateTime.now().toUtc().toIso8601String()})
-            .eq('id', sessionId)
-            .eq('status', 'open'); // hanya update jika masih open
-        debugPrint('quiz_session closed: $sessionId');
-      }
-    } catch (e) {
-      debugPrint('Gagal tutup sesi di DB: $e');
+    if (!mounted ||
+        _presenceLeaving ||
+        !isHost ||
+        _closingId == sessionId ||
+        _postCloseHandledId == sessionId ||
+        activeQuiz?['id'] != sessionId) {
+      return;
     }
-
-    if (!mounted) return;
+    _closingId = sessionId;
+    try {
+      final changed = await _sb
+          .from('quiz_sessions')
+          .update({
+            'status': 'closed',
+            'closed_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('id', sessionId)
+          .eq('status', 'open')
+          .select('id')
+          .maybeSingle();
+      if (!mounted || activeQuiz?['id'] != sessionId) return;
+      if (changed == null) {
+        _closingId = null;
+        await loadActiveQuiz();
+        return;
+      }
+      _postCloseHandledId = sessionId;
+      _quizTimer?.cancel();
+    } catch (_) {
+      if (mounted && activeQuiz?['id'] == sessionId) {
+        _closingId = null;
+        await loadActiveQuiz();
+        if (mounted &&
+            activeQuiz?['id'] == sessionId &&
+            activeQuiz?['status'] == 'open') {
+          _quizTimer?.cancel();
+          _quizTimer = Timer(const Duration(seconds: 3), () {
+            if (mounted) _closeSession(sessionId);
+          });
+        }
+      }
+      return;
+    } finally {
+      if (_closingId == sessionId) _closingId = null;
+    }
 
     // Update status lokal ke closed
     if (activeQuiz != null) {
@@ -1045,7 +1200,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
 
     // Load jawaban final
     await _loadAnswersForSession(sessionId);
-    if (!mounted) return;
+    if (!mounted || activeQuiz?['id'] != sessionId) return;
 
     // ── Trigger race overlay untuk pemain yang MENUTUP sesi ini ────
     // Pemain lain akan mendapat race overlay via loadActiveQuiz() yang
@@ -1059,7 +1214,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
     }
 
     // Kirim ringkasan hasil ke chat (idempoten — guard di dalam method)
-    await _sendResultMessage();
+    unawaited(_sendResultMessage());
     GameFeatureService.setPresenceStatus(
       roomCode: roomCode,
       userId: currentUserId,
@@ -1078,13 +1233,19 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
   /// Entry point utama. [count] = jumlah soal yang diminta (default 1).
   /// Soal di-generate dalam batch maks 5, sisanya antri.
   /// Saat sesi tutup, soal berikutnya dari antrian langsung di-insert.
-  Future<void> getQuizQuestion({bool fromTournament = false, int count = 1}) async {
+  Future<void> getQuizQuestion({
+    bool fromTournament = false,
+    int count = 1,
+  }) async {
     // Jika ada antrian dan tinggal ambil dari sana (tidak perlu generate lagi)
     if (_questionQueue.isNotEmpty && !fromTournament) {
       await _insertNextFromQueue();
       return;
     }
-    await generateAndQueueQuestions(count: count, fromTournament: fromTournament);
+    await generateAndQueueQuestions(
+      count: count,
+      fromTournament: fromTournament,
+    );
   }
 
   /// Generate soal sebanyak [count] dalam batch maks 5, lalu mainkan satu per satu.
@@ -1092,19 +1253,23 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
     required int count,
     bool fromTournament = false,
   }) async {
-    if (isBotProcessing) return;
+    if (!isHost || !presenceConfirmed || _presenceLeaving || isBotProcessing) {
+      return;
+    }
     isBotProcessing = true;
-    bool retryScheduled = false;
 
     // Bersihkan antrian lama jika ini request baru dari user (bukan turnamen)
     if (!fromTournament) {
+      _queueVersion++;
       _questionQueue.clear();
       _pendingCount = 0;
     }
 
     try {
       if (activeQuiz != null && activeQuiz!['status'] == 'open') {
-        if (!fromTournament) showSnackFromController('⏳ Tunggu kuis saat ini selesai dulu!');
+        if (!fromTournament) {
+          showSnackFromController('⏳ Tunggu kuis saat ini selesai dulu!');
+        }
         return;
       }
 
@@ -1116,35 +1281,39 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
           }
           return;
         }
-        setState(() => tournamentCurrent = tournamentCurrent + 1);
       }
 
       // Hitung batch pertama (maks 5) dan sisa yang akan di-generate kemudian
       final firstBatch = count.clamp(1, 5);
-      final remaining  = count - firstBatch;
+      final remaining = count - firstBatch;
 
-      if (mounted) setState(() {
-        isLoadingBot = true;
-        _pendingCount = remaining; // soal yang belum di-generate
-      });
+      if (mounted) {
+        setState(() {
+          isLoadingBot = true;
+          _pendingCount = remaining; // soal yang belum di-generate
+        });
+      }
 
       final batchLabel = fromTournament
-          ? '🏆 Menyiapkan ${count} soal turnamen $selectedCategoryLabel · $selectedDifficultyLabel...'
+          ? '🏆 Menyiapkan $count soal turnamen $selectedCategoryLabel · $selectedDifficultyLabel...'
           : firstBatch > 1
           ? '🎲 Menyiapkan $firstBatch soal $selectedCategoryLabel · $selectedDifficultyLabel...'
           : '🎲 Menyiapkan soal $selectedCategoryLabel · $selectedDifficultyLabel...';
 
       await _sb.from('messages').insert({
         'room_code': roomCode,
-        'sender':    'Bot Kuis (AI)',
+        'sender': 'Bot Kuis (AI)',
         'sender_id': 'bot',
-        'text':      batchLabel,
-        'is_bot':    true,
+        'text': batchLabel,
+        'is_bot': true,
       });
 
       // ── Generate batch pertama ────────────────────────────
       final questions = await _callGeminiBatch(firstBatch);
 
+      if (!mounted || _presenceLeaving || (fromTournament && !isTournamentMode)) {
+        return;
+      }
       if (questions.isEmpty) {
         throw Exception('Semua model & API key gagal. Cek koneksi/quota.');
       }
@@ -1153,18 +1322,23 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
       final first = questions.first;
       final queued = questions.skip(1).toList();
 
-      if (mounted) setState(() {
-        _questionQueue.addAll(queued);
-        isLoadingBot = false;
-      });
+      if (mounted) {
+        setState(() {
+          _questionQueue.addAll(queued);
+          isLoadingBot = false;
+        });
+      }
 
       await _sb.from('quiz_sessions').insert({
-        'room_code':   roomCode,
-        'question':    first['question'],
-        'options':     Map<String, String>.from(first['options'] as Map),
+        'room_code': roomCode,
+        'question': first['question'],
+        'options': Map<String, String>.from(first['options'] as Map),
         'correct_key': (first['correct_key'] as String).toUpperCase().trim(),
-        'difficulty':  selectedDifficultyKey,
+        'difficulty': selectedDifficultyKey,
       });
+      if (mounted && fromTournament && isTournamentMode) {
+        tournamentCurrent = tournamentCurrent + 1;
+      }
       // The host also fetches the inserted session when realtime is delayed.
       await loadActiveQuiz();
 
@@ -1173,46 +1347,49 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
       if (remaining > 0) {
         _scheduleNextBatch(remaining);
       }
-
     } catch (e) {
       debugPrint('generateAndQueueQuestions error: $e');
       if (mounted) {
-        setState(() { isLoadingBot = false; _pendingCount = 0; });
-        showSnackFromController('❌ Gagal buat soal: $e');
-        if (isTournamentMode) {
-          retryScheduled = true;
-          Future.delayed(const Duration(seconds: 2), () {
-            if (mounted) {
-              isBotProcessing = false;
-              getQuizQuestion(fromTournament: fromTournament);
-            }
-          });
-        }
+        setState(() {
+          isLoadingBot = false;
+          _pendingCount = 0;
+        });
+        _queueVersion++;
+        _questionQueue.clear();
+        showSnackFromController(
+          'Soal gagal dibuat. Periksa koneksi atau kuota AI.',
+        );
+        if (isTournamentMode) isTournamentMode = false;
       }
     } finally {
-      if (!retryScheduled) isBotProcessing = false;
+      isBotProcessing = false;
     }
   }
 
   /// Generate batch berikutnya di background (tidak blocking soal yang sedang berjalan).
   Future<void> _scheduleNextBatch(int remaining) async {
+    final version = _queueVersion;
     // Tunggu sebentar agar soal pertama sudah di-subscribe oleh realtime
     await Future.delayed(const Duration(seconds: 1));
     if (!mounted) return;
 
     int left = remaining;
     while (left > 0) {
+      if (!mounted || _presenceLeaving || version != _queueVersion) return;
       final batchSize = left.clamp(1, 5);
       left -= batchSize;
 
       try {
         final questions = await _callGeminiBatch(batchSize);
-        if (questions.isNotEmpty && mounted) {
+        if (!mounted || _presenceLeaving || version != _queueVersion) return;
+        if (questions.isNotEmpty) {
           setState(() {
             _questionQueue.addAll(questions);
             _pendingCount = left; // update sisa yang belum di-generate
           });
-          debugPrint('Queue: +${questions.length} soal (antrian=${_questionQueue.length}, pending=$left)');
+          debugPrint(
+            'Queue: +${questions.length} soal (antrian=${_questionQueue.length}, pending=$left)',
+          );
         }
       } catch (e) {
         debugPrint('_scheduleNextBatch error: $e');
@@ -1223,7 +1400,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
       if (left > 0) await Future.delayed(const Duration(seconds: 2));
     }
 
-    if (mounted) setState(() => _pendingCount = 0);
+    if (mounted && version == _queueVersion) setState(() => _pendingCount = 0);
   }
 
   /// Panggil Gemini untuk generate [n] soal sekaligus. Return list of parsed maps.
@@ -1239,7 +1416,9 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
   /// [fromTournament] = true → naikkan tournamentCurrent seperti getQuizQuestion.
   Future<void> _insertNextFromQueue({bool fromTournament = false}) async {
     if (_questionQueue.isEmpty) return;
-    if (isBotProcessing) return;
+    if (!isHost || !presenceConfirmed || _presenceLeaving || isBotProcessing) {
+      return;
+    }
     isBotProcessing = true;
 
     try {
@@ -1254,23 +1433,27 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
           }
           return;
         }
-        setState(() => tournamentCurrent = tournamentCurrent + 1);
       }
 
       final next = _questionQueue.removeAt(0);
       if (mounted) setState(() {}); // update queuedCount di UI
 
       await _sb.from('quiz_sessions').insert({
-        'room_code':   roomCode,
-        'question':    next['question'],
-        'options':     Map<String, String>.from(next['options'] as Map),
+        'room_code': roomCode,
+        'question': next['question'],
+        'options': Map<String, String>.from(next['options'] as Map),
         'correct_key': (next['correct_key'] as String).toUpperCase().trim(),
-        'difficulty':  selectedDifficultyKey,
+        'difficulty': selectedDifficultyKey,
       });
+      if (mounted && fromTournament && isTournamentMode) {
+        tournamentCurrent = tournamentCurrent + 1;
+      }
       // The host also fetches the inserted session when realtime is delayed.
       await loadActiveQuiz();
 
-      debugPrint('Queue: insert dari antrian (sisa=${_questionQueue.length}, fromTournament=$fromTournament)');
+      debugPrint(
+        'Queue: insert dari antrian (sisa=${_questionQueue.length}, fromTournament=$fromTournament)',
+      );
     } catch (e) {
       debugPrint('_insertNextFromQueue error: $e');
       showSnackFromController('❌ Gagal muat soal berikutnya: $e');
@@ -1291,10 +1474,13 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
 
   /// Hapus seluruh antrian soal (dipanggil jika host ingin berhenti).
   void clearQueue() {
-    if (mounted) setState(() {
-      _questionQueue.clear();
-      _pendingCount = 0;
-    });
+    if (mounted) {
+      setState(() {
+        _queueVersion++;
+        _questionQueue.clear();
+        _pendingCount = 0;
+      });
+    }
     showSnackFromController('🗑️ Antrian soal dikosongkan.');
   }
 

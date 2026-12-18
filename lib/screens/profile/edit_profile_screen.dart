@@ -1,6 +1,3 @@
-// lib/screens/profile/edit_profile_screen.dart
-// EditProfileScreen v5.1 — "Formulir Perubahan Berkas" bergaya War Diary + Aset Lengkap
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -223,13 +220,13 @@ const _kColorGroups = <String, List<String>>{
 };
 
 // ── Frame ─────────────────────────────────────────────────────
-class _Frame {
+class ProfileFrameStyle {
   final String id, label, icon;
   final List<Color> colors;
   final bool gradient;
   final double w;
   final bool dashed;
-  const _Frame(
+  const ProfileFrameStyle(
       this.id,
       this.label,
       this.icon,
@@ -241,10 +238,10 @@ class _Frame {
 }
 
 const kFrames = [
-  _Frame('none', 'Polos', '⬜', [AppTheme.border], w: 2),
-  _Frame('classic', 'Klasik', '🔵', [AppTheme.primary]),
-  _Frame('bold', 'Tebal', '⚫', [AppTheme.textDark], w: 5),
-  _Frame(
+  ProfileFrameStyle('none', 'Polos', '⬜', [AppTheme.border], w: 2),
+  ProfileFrameStyle('classic', 'Klasik', '🔵', [AppTheme.primary]),
+  ProfileFrameStyle('bold', 'Tebal', '⚫', [AppTheme.textDark], w: 5),
+  ProfileFrameStyle(
     'fire',
     'Api',
     '🔥',
@@ -252,7 +249,7 @@ const kFrames = [
     gradient: true,
     w: 4,
   ),
-  _Frame(
+  ProfileFrameStyle(
     'ocean',
     'Laut',
     '🌊',
@@ -260,7 +257,7 @@ const kFrames = [
     gradient: true,
     w: 4,
   ),
-  _Frame(
+  ProfileFrameStyle(
     'forest',
     'Hutan',
     '🌿',
@@ -268,7 +265,7 @@ const kFrames = [
     gradient: true,
     w: 4,
   ),
-  _Frame(
+  ProfileFrameStyle(
     'galaxy',
     'Galaksi',
     '🌌',
@@ -276,7 +273,7 @@ const kFrames = [
     gradient: true,
     w: 4,
   ),
-  _Frame(
+  ProfileFrameStyle(
     'gold',
     'Emas',
     '🏆',
@@ -284,7 +281,7 @@ const kFrames = [
     gradient: true,
     w: 4,
   ),
-  _Frame(
+  ProfileFrameStyle(
     'neon',
     'Neon',
     '⚡',
@@ -292,7 +289,7 @@ const kFrames = [
     gradient: true,
     w: 5,
   ),
-  _Frame(
+  ProfileFrameStyle(
     'rainbow',
     'Pelangi',
     '🌈',
@@ -306,7 +303,7 @@ const kFrames = [
     gradient: true,
     w: 5,
   ),
-  _Frame(
+  ProfileFrameStyle(
     'pink',
     'Sakura',
     '🌸',
@@ -314,7 +311,7 @@ const kFrames = [
     gradient: true,
     w: 4,
   ),
-  _Frame(
+  ProfileFrameStyle(
     'aurora',
     'Aurora',
     '🌌',
@@ -322,7 +319,7 @@ const kFrames = [
     gradient: true,
     w: 5,
   ),
-  _Frame(
+  ProfileFrameStyle(
     'sunset',
     'Senja',
     '🌅',
@@ -330,7 +327,7 @@ const kFrames = [
     gradient: true,
     w: 4,
   ),
-  _Frame(
+  ProfileFrameStyle(
     'ice',
     'Es',
     '❄️',
@@ -338,7 +335,7 @@ const kFrames = [
     gradient: true,
     w: 4,
   ),
-  _Frame(
+  ProfileFrameStyle(
     'rose',
     'Mawar',
     '🌹',
@@ -346,7 +343,7 @@ const kFrames = [
     gradient: true,
     w: 4,
   ),
-  _Frame(
+  ProfileFrameStyle(
     'earth',
     'Bumi',
     '🌍',
@@ -354,9 +351,9 @@ const kFrames = [
     gradient: true,
     w: 4,
   ),
-  _Frame('dark', 'Gelap', '🌑', [AppTheme.textDark], w: 4),
-  _Frame('double', 'Ganda', '⭕', [AppTheme.primary], w: 2),
-  _Frame('dashed', 'Putus', '〰️', [AppTheme.primary], dashed: true, w: 3),
+  ProfileFrameStyle('dark', 'Gelap', '🌑', [AppTheme.textDark], w: 4),
+  ProfileFrameStyle('double', 'Ganda', '⭕', [AppTheme.primary], w: 2),
+  ProfileFrameStyle('dashed', 'Putus', '〰️', [AppTheme.primary], dashed: true, w: 3),
 ];
 
 // ── Badge ─────────────────────────────────────────────────────
@@ -392,7 +389,7 @@ const kBadges = [
   _BadgeDef('peacemaker', 'Penjaga Damai', '🕊️', AppTheme.emerald),
 ];
 
-_Frame _frame(String id) =>
+ProfileFrameStyle _frame(String id) =>
     kFrames.firstWhere((f) => f.id == id, orElse: () => kFrames[0]);
 _BadgeDef _badge(String id) =>
     kBadges.firstWhere((b) => b.id == id, orElse: () => kBadges[0]);
@@ -529,7 +526,7 @@ class _State extends State<EditProfileScreen>
         behavior: SnackBarBehavior.floating,
         backgroundColor: WD.wood,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(13),
           side: const BorderSide(color: WD.edge),
         ),
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -580,7 +577,7 @@ class _State extends State<EditProfileScreen>
   }
 
   // ── Mobile: pratinjau → tab → isi → simpan ───────────────────
-  Widget _buildNarrow(Color accent, _Frame fr, _BadgeDef bd) {
+  Widget _buildNarrow(Color accent, ProfileFrameStyle fr, _BadgeDef bd) {
     return Column(
       children: [
         Padding(
@@ -612,7 +609,7 @@ class _State extends State<EditProfileScreen>
   }
 
   // ── Desktop: pratinjau di kiri, tab + isi di kanan ───────────
-  Widget _buildWide(Color accent, _Frame fr, _BadgeDef bd) {
+  Widget _buildWide(Color accent, ProfileFrameStyle fr, _BadgeDef bd) {
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
@@ -674,7 +671,7 @@ class _State extends State<EditProfileScreen>
         child: Material(
           color: WD.paperLight,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(13),
             side: const BorderSide(color: WD.edge, width: 1.2),
           ),
           child: InkWell(
@@ -703,7 +700,7 @@ class _State extends State<EditProfileScreen>
       const SizedBox(width: 12),
       Expanded(
         child: Text(
-          'FORMULIR PERUBAHAN',
+          'EDIT PROFIL',
           textAlign: TextAlign.end,
           style: WD.typed(size: 12, color: WD.paperDark),
         ),
@@ -714,7 +711,7 @@ class _State extends State<EditProfileScreen>
   // ── Pratinjau langsung (foto + nama + stempel) ───────────────
   Widget _buildPreview(
       Color accent,
-      _Frame fr,
+      ProfileFrameStyle fr,
       _BadgeDef bd, {
         required bool compact,
       }) {
@@ -752,10 +749,10 @@ class _State extends State<EditProfileScreen>
       crossAxisAlignment:
       compact ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
-        Text('Pratinjau berkas', style: WD.typed(size: 11, color: WD.textMuted)),
+        Text('Pratinjau profil', style: WD.typed(size: 11, color: WD.textMuted)),
         ListenableBuilder(
           listenable: Listenable.merge([_name, _tagline]),
-          builder: (_, __) => Column(
+          builder: (_, _) => Column(
             crossAxisAlignment:
             compact ? CrossAxisAlignment.start : CrossAxisAlignment.center,
             children: [
@@ -813,7 +810,7 @@ class _State extends State<EditProfileScreen>
       decoration: BoxDecoration(
         color: WD.paper,
         border: Border.all(color: WD.edge, width: 1.5),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(6)),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(18)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.4),
@@ -864,8 +861,8 @@ class _State extends State<EditProfileScreen>
 
   /// Tile pilihan: strip kertas; terpilih → tint hijau + garis sageDark.
   BoxDecoration _tileDecoration(bool selected) => BoxDecoration(
-    color: selected ? const Color(0xFFDCE6C8) : WD.paperLight,
-    borderRadius: BorderRadius.circular(3),
+    color: selected ? const Color(0xFFCEF8EB) : WD.paperLight,
+    borderRadius: BorderRadius.circular(13),
     border: Border.all(
       color: selected ? WD.sageDark : WD.edge,
       width: selected ? 2 : 1.2,
@@ -919,7 +916,7 @@ class _State extends State<EditProfileScreen>
                 duration: const Duration(milliseconds: 120),
                 decoration: BoxDecoration(
                   color: sel ? WD.paperLight : Colors.transparent,
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(13),
                   border: Border.all(
                     color: sel ? WD.ink : Colors.transparent,
                     width: 2,
@@ -1048,7 +1045,7 @@ class _State extends State<EditProfileScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Julukan', 'Gelar yang tampil di berkasmu'),
+        _sectionHeader('Julukan', 'Gelar yang tampil di profilmu'),
         GridView.count(
           crossAxisCount: isDesktop ? 3 : 2,
           shrinkWrap: true,
@@ -1125,7 +1122,7 @@ class _State extends State<EditProfileScreen>
   }) {
     return ListenableBuilder(
       listenable: ctrl,
-      builder: (_, __) => TextField(
+      builder: (_, _) => TextField(
         key: ValueKey(
           ctrl == _name ? 'profile-name-input' : 'profile-tagline-input',
         ),
@@ -1145,15 +1142,15 @@ class _State extends State<EditProfileScreen>
             vertical: 12,
           ),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(13),
             borderSide: const BorderSide(color: WD.edge, width: 1.2),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(13),
             borderSide: const BorderSide(color: WD.edge, width: 1.2),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(13),
             borderSide: const BorderSide(color: WD.ink, width: 2),
           ),
         ),
@@ -1170,7 +1167,7 @@ class _State extends State<EditProfileScreen>
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         BrushButton(
-          label: _saving ? 'Menyimpan…' : 'Simpan Berkas',
+          label: _saving ? 'Menyimpan…' : 'Simpan profil',
           icon: _saving ? null : Icons.check_rounded,
           onPressed: (_dirty && !_saving) ? _save : null,
         ),
@@ -1192,7 +1189,7 @@ class _Stamp extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         border: Border.all(color: color.withValues(alpha: 0.85), width: 2),
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(13),
       ),
       child: EmojiText(
         label.toUpperCase(),
@@ -1212,7 +1209,7 @@ class _Stamp extends StatelessWidget {
 class ProfileFramedAvatar extends StatelessWidget {
   final String emoji;
   final Color color;
-  final _Frame frame;
+  final ProfileFrameStyle frame;
   final double size;
   const ProfileFramedAvatar({
     super.key,

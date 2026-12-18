@@ -27,10 +27,6 @@ class ExploreRoomFilters extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('FORMULIR PENCARIAN', style: WD.typed(size: 11, color: WD.textMuted)),
-          const SizedBox(height: 6),
-          const DottedDivider(),
-          const SizedBox(height: 12),
           TextField(
             key: const ValueKey('room-name-search'),
             controller: controller,
@@ -38,6 +34,19 @@ class ExploreRoomFilters extends StatelessWidget {
             onChanged: onSearchChanged,
             style: WD.typed(size: 14),
             decoration: InputDecoration(
+              suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller,
+                builder: (_, value, _) => value.text.isEmpty
+                    ? const SizedBox.shrink()
+                    : IconButton(
+                        tooltip: 'Hapus pencarian',
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          controller.clear();
+                          onSearchChanged('');
+                        },
+                      ),
+              ),
               filled: true,
               fillColor: WD.paperLight,
               labelText: 'Cari ruang',
@@ -46,11 +55,11 @@ class ExploreRoomFilters extends StatelessWidget {
               hintStyle: WD.typed(size: 13, color: WD.textMuted),
               prefixIcon: const AppIcon(Icons.search_rounded, color: WD.ink),
               enabledBorder: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(3)),
+                borderRadius: BorderRadius.all(Radius.circular(13)),
                 borderSide: BorderSide(color: WD.edge, width: 1.2),
               ),
               focusedBorder: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(3)),
+                borderRadius: BorderRadius.all(Radius.circular(13)),
                 borderSide: BorderSide(color: WD.ink, width: 2),
               ),
             ),
@@ -71,16 +80,18 @@ class ExploreRoomFilters extends StatelessWidget {
                   selected: selectedType == type.$1,
                   showCheckmark: false,
                   onSelected: (_) => onTypeChanged(type.$1),
-                  selectedColor: const Color(0xFFDCE6C8),
+                  selectedColor: WD.ink,
                   backgroundColor: WD.paperLight,
                   labelStyle: WD.heading(
                     size: 16,
-                    color: selectedType == type.$1 ? WD.ink : WD.textMuted,
+                    color: selectedType == type.$1
+                        ? Colors.white
+                        : WD.textMuted,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(13),
                     side: BorderSide(
-                      color: selectedType == type.$1 ? WD.sageDark : WD.edge,
+                      color: selectedType == type.$1 ? WD.ink : WD.edge,
                       width: selectedType == type.$1 ? 1.8 : 1.2,
                     ),
                   ),
@@ -91,7 +102,7 @@ class ExploreRoomFilters extends StatelessWidget {
                   foregroundColor: WD.ink,
                   side: const BorderSide(color: WD.edge, width: 1.2),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(13),
                   ),
                 ),
                 icon: const AppIcon(Icons.tune_rounded, size: 16),

@@ -1,3 +1,4 @@
+import '../services/arena_rules.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -58,7 +59,7 @@ class _LiveLobbyRoomTileState extends State<LiveLobbyRoomTile> {
 
   void _recount() {
     if (!mounted || _rows == null) return;
-    final count = activePresenceRows(_rows!).length;
+    final count = activePresenceRows(_rows!).where(isParticipant).length;
     if (count == _count) return;
     setState(() => _count = count);
     widget.onCountChanged?.call(count);

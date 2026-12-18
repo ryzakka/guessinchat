@@ -9,7 +9,6 @@
 //   • checkAndAwardBadges(): dipanggil setelah game selesai untuk
 //     menyimpan badge baru ke kolom `badge_id` di Supabase
 
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -29,7 +28,7 @@ class AutoBadgeDef {
   final String name;
   final String description;
   final Color color;
-  final _BadgeTier tier;
+  final AutoBadgeTier tier;
 
   /// Kembalikan true jika pemain memenuhi syarat
   final bool Function(UserProfile p) condition;
@@ -45,7 +44,7 @@ class AutoBadgeDef {
   });
 }
 
-enum _BadgeTier { bronze, silver, gold, special }
+enum AutoBadgeTier { bronze, silver, gold, special }
 
 // ─────────────────────────────────────────────────────────────
 // SEMUA BADGE
@@ -59,7 +58,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Debut!',
     description: 'Selesaikan game pertamamu',
     color: AppTheme.primary,
-    tier: _BadgeTier.bronze,
+    tier: AutoBadgeTier.bronze,
     condition: (p) => p.totalGames >= 1,
   ),
   AutoBadgeDef(
@@ -68,7 +67,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Kecanduan',
     description: 'Selesaikan 5 game',
     color: AppTheme.sky,
-    tier: _BadgeTier.bronze,
+    tier: AutoBadgeTier.bronze,
     condition: (p) => p.totalGames >= 5,
   ),
   AutoBadgeDef(
@@ -77,7 +76,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Maraton',
     description: 'Selesaikan 25 game',
     color: AppTheme.emerald,
-    tier: _BadgeTier.silver,
+    tier: AutoBadgeTier.silver,
     condition: (p) => p.totalGames >= 25,
   ),
   AutoBadgeDef(
@@ -86,7 +85,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Centurion',
     description: 'Selesaikan 100 game',
     color: AppTheme.warningAmber,
-    tier: _BadgeTier.gold,
+    tier: AutoBadgeTier.gold,
     condition: (p) => p.totalGames >= 100,
   ),
 
@@ -97,7 +96,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Pemula Handal',
     description: 'Jawab 10 soal dengan benar',
     color: AppTheme.success,
-    tier: _BadgeTier.bronze,
+    tier: AutoBadgeTier.bronze,
     condition: (p) => p.totalCorrect >= 10,
   ),
   AutoBadgeDef(
@@ -106,7 +105,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Tepat Sasaran',
     description: 'Jawab 50 soal dengan benar',
     color: AppTheme.emerald,
-    tier: _BadgeTier.silver,
+    tier: AutoBadgeTier.silver,
     condition: (p) => p.totalCorrect >= 50,
   ),
   AutoBadgeDef(
@@ -115,7 +114,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Jenius',
     description: 'Jawab 200 soal dengan benar',
     color: AppTheme.purple,
-    tier: _BadgeTier.gold,
+    tier: AutoBadgeTier.gold,
     condition: (p) => p.totalCorrect >= 200,
   ),
   AutoBadgeDef(
@@ -124,7 +123,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Omniscient',
     description: 'Jawab 500 soal dengan benar',
     color: AppTheme.primaryDark,
-    tier: _BadgeTier.special,
+    tier: AutoBadgeTier.special,
     condition: (p) => p.totalCorrect >= 500,
   ),
 
@@ -135,7 +134,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'On Track',
     description: 'Raih akurasi ≥60% (min. 10 soal)',
     color: AppTheme.sky,
-    tier: _BadgeTier.bronze,
+    tier: AutoBadgeTier.bronze,
     condition: (p) =>
     p.totalAnswered >= 10 && (p.accuracy ?? 0) >= 60,
   ),
@@ -145,7 +144,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Presisi',
     description: 'Raih akurasi ≥80% (min. 30 soal)',
     color: AppTheme.cyan,
-    tier: _BadgeTier.silver,
+    tier: AutoBadgeTier.silver,
     condition: (p) =>
     p.totalAnswered >= 30 && (p.accuracy ?? 0) >= 80,
   ),
@@ -155,7 +154,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Perfect Mind',
     description: 'Raih akurasi ≥95% (min. 50 soal)',
     color: AppTheme.warningAmber,
-    tier: _BadgeTier.gold,
+    tier: AutoBadgeTier.gold,
     condition: (p) =>
     p.totalAnswered >= 50 && (p.accuracy ?? 0) >= 95,
   ),
@@ -167,7 +166,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Star Player',
     description: 'Kumpulkan 50 poin',
     color: AppTheme.warning,
-    tier: _BadgeTier.bronze,
+    tier: AutoBadgeTier.bronze,
     condition: (p) => p.totalScore >= 50,
   ),
   AutoBadgeDef(
@@ -176,7 +175,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Rising Legend',
     description: 'Kumpulkan 200 poin',
     color: AppTheme.orangeLight,
-    tier: _BadgeTier.silver,
+    tier: AutoBadgeTier.silver,
     condition: (p) => p.totalScore >= 200,
   ),
   AutoBadgeDef(
@@ -185,7 +184,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Champion',
     description: 'Kumpulkan 500 poin',
     color: AppTheme.warningAmber,
-    tier: _BadgeTier.gold,
+    tier: AutoBadgeTier.gold,
     condition: (p) => p.totalScore >= 500,
   ),
   AutoBadgeDef(
@@ -194,7 +193,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Sang Raja',
     description: 'Kumpulkan 1000 poin',
     color: AppTheme.error,
-    tier: _BadgeTier.special,
+    tier: AutoBadgeTier.special,
     condition: (p) => p.totalScore >= 1000,
   ),
 
@@ -205,7 +204,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Kutu Buku',
     description: 'Jawab 100 soal (benar/salah)',
     color: AppTheme.slateIndigo,
-    tier: _BadgeTier.silver,
+    tier: AutoBadgeTier.silver,
     condition: (p) => p.totalAnswered >= 100,
   ),
   AutoBadgeDef(
@@ -214,7 +213,7 @@ final kAutoBadges = <AutoBadgeDef>[
     name: 'Flawless',
     description: 'Jawab 20+ soal tanpa pernah salah',
     color: AppTheme.pink,
-    tier: _BadgeTier.special,
+    tier: AutoBadgeTier.special,
     condition: (p) =>
     p.totalAnswered >= 20 && p.totalCorrect == p.totalAnswered,
   ),
@@ -255,10 +254,10 @@ Future<void> checkAndAwardBadges({
 
   // Pilih badge tertinggi tier sebagai display badge
   const tierOrder = [
-    _BadgeTier.special,
-    _BadgeTier.gold,
-    _BadgeTier.silver,
-    _BadgeTier.bronze
+    AutoBadgeTier.special,
+    AutoBadgeTier.gold,
+    AutoBadgeTier.silver,
+    AutoBadgeTier.bronze
   ];
   AutoBadgeDef? best;
   for (final tier in tierOrder) {
@@ -401,11 +400,11 @@ class _ProgressBar extends StatelessWidget {
         height: 14,
         decoration: BoxDecoration(
           color: WD.paperDark,
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(color: WD.edge, width: 1.2),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(1),
+          borderRadius: BorderRadius.circular(7),
           child: Align(
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
@@ -444,7 +443,6 @@ class _BadgeTileState extends State<_BadgeTile>
     _tooltip?.remove();
     final box = context.findRenderObject() as RenderBox;
     final pos = box.localToGlobal(Offset.zero);
-    final size = box.size;
 
     _tooltip = OverlayEntry(
       builder: (_) => Positioned(
@@ -458,7 +456,7 @@ class _BadgeTileState extends State<_BadgeTile>
             const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: WD.wood,
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(13),
               border: Border.all(color: WD.edge),
               boxShadow: [
                 BoxShadow(
@@ -511,8 +509,8 @@ class _BadgeTileState extends State<_BadgeTile>
           width: 68,
           height: 78,
           decoration: BoxDecoration(
-            color: isUnlocked ? const Color(0xFFDCE6C8) : WD.paperDark.withValues(alpha: 0.6),
-            borderRadius: BorderRadius.circular(3),
+            color: isUnlocked ? const Color(0xFFCEF8EB) : WD.paperDark.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(13),
             border: Border.all(
               color: isUnlocked ? WD.sageDark : WD.edge,
               width: isUnlocked ? 1.8 : 1.2,
@@ -551,20 +549,20 @@ class _BadgeTileState extends State<_BadgeTile>
 }
 
 class _TierDot extends StatelessWidget {
-  final _BadgeTier tier;
+  final AutoBadgeTier tier;
   final bool unlocked;
   const _TierDot({required this.tier, required this.unlocked});
 
   Color get _color {
     if (!unlocked) return AppTheme.textMuted;
     switch (tier) {
-      case _BadgeTier.bronze:
+      case AutoBadgeTier.bronze:
         return AppTheme.warningBrown;
-      case _BadgeTier.silver:
+      case AutoBadgeTier.silver:
         return AppTheme.textSecondary;
-      case _BadgeTier.gold:
+      case AutoBadgeTier.gold:
         return AppTheme.warningAmber;
-      case _BadgeTier.special:
+      case AutoBadgeTier.special:
         return AppTheme.error;
     }
   }
@@ -681,7 +679,7 @@ class _NewBadgeToastState extends State<NewBadgeToast>
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: WD.wood,
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: BorderRadius.circular(13),
                 border: Border.all(
                     color: widget.badge.color.withValues(alpha: 0.5),
                     width: 1.5),
@@ -705,7 +703,7 @@ class _NewBadgeToastState extends State<NewBadgeToast>
                   decoration: BoxDecoration(
                     color:
                     widget.badge.color.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(13),
                     border: Border.all(
                         color: widget.badge.color.withValues(alpha: 0.4)),
                   ),
@@ -725,7 +723,7 @@ class _NewBadgeToastState extends State<NewBadgeToast>
                           decoration: BoxDecoration(
                             color: widget.badge.color
                                 .withValues(alpha: 0.20),
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                           child: EmojiText(
                             '🏅 LENCANA BARU!',

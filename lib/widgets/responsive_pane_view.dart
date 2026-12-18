@@ -16,7 +16,7 @@ class ResponsivePaneView extends StatefulWidget {
     required this.primaryId,
     this.secondaryLabel = 'Chat',
     this.primaryIcon = Icons.quiz_rounded,
-    this.accent = const Color(0xFF2B9AA1),
+    this.accent = const Color(0xFF5034C5),
     this.dark = false,
     this.primaryOnRight = true,
     this.initialPrimary = true,
@@ -61,7 +61,7 @@ class _ResponsivePaneViewState extends State<ResponsivePaneView> {
 
   Widget _tab(String label, IconData icon, bool primary, bool selected) {
     final foreground = selected
-        ? widget.accent
+        ? (widget.dark ? const Color(0xff201d49) : Colors.white)
         : (widget.dark ? Colors.white70 : const Color(0xFF64748B));
     return Expanded(
       child: Semantics(
@@ -77,13 +77,13 @@ class _ResponsivePaneViewState extends State<ResponsivePaneView> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             foregroundColor: foreground,
             backgroundColor: selected
-                ? widget.accent.withValues(alpha: 0.12)
+                ? (widget.dark ? const Color(0xffffd452) : const Color(0xff5034c5))
                 : Colors.transparent,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-          icon: AppIcon(icon, size: 19),
+          icon: Icon(icon, size: 19,color:foreground),
           label: EmojiText(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ),

@@ -28,12 +28,15 @@ class GameFeatureService {
   }) async {
     if (userId.isEmpty) return;
     try {
-      await _sb.rpc('log_room_visit', params: {
-        'p_room_code': roomCode,
-        'p_user_id': userId,
-        'p_player_name': playerName,
-        'p_role': role,
-      });
+      await _sb.rpc(
+        'log_room_visit',
+        params: {
+          'p_room_code': roomCode,
+          'p_user_id': userId,
+          'p_player_name': playerName,
+          'p_role': role,
+        },
+      );
     } catch (e) {
       debugPrint('[GameFeatureService] logRoomVisit gagal: $e');
     }
@@ -46,12 +49,15 @@ class GameFeatureService {
     String userId = '',
   }) async {
     try {
-      await _sb.rpc('set_presence_status', params: {
-        'p_room_code': roomCode,
-        'p_user_id': userId.isNotEmpty ? userId : null,
-        'p_player_name': userId.isEmpty ? playerName : null,
-        'p_status': status,
-      });
+      await _sb.rpc(
+        'set_presence_status',
+        params: {
+          'p_room_code': roomCode,
+          'p_user_id': userId.isNotEmpty ? userId : null,
+          'p_player_name': userId.isEmpty ? playerName : null,
+          'p_status': status,
+        },
+      );
     } catch (e) {
       debugPrint('[GameFeatureService] setPresenceStatus gagal: $e');
     }
@@ -64,11 +70,14 @@ class GameFeatureService {
   }) async {
     if (userId.isEmpty) return;
     try {
-      await _sb.rpc('grant_default_powerups', params: {
-        'p_room_code': roomCode,
-        'p_user_id': userId,
-        'p_player_name': playerName,
-      });
+      await _sb.rpc(
+        'grant_default_powerups',
+        params: {
+          'p_room_code': roomCode,
+          'p_user_id': userId,
+          'p_player_name': playerName,
+        },
+      );
     } catch (e) {
       debugPrint('[GameFeatureService] grantDefaultPowerups gagal: $e');
     }
@@ -81,11 +90,14 @@ class GameFeatureService {
   }) async {
     if (userId.isEmpty) return false;
     try {
-      final result = await _sb.rpc('use_powerup', params: {
-        'p_room_code': roomCode,
-        'p_user_id': userId,
-        'p_powerup_key': powerupKey,
-      });
+      final result = await _sb.rpc(
+        'use_powerup',
+        params: {
+          'p_room_code': roomCode,
+          'p_user_id': userId,
+          'p_powerup_key': powerupKey,
+        },
+      );
       return result == true;
     } catch (e) {
       debugPrint('[GameFeatureService] usePowerup gagal: $e');
@@ -108,58 +120,70 @@ class GameFeatureService {
       return List<Map<String, dynamic>>.from(rows as List);
     } catch (e) {
       debugPrint('[GameFeatureService] loadPowerups gagal: $e');
-      return const [];
+      rethrow;
     }
   }
 
-  static Future<void> requestRematch({
+  static Future<bool> requestRematch({
     required String roomCode,
     required String userId,
     required String playerName,
   }) async {
-    if (userId.isEmpty) return;
+    if (userId.isEmpty) return false;
     try {
-      await _sb.rpc('request_rematch', params: {
-        'p_room_code': roomCode,
-        'p_user_id': userId,
-        'p_player_name': playerName,
-      });
+      await _sb.rpc(
+        'request_rematch',
+        params: {
+          'p_room_code': roomCode,
+          'p_user_id': userId,
+          'p_player_name': playerName,
+        },
+      );
+      return true;
     } catch (e) {
       debugPrint('[GameFeatureService] requestRematch gagal: $e');
+      return false;
     }
   }
 
-  static Future<void> startRematch({
+  static Future<bool> startRematch({
     required String roomCode,
     required String hostId,
   }) async {
-    if (hostId.isEmpty) return;
+    if (hostId.isEmpty) return false;
     try {
-      await _sb.rpc('start_rematch', params: {
-        'p_room_code': roomCode,
-        'p_host_id': hostId,
-      });
+      await _sb.rpc(
+        'start_rematch',
+        params: {'p_room_code': roomCode, 'p_host_id': hostId},
+      );
+      return true;
     } catch (e) {
       debugPrint('[GameFeatureService] startRematch gagal: $e');
+      return false;
     }
   }
 
-  static Future<void> toggleMessageReaction({
+  static Future<bool> toggleMessageReaction({
     required int messageId,
     required String userId,
     required String playerName,
     required String emoji,
   }) async {
-    if (userId.isEmpty) return;
+    if (userId.isEmpty) return false;
     try {
-      await _sb.rpc('toggle_message_reaction', params: {
-        'p_message_id': messageId,
-        'p_user_id': userId,
-        'p_player_name': playerName,
-        'p_emoji': emoji,
-      });
+      await _sb.rpc(
+        'toggle_message_reaction',
+        params: {
+          'p_message_id': messageId,
+          'p_user_id': userId,
+          'p_player_name': playerName,
+          'p_emoji': emoji,
+        },
+      );
+      return true;
     } catch (e) {
       debugPrint('[GameFeatureService] toggleMessageReaction gagal: $e');
+      return false;
     }
   }
 
@@ -173,14 +197,17 @@ class GameFeatureService {
   }) async {
     if (userId.isEmpty) return;
     try {
-      final awarded = await _sb.rpc('award_moment_badge', params: {
-        'p_user_id': userId,
-        'p_player_name': playerName,
-        'p_room_code': roomCode,
-        'p_badge_key': badgeKey,
-        'p_badge_label': badgeLabel,
-        'p_payload': payload,
-      });
+      final awarded = await _sb.rpc(
+        'award_moment_badge',
+        params: {
+          'p_user_id': userId,
+          'p_player_name': playerName,
+          'p_room_code': roomCode,
+          'p_badge_key': badgeKey,
+          'p_badge_label': badgeLabel,
+          'p_payload': payload,
+        },
+      );
 
       if (awarded == true) {
         await postBotCommentary(
@@ -200,11 +227,10 @@ class GameFeatureService {
     String kind = 'commentary',
   }) async {
     try {
-      await _sb.rpc('post_bot_commentary', params: {
-        'p_room_code': roomCode,
-        'p_text': text,
-        'p_kind': kind,
-      });
+      await _sb.rpc(
+        'post_bot_commentary',
+        params: {'p_room_code': roomCode, 'p_text': text, 'p_kind': kind},
+      );
     } catch (e) {
       debugPrint('[GameFeatureService] postBotCommentary gagal: $e');
     }
@@ -221,20 +247,24 @@ class GameFeatureService {
   static String commentaryFromResultPayload(String rawPayload) {
     try {
       final map = Map<String, dynamic>.from(jsonDecode(rawPayload) as Map);
-      final correct = List<String>.from(map['correct_players'] as List? ?? const []);
-      final wrong = List<String>.from(map['wrong_players'] as List? ?? const []);
+      final correct = List<String>.from(
+        map['correct_players'] as List? ?? const [],
+      );
+      final wrong = List<String>.from(
+        map['wrong_players'] as List? ?? const [],
+      );
       final correctKey = map['correct_key']?.toString() ?? '?';
 
       if (correct.isEmpty) {
-        return 'Ronde ini bengis: belum ada yang menaklukkan jawaban $correctKey.';
+        return 'Belum ada yang menjawab benar. Kuncinya $correctKey.';
       }
       if (correct.length == 1) {
-        return '${correct.first} jadi satu-satunya yang benar. Sunyi, tapi tajam.';
+        return 'Hanya ${correct.first} yang menjawab benar!';
       }
       if (wrong.isEmpty) {
-        return 'Perfect round! Semua pemain menjawab benar.';
+        return 'Semua jawaban yang masuk tepat!';
       }
-      return '${correct.length} pemain menjawab benar. ${correct.first} ikut membuka jalan.';
+      return '${correct.length} dari ${correct.length + wrong.length} jawaban benar.';
     } catch (_) {
       return 'Ronde selesai. Papan skor mulai bergerak.';
     }

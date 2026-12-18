@@ -8,7 +8,6 @@
 //   TournamentSetupSheet.show(context, ...)
 // ═══════════════════════════════════════════════════════════════
 
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:guessinchat/app_theme.dart';
@@ -678,7 +677,7 @@ class _SheetHeader extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
                 color: glowColor.withValues(alpha: 0.40),
@@ -932,7 +931,7 @@ class _DifficultyTileState extends State<_DifficultyTile>
             )
                 : null,
             color: widget.selected ? null : widget.bgColor,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: widget.selected
                   ? widget.darkColor.withValues(alpha: 0.60)
@@ -1121,7 +1120,7 @@ class _NumberPresetTileState extends State<_NumberPresetTile>
             )
                 : null,
             color: widget.selected ? null : AppTheme.surface,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: widget.selected
                   ? AppTheme.warningBrown.withValues(alpha: 0.55)
@@ -1204,7 +1203,7 @@ class _CustomInput extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppTheme.primary.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: AppTheme.primary.withValues(alpha: 0.30),
           width: 1.5,
@@ -1294,7 +1293,7 @@ class _TournamentSummary extends StatelessWidget {
           AppTheme.warningAmber.withValues(alpha: 0.07),
           AppTheme.warning.withValues(alpha: 0.03),
         ]),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: AppTheme.warningAmber.withValues(alpha: 0.22),
           width: 1.5,

@@ -22,13 +22,13 @@ import 'basic_quiz_sheet.dart';
 import '../shared/host_controls.dart';
 import '../shared/player_profile_sheet.dart';
 import '../shared/quiz_controller.dart';
-import '../shared/game_feature_service.dart';
+
 import '../shared/quiz_setup_sheets.dart';
 import '../shared/room_panel.dart';
 import 'basic_screen_builders.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
-import 'package:guessinchat/screens/main/main_shell.dart';
+
 import 'package:guessinchat/widgets/game_art.dart';
 
 const double _kDesktopBreakpoint = 960.0;
@@ -40,6 +40,8 @@ class BasicChatScreen extends StatefulWidget {
   final UserProfile? userProfile;
   final String roomIcon;
   final String roomColor;
+  final bool spectator;
+  final String? hostId;
 
   const BasicChatScreen({
     super.key,
@@ -47,6 +49,8 @@ class BasicChatScreen extends StatefulWidget {
     required this.roomCode,
     required this.roomName,
     this.userProfile,
+    this.spectator = false,
+    this.hostId,
     this.roomIcon = '🎮',
     this.roomColor = '#2B9AA1',
   });
@@ -85,10 +89,19 @@ class BasicChatScreenState extends State<BasicChatScreen>
   final Set<String> _knownPlayers = {};
 
   // ── Getters ──────────────────────────────────────────────
+  final chatJoinedAt = DateTime.now().toUtc();
   String get hostName => _hostName;
-  bool get isHost => _hostId.isNotEmpty
-      ? _hostId == _currentUserId
-      : _hostName == widget.userName; // fallback untuk room lama tanpa host_id
+  @override
+  bool get isHost => _hostId.isNotEmpty && _hostId == _currentUserId;
+  @override
+  bool get spectator => widget.spectator;
+  @override
+  Future<void> onJoinedRoom() async {
+    if (!spectator) await _incrementTotalGames();
+  }
+
+  @override
+  Future<void> onRemovedFromRoom() => leaveRoomAndGoHome();
   bool get nonHostBotLoading => _nonHostBotLoading;
   Stream<List<Map<String, dynamic>>> get messagesStream => _messagesStream;
   ScrollController get scrollController => _scrollController;
@@ -159,22 +172,13 @@ class BasicChatScreenState extends State<BasicChatScreen>
         .from('messages')
         .stream(primaryKey: ['id'])
         .eq('room_code', widget.roomCode)
-        .order('created_at', ascending: true);
+        .order('created_at', ascending: false)
+        .limit(200)
+        .map((rows) => rows.reversed.toList());
 
+    _hostId = widget.hostId ?? '';
     initQuiz();
-    GameFeatureService.logRoomVisit(
-      roomCode: widget.roomCode,
-      userId: _currentUserId,
-      playerName: widget.userName,
-      role: 'player',
-    );
-    GameFeatureService.grantDefaultPowerups(
-      roomCode: widget.roomCode,
-      userId: _currentUserId,
-      playerName: widget.userName,
-    );
     _loadHostName();
-    _incrementTotalGames();
     _subscribeRoomHost();
     _loadPlayerProfiles();
   }
@@ -225,7 +229,6 @@ class BasicChatScreenState extends State<BasicChatScreen>
     });
   }
 
-
   /// Keluar dari room dengan membersihkan presence terlebih dahulu.
   /// Dipanggil oleh tombol back custom dan PopScope.
   Future<void> leaveRoomAndGoHome() async {
@@ -239,13 +242,14 @@ class BasicChatScreenState extends State<BasicChatScreen>
     }
     if (!mounted) return;
 
-    Navigator.pushReplacement(
-      context,
-      PageRouteBuilder(
-        pageBuilder: (_, __, ___) => const MainShell(),
-        transitionDuration: Duration.zero,
-      ),
-    );
+    // Return to the same lobby and preserve the active filters.
+    final route = ModalRoute.of(context);
+    if (route != null) {
+      Navigator.of(
+        context,
+      ).popUntil((current) => current == route || current.isFirst);
+    }
+    if (mounted && route?.isFirst == false) Navigator.of(context).pop();
   }
 
   // ── Host ─────────────────────────────────────────────────
@@ -271,22 +275,22 @@ class BasicChatScreenState extends State<BasicChatScreen>
     _roomChannel = _sb
         .channel('basic_room_${widget.roomCode}')
         .onPostgresChanges(
-      event: PostgresChangeEvent.update,
-      schema: 'public',
-      table: 'rooms',
-      filter: PostgresChangeFilter(
-        type: PostgresChangeFilterType.eq,
-        column: 'code',
-        value: widget.roomCode,
-      ),
-      callback: (_) => _loadHostName(),
-    )
+          event: PostgresChangeEvent.update,
+          schema: 'public',
+          table: 'rooms',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'code',
+            value: widget.roomCode,
+          ),
+          callback: (_) => _loadHostName(),
+        )
         .subscribe();
   }
 
   // ── Quiz request message handler ─────────────────────────
   void _handleQuizRequestMessage(String text, String msgId) {
-    if (!isHost) return;
+    if (!mounted || !isHost) return;
     if (_lastShownRequestMsgId == msgId) return;
     _lastShownRequestMsgId = msgId;
     try {
@@ -306,7 +310,10 @@ class BasicChatScreenState extends State<BasicChatScreen>
         builder: (ctx) => Dialog(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 24,
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: PaperPanel(
@@ -314,32 +321,43 @@ class BasicChatScreenState extends State<BasicChatScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Request dari $requester',
-                      textAlign: TextAlign.center,
-                      style: WD.heading(size: 24)),
+                  Text(
+                    'Request dari $requester',
+                    textAlign: TextAlign.center,
+                    style: WD.heading(size: 24),
+                  ),
                   const SizedBox(height: 4),
-                  Text('Pemain ini ingin mulai kuis:',
-                      style: WD.typed(size: 12.5, color: WD.textMuted)),
+                  Text(
+                    'Pemain ini ingin mulai kuis:',
+                    style: WD.typed(size: 12.5, color: WD.textMuted),
+                  ),
                   const SizedBox(height: 10),
                   const DottedDivider(),
                   const SizedBox(height: 12),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 11),
+                      horizontal: 14,
+                      vertical: 11,
+                    ),
                     decoration: BoxDecoration(
                       color: WD.paperLight,
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(13),
                       border: Border.all(color: WD.edge, width: 1.2),
                     ),
                     child: Row(
                       children: [
-                        const AppIcon(Icons.folder_open_rounded,
-                            size: 20, color: WD.ink),
+                        const AppIcon(
+                          Icons.folder_open_rounded,
+                          size: 20,
+                          color: WD.ink,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text('$catLabel · $diffLabel',
-                              style: WD.typed(size: 13.5)),
+                          child: Text(
+                            '$catLabel · $diffLabel',
+                            style: WD.typed(size: 13.5),
+                          ),
                         ),
                       ],
                     ),
@@ -430,20 +448,6 @@ class BasicChatScreenState extends State<BasicChatScreen>
     if (_gamesCountedThisSession) return;
     _gamesCountedThisSession = true;
     try {
-      await _sb
-          .from('profiles')
-          .upsert(
-        {
-          'id': _currentUserId,
-          'display_name':
-          widget.userProfile?.displayName ?? widget.userName,
-          'avatar_emoji': widget.userProfile?.avatarEmoji ?? '😎',
-          'avatar_color': widget.userProfile?.avatarColor ?? '#2B9AA1',
-        },
-        onConflict: 'id',
-        ignoreDuplicates: true,
-      );
-
       await _sb.rpc(
         'increment_total_games',
         params: {'p_user_id': _currentUserId},
@@ -474,16 +478,20 @@ class BasicChatScreenState extends State<BasicChatScreen>
         _showQuizSettingsDialog();
       }
     } catch (e) {
-      debugPrint('Gagal kirim: $e');
+      if (!mounted) return;
+      if (_messageController.text.isEmpty) _messageController.text = text;
+      _showSnack('Pesan gagal dikirim. Periksa koneksi dan coba lagi.');
     }
   }
 
+  bool _initialScroll = true;
   void _scrollToBottom({bool force = false}) {
     Future.delayed(const Duration(milliseconds: 300), () {
       if (!_scrollController.hasClients) return;
       final pos = _scrollController.position;
       final nearBottom = pos.maxScrollExtent - pos.pixels <= 150;
-      if (force || nearBottom) {
+      if (_initialScroll || force || nearBottom) {
+        _initialScroll = false;
         _scrollController.animateTo(
           pos.maxScrollExtent,
           duration: const Duration(milliseconds: 300),
@@ -496,11 +504,14 @@ class BasicChatScreenState extends State<BasicChatScreen>
   void _showSnack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: EmojiText(msg, style: WD.typed(size: 13, color: WD.paperLight)),
+        content: EmojiText(
+          msg,
+          style: WD.typed(size: 13, color: WD.paperLight),
+        ),
         behavior: SnackBarBehavior.floating,
         backgroundColor: WD.wood,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(13),
           side: const BorderSide(color: WD.edge, width: 1.2),
         ),
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -549,6 +560,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
 
   // ── Quiz settings dialog ──────────────────────────────────
   void _showQuizSettingsDialog() {
+    if (spectator || !presenceConfirmed) return;
     if (!isHost) {
       _showNonHostRequestSheet();
       return;
@@ -559,7 +571,8 @@ class BasicChatScreenState extends State<BasicChatScreen>
   // ── Non-host request sheet (memakai QuizSheet responsif) ──
   void _showNonHostRequestSheet() {
     String sc = selectedCategory, slc = selectedCategoryLabel;
-    String sd = selectedDifficulty, sld = selectedDifficultyLabel,
+    String sd = selectedDifficulty,
+        sld = selectedDifficultyLabel,
         sdk = selectedDifficultyKey;
 
     showModalBottomSheet(
@@ -573,9 +586,15 @@ class BasicChatScreenState extends State<BasicChatScreen>
           subtitle: 'Host akan menyetujui permintaanmu',
           selectedCat: sc,
           selectedDiff: sdk,
-          onCatChanged: (k, l) => setM(() { sc = k; slc = l; }),
-          onDiffChanged: (k, l, lk) =>
-              setM(() { sd = k; sld = l; sdk = lk; }),
+          onCatChanged: (k, l) => setM(() {
+            sc = k;
+            slc = l;
+          }),
+          onDiffChanged: (k, l, lk) => setM(() {
+            sd = k;
+            sld = l;
+            sdk = lk;
+          }),
           btnLabel: '📨 Kirim ke Host',
           btnColor: AppTheme.sky,
           onConfirm: () async {
@@ -585,14 +604,8 @@ class BasicChatScreenState extends State<BasicChatScreen>
                 'room_code': widget.roomCode,
                 'sender': 'Bot Kuis (AI)',
                 'sender_id': 'bot',
-                'text': '🎯REQUEST:${jsonEncode({
-                  'requester': widget.userName,
-                  'category': sc,
-                  'category_label': slc,
-                  'difficulty': sd,
-                  'difficulty_label': sld,
-                  'difficulty_key': sdk,
-                })}',
+                'text':
+                    '🎯REQUEST:${jsonEncode({'requester': widget.userName, 'category': sc, 'category_label': slc, 'difficulty': sd, 'difficulty_label': sld, 'difficulty_key': sdk})}',
                 'is_bot': true,
               });
               _showSnack('✅ Request terkirim ke host!');
@@ -617,21 +630,21 @@ class BasicChatScreenState extends State<BasicChatScreen>
       initialDifficultyKey: selectedDifficultyKey,
       onConfirm:
           ({
-        required String category,
-        required String categoryLabel,
-        required String difficulty,
-        required String difficultyLabel,
-        required String difficultyKey,
-      }) {
-        setState(() {
-          selectedCategory = category;
-          selectedCategoryLabel = categoryLabel;
-          selectedDifficulty = difficulty;
-          selectedDifficultyLabel = difficultyLabel;
-          selectedDifficultyKey = difficultyKey;
-        });
-        getQuizQuestion();
-      },
+            required String category,
+            required String categoryLabel,
+            required String difficulty,
+            required String difficultyLabel,
+            required String difficultyKey,
+          }) {
+            setState(() {
+              selectedCategory = category;
+              selectedCategoryLabel = categoryLabel;
+              selectedDifficulty = difficulty;
+              selectedDifficultyLabel = difficultyLabel;
+              selectedDifficultyKey = difficultyKey;
+            });
+            getQuizQuestion();
+          },
     );
   }
 
@@ -707,111 +720,134 @@ class BasicChatScreenState extends State<BasicChatScreen>
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
-        child: LayoutBuilder(builder: (context, constraints) {
-          final desktop = constraints.maxWidth >= _kDesktopBreakpoint;
-          final chat = Column(children: [
-            if (MediaQuery.viewInsetsOf(context).bottom == 0)
-              buildQuizHintBanner(quizOpen),
-            Expanded(
-              child: Stack(children: [
-                buildMessageList(),
-                if (isLoadingBot || nonHostBotLoading)
-                  Positioned(top: 0, left: 0, right: 0, child: buildBotBanner()),
-              ]),
-            ),
-          ]);
-          final arena = Scaffold(
-            backgroundColor: AppTheme.background,
-            appBar: buildAppBar(),
-            body: SafeArea(
-              top: false,
-              bottom: false,
-              child: Column(children: [
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final desktop = constraints.maxWidth >= _kDesktopBreakpoint;
+            final chat = Column(
+              children: [
+                if (spectator)
+                  const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: Text('Mode penonton · Kamu bisa ikut mengobrol.'),
+                  )
+                else if (MediaQuery.viewInsetsOf(context).bottom == 0)
+                  buildQuizHintBanner(quizOpen),
                 Expanded(
-                  child: activeQuiz == null
-                      ? chat
-                      : ResponsivePaneView(
-                    primaryId: activeQuiz!['id'] ?? 'quiz',
-                    primaryLabel: 'Soal',
-                    accent: accent,
-                    primary: Material(
-                      color: Colors.transparent,
-                      child: SlideTransition(
-                        position: panelSlide,
-                        child: buildQuizPanel(),
+                  child: Stack(
+                    children: [
+                      buildMessageList(),
+                      if (isLoadingBot || nonHostBotLoading)
+                        Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          child: buildBotBanner(),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+            final arena = Scaffold(
+              backgroundColor: AppTheme.background,
+              appBar: buildAppBar(),
+              body: SafeArea(
+                top: false,
+                bottom: false,
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: activeQuiz == null
+                          ? chat
+                          : ResponsivePaneView(
+                              primaryId: activeQuiz!['id'] ?? 'quiz',
+                              primaryLabel: 'Soal',
+                              accent: accent,
+                              primary: Material(
+                                color: Colors.transparent,
+                                child: SlideTransition(
+                                  position: panelSlide,
+                                  child: buildQuizPanel(),
+                                ),
+                              ),
+                              secondary: chat,
+                            ),
+                    ),
+                    ChatInputBar(
+                      maxContentWidth: 760,
+                      controller: _messageController,
+                      quizOpen: quizOpen && !spectator,
+                      isBotProcessing: isBotProcessing || !presenceConfirmed,
+                      onSend: sendMessage,
+                      onQuizTap: _showQuizSettingsDialog,
+                      showQuizButton: !spectator,
+                      accentColor: accent,
+                    ),
+                  ],
+                ),
+              ),
+            );
+            final content = Material(
+              type: MaterialType.transparency,
+              child: Stack(
+                children: [
+                  arena,
+                  QuizEffectsOverlay(event: quizEffectEvent),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: PlayerJoinBanner(
+                      name: joinBannerName ?? '',
+                      visible: joinBannerVisible,
+                      isReturn: joinBannerIsReturn,
+                    ),
+                  ),
+                ],
+              ),
+            );
+            if (!desktop) return content;
+            return Scaffold(
+              resizeToAvoidBottomInset: false,
+              backgroundColor: WD.wood,
+              body: WoodBackground(
+                child: SafeArea(
+                  child: Center(
+                    child: Container(
+                      constraints: const BoxConstraints(
+                        maxWidth: 1040,
+                        maxHeight: 820,
+                      ),
+                      margin: EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: constraints.maxHeight >= 600 ? 24 : 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: WD.paper,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: WD.edge, width: 1.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.5),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(17),
+                        child: content,
                       ),
                     ),
-                    secondary: chat,
-                  ),
-                ),
-                ChatInputBar(
-                  maxContentWidth: 760,
-                  controller: _messageController,
-                  quizOpen: quizOpen,
-                  isBotProcessing: isBotProcessing,
-                  onSend: sendMessage,
-                  onQuizTap: _showQuizSettingsDialog,
-                  showQuizButton: true,
-                  accentColor: accent,
-                ),
-              ]),
-            ),
-          );
-          final content = Material(
-            type: MaterialType.transparency,
-            child: Stack(children: [
-              arena,
-              QuizEffectsOverlay(event: quizEffectEvent),
-              Positioned(
-                top: 0, left: 0, right: 0,
-                child: PlayerJoinBanner(
-                  name: joinBannerName ?? '',
-                  visible: joinBannerVisible,
-                  isReturn: joinBannerIsReturn,
-                ),
-              ),
-            ]),
-          );
-          if (!desktop) return content;
-          return Scaffold(
-            resizeToAvoidBottomInset: false,
-            backgroundColor: WD.wood,
-            body: WoodBackground(
-              child: SafeArea(
-                child: Center(
-                  child: Container(
-                    constraints:
-                    const BoxConstraints(maxWidth: 1040, maxHeight: 820),
-                    margin: EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: constraints.maxHeight >= 600 ? 24 : 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: WD.paper,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: WD.edge, width: 1.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          blurRadius: 24,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: content,
-                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        }),
+            );
+          },
+        ),
       ),
     );
   }
-
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -821,14 +857,10 @@ class BasicChatScreenState extends State<BasicChatScreen>
 class _GradientButton extends StatefulWidget {
   final String label;
   final VoidCallback onTap;
-  final Color? color;
-  final Color? darkColor;
 
   const _GradientButton({
     required this.label,
     required this.onTap,
-    this.color,
-    this.darkColor,
   });
 
   @override
@@ -840,14 +872,13 @@ class _GradientButtonState extends State<_GradientButton> {
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.color ?? AppTheme.primary;
+    const c = AppTheme.primary;
     final dark =
-        widget.darkColor ??
-            HSLColor.fromColor(c)
-                .withLightness(
+        HSLColor.fromColor(c)
+            .withLightness(
               (HSLColor.fromColor(c).lightness - 0.18).clamp(0.0, 1.0),
             )
-                .toColor();
+            .toColor();
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
@@ -869,17 +900,17 @@ class _GradientButtonState extends State<_GradientButton> {
           boxShadow: _pressed
               ? []
               : [
-            BoxShadow(
-              color: dark.withValues(alpha: 0.50),
-              blurRadius: 0,
-              offset: const Offset(0, 3),
-            ),
-            BoxShadow(
-              color: c.withValues(alpha: 0.22),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
+                  BoxShadow(
+                    color: dark.withValues(alpha: 0.50),
+                    blurRadius: 0,
+                    offset: const Offset(0, 3),
+                  ),
+                  BoxShadow(
+                    color: c.withValues(alpha: 0.22),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
         ),
         child: Stack(
           children: [
@@ -919,46 +950,4 @@ class _GradientButtonState extends State<_GradientButton> {
       ),
     );
   }
-}
-
-// ─────────────────────────────────────────────────────────────
-// DESKTOP BACKGROUND PAINTER
-// ─────────────────────────────────────────────────────────────
-class _DesktopBgPainter extends CustomPainter {
-  final Color accent;
-  _DesktopBgPainter(this.accent);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // 1. Bola-bola dekoratif glow
-    final glowPaint = Paint()..color = accent.withValues(alpha: 0.04);
-    canvas.drawCircle(
-      Offset(size.width * 0.15, size.height * 0.2),
-      300,
-      glowPaint,
-    );
-    canvas.drawCircle(
-      Offset(size.width * 0.85, size.height * 0.8),
-      400,
-      glowPaint,
-    );
-    canvas.drawCircle(
-      Offset(size.width * 0.9, size.height * 0.1),
-      150,
-      glowPaint,
-    );
-
-    // 2. Pola titik-titik (dot-grid) halus
-    final dotPaint = Paint()..color = accent.withValues(alpha: 0.08);
-    const double spacing = 32.0;
-    for (double x = 0; x < size.width; x += spacing) {
-      for (double y = 0; y < size.height; y += spacing) {
-        canvas.drawCircle(Offset(x, y), 1.5, dotPaint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DesktopBgPainter oldDelegate) =>
-      oldDelegate.accent != accent;
 }

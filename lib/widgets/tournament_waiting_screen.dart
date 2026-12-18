@@ -22,7 +22,6 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:guessinchat/app_theme.dart';
 import '../services/presence_status.dart';
@@ -190,7 +189,7 @@ class _TournamentWaitingScreenState extends State<TournamentWaitingScreen>
             Positioned.fill(
               child: AnimatedBuilder(
                 animation: _fireCtrl,
-                builder: (_, __) => CustomPaint(
+                builder: (_, _) => CustomPaint(
                   painter: _FireBgPainter(_fireCtrl.value),
                 ),
               ),
@@ -569,7 +568,7 @@ class _PlayersPane extends StatelessWidget {
             // Badge siap X/Y
             AnimatedBuilder(
               animation: pulseAnim,
-              builder: (_, __) => Container(
+              builder: (_, _) => Container(
                 padding:
                 const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
@@ -1570,9 +1569,4 @@ class _SheetLabel extends StatelessWidget {
       style: const TextStyle(
           fontSize: 10, fontWeight: FontWeight.w800,
           color: Color(0x61F3EEDF), letterSpacing: 1.2));
-}
-
-Color _darken(Color c, [double a = 0.15]) {
-  final h = HSLColor.fromColor(c);
-  return h.withLightness((h.lightness - a).clamp(0.0, 1.0)).toColor();
 }

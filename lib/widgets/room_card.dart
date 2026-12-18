@@ -1,3 +1,4 @@
+import '../services/arena_rules.dart';
 // lib/widgets/room_card.dart
 // RoomCard v13 — Quiz Arena Card Polish
 //
@@ -784,7 +785,7 @@ class _TournamentProgressBar extends StatelessWidget {
             tween: Tween(begin: 0.0, end: frac.clamp(0.0, 1.0)),
             duration: const Duration(milliseconds: 800),
             curve: Curves.easeOutCubic,
-            builder: (_, v, __) => FractionallySizedBox(
+            builder: (_, v, _) => FractionallySizedBox(
               widthFactor: v,
               child: Container(
                 height: 5,
@@ -827,11 +828,9 @@ class _TournamentProgressBar extends StatelessWidget {
 class _LivePresence extends StatelessWidget {
   final String roomCode;
   final Color accent;
-  final bool dark;
   const _LivePresence({
     required this.roomCode,
     required this.accent,
-    this.dark = false,
   });
 
   @override
@@ -845,18 +844,14 @@ class _LivePresence extends StatelessWidget {
       final cutoff = DateTime.now().subtract(const Duration(seconds: 45));
       final count = (snap.data ?? []).where((r) {
         final lastSeen = DateTime.tryParse(r['last_seen'] as String? ?? '');
-        return lastSeen != null && lastSeen.isAfter(cutoff);
+        return isParticipant(r) && lastSeen != null && lastSeen.isAfter(cutoff);
       }).length;
       final online = count > 0;
 
       final dotColor = online
           ? const Color(0xFF10B981)
-          : (dark
-          ? Colors.white.withValues(alpha: 0.20)
-          : Colors.black.withValues(alpha: 0.18));
-      final textColor = dark
-          ? Colors.white.withValues(alpha: 0.50)
-          : Colors.black.withValues(alpha: 0.35);
+          : Colors.black.withValues(alpha: 0.18);
+      final textColor = Colors.black.withValues(alpha: 0.35);
 
       return Row(
         mainAxisSize: MainAxisSize.min,
@@ -995,7 +990,7 @@ class _PulseDotState extends State<_PulseDot>
         children: [
           AnimatedBuilder(
             animation: _c,
-            builder: (_, __) => Container(
+            builder: (_, _) => Container(
               width: 5 + _ring.value * 8,
               height: 5 + _ring.value * 8,
               decoration: BoxDecoration(
