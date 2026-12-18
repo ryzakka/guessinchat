@@ -782,52 +782,44 @@ class _CreateRoomSheetState extends State<CreateRoomSheet>
       );
     }
 
-    // MOBILE: Vertical Layout
+    // Keep the whole form reachable above the keyboard on short screens.
     return SlideTransition(
       position: _slideAnim,
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          _DetailHeader(
-            icon: _selIcon,
-            accent: _accent,
-            isTournament: isTournament,
-            isDesktop: false,
-            onBack: _backToTypeSelect,
-          ),
-          Flexible(
-            child: Stack(
+          Expanded(
+            child: ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: [
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: AnimatedBuilder(
-                      animation: _dotAnim,
-                      builder: (_, __) => CustomPaint(
-                        painter: _ConfettiPainter(_dotAnim.value),
-                      ),
-                    ),
-                  ),
+                _DetailHeader(
+                  icon: _selIcon,
+                  accent: _accent,
+                  isTournament: isTournament,
+                  isDesktop: false,
+                  onBack: _backToTypeSelect,
                 ),
-                ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                  physics: const BouncingScrollPhysics(),
-                  children: [
-                    _PreviewCard(
-                      name: _nameCtrl.text.isEmpty
-                          ? 'Nama arena…'
-                          : _nameCtrl.text,
-                      icon: _selIcon,
-                      accent: _accent,
-                      darkAccent: _darkAccent,
-                      hasPassword: _usePassword,
-                      category: _selCat,
-                      isTournament: isTournament,
-                      roomMood: _roomMood,
-                      roomMode: _roomMode,
-                    ),
-                    const SizedBox(height: 24),
-                    ...formFields,
-                  ],
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _PreviewCard(
+                        name: _nameCtrl.text.isEmpty
+                            ? 'Nama arena…'
+                            : _nameCtrl.text,
+                        icon: _selIcon,
+                        accent: _accent,
+                        darkAccent: _darkAccent,
+                        hasPassword: _usePassword,
+                        category: _selCat,
+                        isTournament: isTournament,
+                        roomMood: _roomMood,
+                        roomMode: _roomMode,
+                      ),
+                      const SizedBox(height: 24),
+                      ...formFields,
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -1673,7 +1665,10 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 7),
-    child: Row(
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      runSpacing: 4,
       children: [
         Text(
           text.toUpperCase(),
@@ -1683,7 +1678,7 @@ class _SectionLabel extends StatelessWidget {
             weight: FontWeight.w700,
           ).copyWith(letterSpacing: 1.2),
         ),
-        if (trailing != null) ...[const Spacer(), trailing!],
+        if (trailing != null) trailing!,
       ],
     ),
   );

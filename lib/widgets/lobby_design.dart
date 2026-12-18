@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../screens/practice.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
 import '../models/room.dart';
 import '../models/user_profile.dart';
@@ -365,6 +366,11 @@ class HomeLobbyHero extends StatelessWidget {
                   label: 'Buat ruang',
                   icon: Icons.add_rounded,
                   onPressed: onCreate,
+                ),
+                TextButton.icon(
+                  onPressed: () => openPractice(context),
+                  icon: const Icon(Icons.bolt_rounded),
+                  label: Text('Latihan solo', style: WD.heading(size: 18)),
                 ),
                 if (wide)
                   TextButton.icon(

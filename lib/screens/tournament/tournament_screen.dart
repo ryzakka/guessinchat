@@ -1602,6 +1602,7 @@ class _TCSState extends State<TournamentScreen>
       hasAnswered: hasAnswered,
       closed: quiz['status'] == 'closed',
       secondsLeft: secondsLeft,
+      durationSeconds: roundSeconds,
       onAnswer: submitAnswer,
       dark: true,
       accent: _kYellow,

@@ -58,7 +58,8 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
   List<Map<String, dynamic>> quizAnswers = [];
   bool hasAnswered = false;
   String? myChosenKey;
-  int secondsLeft = 30;
+  int get roundSeconds => 30;
+  late int secondsLeft = roundSeconds;
   bool doShake = false;
 
   // ── Streak ───────────────────────────────────────────────
@@ -702,7 +703,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
 
   void _startTimer() {
     _quizTimer?.cancel();
-    setState(() => secondsLeft = 30);
+    setState(() => secondsLeft = roundSeconds);
     _quizTimer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) { t.cancel(); return; }
       setState(() => secondsLeft--);

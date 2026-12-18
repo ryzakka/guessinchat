@@ -24,13 +24,15 @@ class QuizRoundPanel extends StatefulWidget {
     required this.options,
     required this.correctKey,
     required this.secondsLeft,
+    this.durationSeconds,
     required this.hasAnswered,
     required this.closed,
     required this.onAnswer,
     this.selectedKey,
     this.heading = 'Pertanyaan',
     this.details = '',
-    this.dark = false, // dipertahankan untuk kompatibilitas; tema War Diary selalu kertas
+    this.dark =
+        false, // dipertahankan untuk kompatibilitas; tema War Diary selalu kertas
     this.accent = WD.ink,
     this.answers = const [],
     this.extra,
@@ -40,6 +42,7 @@ class QuizRoundPanel extends StatefulWidget {
   final List<String> options;
   final String? selectedKey;
   final int secondsLeft;
+  final int? durationSeconds;
   final bool hasAnswered, closed, dark;
   final Color accent;
   final ValueChanged<String> onAnswer;
@@ -74,15 +77,13 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
     // Bingkai kertas ganda, sama seperti PaperPanel
     return Container(
       decoration: BoxDecoration(
-        color: WD.paper,
-        borderRadius: BorderRadius.circular(6),
+        color: const Color(0xfffffaec),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: WD.edge, width: 1.5),
       ),
       padding: const EdgeInsets.all(5),
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border.all(color: WD.edge.withValues(alpha: 0.55)),
-        ),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
         child: Column(
           children: [
             Padding(
@@ -122,10 +123,8 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: urgent
-                            ? const Color(0xFFF2DDD6)
-                            : WD.paperLight,
-                        borderRadius: BorderRadius.circular(3),
+                        color: urgent ? const Color(0xFFF2DDD6) : WD.paperLight,
+                        borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: urgent ? WD.brickDark : WD.edge,
                           width: urgent ? 2 : 1.2,
@@ -144,10 +143,29 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                 ],
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: DottedDivider(),
-            ),
+            if (widget.durationSeconds case final duration? when duration > 0)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(widget.roundId),
+                  tween: Tween(
+                    end: (widget.secondsLeft / duration).clamp(0.0, 1.0),
+                  ),
+                  duration: const Duration(milliseconds: 300),
+                  builder: (_, value, _) => LinearProgressIndicator(
+                    value: value,
+                    minHeight: 7,
+                    borderRadius: BorderRadius.circular(8),
+                    color: urgent ? WD.brickDark : WD.ink,
+                    backgroundColor: WD.paperDark,
+                  ),
+                ),
+              )
+            else
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: DottedDivider(),
+              ),
             Expanded(
               child: ListView(
                 key: const ValueKey('quiz-content-scroll'),
@@ -156,8 +174,12 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                 children: [
                   Text(
                     widget.question,
-                    style: WD.typed(size: 17, color: WD.text)
-                        .copyWith(height: 1.5),
+                    style: const TextStyle(
+                      fontFamily: "Barlow",
+                      fontWeight: FontWeight.w800,
+                      fontSize: 21,
+                      color: WD.ink,
+                    ).copyWith(height: 1.22),
                   ),
                   const SizedBox(height: 20),
                   for (int index = 0; index < widget.options.length; index++)
@@ -192,7 +214,9 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                             Expanded(
                               child: Text(
                                 widget.closed
-                                    ? 'Kunci jawaban: ${widget.correctKey}'
+                                    ? widget.selectedKey == widget.correctKey
+                                          ? 'Tepat sekali!'
+                                          : 'Jawaban benar: ${widget.correctKey}'
                                     : 'Jawaban ${widget.selectedKey ?? ''} tersimpan. Tunggu pemain lain.',
                                 style: WD.hand(size: 20),
                               ),
@@ -271,7 +295,9 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
         ? const Color(0xFFF2DDD6)
         : dimmed
         ? WD.paperDark.withValues(alpha: 0.55)
-        : WD.paperLight;
+        : chosen
+        ? const Color(0xffffebac)
+        : Colors.white;
     final Color border = correct
         ? WD.sageDark
         : wrong
@@ -289,7 +315,9 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
         ? WD.textMuted
         : WD.ink;
     final highlighted = correct || chosen;
-    final keySize = MediaQuery.textScalerOf(context).scale(32).clamp(32.0, 56.0);
+    final keySize = MediaQuery.textScalerOf(
+      context,
+    ).scale(32).clamp(32.0, 56.0);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -301,7 +329,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
         child: Material(
           color: bg,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(14),
             side: BorderSide(color: border, width: highlighted ? 2 : 1.2),
           ),
           clipBehavior: Clip.antiAlias,
@@ -311,7 +339,10 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 56),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
                 child: Row(
                   children: [
                     Opacity(
@@ -326,8 +357,10 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                     Expanded(
                       child: EmojiText(
                         label,
-                        style: WD.typed(
-                          size: 14,
+                        style: TextStyle(
+                          fontFamily: "Barlow",
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
                           color: dimmed ? WD.textMuted : WD.text,
                         ),
                       ),
@@ -339,7 +372,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                             ? Icons.check_circle_outline_rounded
                             : wrong
                             ? Icons.highlight_off_rounded
-                            : Icons.edit_outlined,
+                            : Icons.lock_outline_rounded,
                         color: chip,
                         size: 24,
                       ),

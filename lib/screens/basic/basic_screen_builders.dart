@@ -540,6 +540,7 @@ extension BasicScreenBuilders on BasicChatScreenState {
       hasAnswered: hasAnswered,
       closed: quiz['status'] == 'closed',
       secondsLeft: secondsLeft,
+      durationSeconds: roundSeconds,
       onAnswer: submitAnswer,
       answers: quizAnswers,
       details:
