@@ -40,23 +40,112 @@ class ChatCrew {
   static CrewMood messageMood(String text) =>
       _laugh.hasMatch(text) ? CrewMood.laugh : CrewMood.sent;
 
+  // Only the room's presence row ID crosses the wire, never the text,
+  // display name, avatar or account ID. Resolve peers from the room roster.
+  static const _typingEvent = 'chat_typing';
+  final typists = ValueNotifier<List<String>>(const []);
+  final _roster = <int, ({String uid, String name})>{};
+  final _expiry = <int, Timer>{};
+  int? _myPresence;
+  Timer? _idle, _throttle;
+
+  void updatePresence(List<Map<String, dynamic>> rows) {
+    if (_disposed) return;
+    _roster.clear();
+    _myPresence = null;
+    for (final row in rows) {
+      final id = row['id'], uid = row['user_id'], name = row['player_name'];
+      if (id is! int ||
+          uid is! String ||
+          uid.isEmpty ||
+          name is! String ||
+          name.trim().isEmpty) {
+        continue;
+      }
+      if (uid == userId) {
+        _myPresence = id;
+      } else {
+        _roster[id] = (uid: uid, name: name);
+      }
+    }
+    if (_expiry.isEmpty) return;
+    for (final id in _expiry.keys.toList()) {
+      if (!_roster.containsKey(id)) _expiry.remove(id)?.cancel();
+    }
+    _showTypists();
+  }
+
+  void _showTypists() {
+    typists.value = List.unmodifiable(
+      _expiry.keys.map((id) => _roster[id]!.name),
+    );
+  }
+
+  void _removeTypist(int id) {
+    final timer = _expiry.remove(id);
+    if (timer == null) return;
+    timer.cancel();
+    _showTypists();
+  }
+
+  void _onTyping(Map<String, dynamic> event) {
+    if (_disposed) return;
+    final data = event['payload'] ?? event;
+    if (data is! Map) return;
+    final id = data['presence_id'], active = data['typing'];
+    if (id is! int || active is! bool || !_roster.containsKey(id)) return;
+    if (!active) {
+      _removeTypist(id);
+      return;
+    }
+    final previous = _expiry[id];
+    previous?.cancel();
+    // A closed tab or a dropped stop signal must not leave a stuck indicator.
+    _expiry[id] = Timer(const Duration(seconds: 3), () => _removeTypist(id));
+    if (previous == null) _showTypists();
+  }
+
+  Future<void> _broadcastTyping(bool active) async {
+    final channel = _channel;
+    final id = _myPresence;
+    // Skip offline events instead of sending stale typing via REST.
+    if (id == null || channel == null || !channel.canPush) return;
+    try {
+      await channel.sendBroadcastMessage(
+        event: _typingEvent,
+        payload: {'presence_id': id, 'typing': active},
+      );
+    } catch (_) {
+      // Typing is best effort and must never block sending the message.
+    }
+  }
+
   void typing(String text) {
     if (_disposed) return;
     if (text.trim().isEmpty) {
       stopTyping();
-    } else if (local.value?.emoji == null) {
+      return;
+    }
+    if (_throttle == null) {
+      unawaited(_broadcastTyping(true));
+      _throttle = Timer(const Duration(seconds: 1), () => _throttle = null);
+    }
+    _idle?.cancel();
+    _idle = Timer(const Duration(milliseconds: 1400), stopTyping);
+    if (local.value?.emoji == null && local.value?.mood != CrewMood.typing) {
       _localTimer?.cancel();
-      if (local.value?.mood != CrewMood.typing) {
-        local.value = ChatCue(CrewMood.typing);
-      }
-      _localTimer = Timer(const Duration(milliseconds: 1400), stopTyping);
+      local.value = ChatCue(CrewMood.typing);
     }
   }
 
   void stopTyping() {
-    if (_disposed || local.value?.mood != CrewMood.typing) return;
-    _localTimer?.cancel();
-    local.value = null;
+    if (_disposed || _idle == null) return;
+    _idle?.cancel();
+    _idle = null;
+    _throttle?.cancel();
+    _throttle = null;
+    unawaited(_broadcastTyping(false));
+    if (local.value?.mood == CrewMood.typing) local.value = null;
   }
 
   void _play(ChatCue cue) {
@@ -87,6 +176,9 @@ class ChatCrew {
         _mine.add(id);
       } else if (_lastId != null && id > _lastId!) {
         latest = row;
+        for (final key in _expiry.keys.toList()) {
+          if (_roster[key]?.uid == row['sender_id']) _removeTypist(key);
+        }
       }
     }
     _lastId = highest;
@@ -105,6 +197,7 @@ class ChatCrew {
   // existing room channel as a hint only. Never broadcast drafts or chat text.
   RealtimeChannel bind(RealtimeChannel channel) {
     _channel = channel;
+    channel.onBroadcast(event: _typingEvent, callback: _onTyping);
     return channel.onBroadcast(
       event: _event,
       callback: (event) {
@@ -178,7 +271,14 @@ class ChatCrew {
   }
 
   void dispose() {
+    if (_idle != null) unawaited(_broadcastTyping(false));
     _disposed = true;
+    _idle?.cancel();
+    _throttle?.cancel();
+    for (final timer in _expiry.values) {
+      timer.cancel();
+    }
+    typists.dispose();
     _localTimer?.cancel();
     _peerTimer?.cancel();
     local.dispose();

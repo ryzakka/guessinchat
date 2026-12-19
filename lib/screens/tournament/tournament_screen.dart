@@ -20,6 +20,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../../widgets/chat_crew.dart';
+import '../../widgets/chat_typing_pane.dart';
 import '../../widgets/galaxy_crew.dart';
 import '../../theme/arcade.dart';
 import '../../theme/arcade_motion.dart';
@@ -661,7 +662,6 @@ class _TCSState extends State<TournamentScreen>
     initQuiz();
     _loadHostThenRoomState();
     _subscribeRoom();
-    _loadProfiles();
     _startPresencePolling();
   }
 
@@ -681,6 +681,7 @@ class _TCSState extends State<TournamentScreen>
   Future<void> _leaveRoomAndGoHome() async {
     if (_isLeavingRoom) return;
     _isLeavingRoom = true;
+    _chatCrew.stopTyping();
 
     try {
       await leaveRoomPresence().timeout(const Duration(seconds: 3));
@@ -787,12 +788,16 @@ class _TCSState extends State<TournamentScreen>
             column: 'room_code',
             value: widget.roomCode,
           ),
-          callback: (_) => _refreshPresence(),
+          callback: (change) => _refreshPresence(
+            membershipChanged: change.eventType != PostgresChangeEvent.update,
+          ),
         )
         .subscribe();
   }
 
-  Future<bool> _refreshPresence() async {
+  bool _retryProfiles = true;
+
+  Future<bool> _refreshPresence({bool membershipChanged = false}) async {
     try {
       final rows = await _sb.rpc(
         'get_online_players',
@@ -801,6 +806,15 @@ class _TCSState extends State<TournamentScreen>
       if (!mounted) return false;
 
       final list = Rows.from(rows as List);
+      final previous = {
+        for (final r in _presenceRows) r['user_id']: r['player_name'],
+      };
+      if (membershipChanged ||
+          _retryProfiles ||
+          previous.length != list.length ||
+          list.any((r) => previous[r['user_id']] != r['player_name'])) {
+        unawaited(_loadProfiles());
+      }
       Map<String, dynamic>? mine;
       for (final r in list) {
         final samePlayer = _userId.isNotEmpty
@@ -1071,11 +1085,14 @@ class _TCSState extends State<TournamentScreen>
   }
 
   Future<void> _loadProfiles() async {
+    _retryProfiles = false;
     try {
       final pres = await _sb
           .from('presence')
-          .select('player_name, user_id')
+          .select('id, player_name, user_id')
           .eq('room_code', widget.roomCode);
+      if (!mounted) return;
+      _chatCrew.updatePresence(pres);
       final id2n = <String, String>{};
       for (final r in (pres as List)) {
         final uid = r['user_id'] as String?;
@@ -1101,6 +1118,7 @@ class _TCSState extends State<TournamentScreen>
       }
       if (mounted) setState(() => _cache.addAll(map));
     } catch (e) {
+      _retryProfiles = true;
       debugPrint('loadProfiles: $e');
     }
   }
@@ -2097,7 +2115,13 @@ class _TCSState extends State<TournamentScreen>
     );
   }
 
-  Widget _activeChat() {
+  Widget _activeChat() => ChatTypingPane(
+    avatarFor: _initials,
+    scroll: _scrollCtrl,
+    child: _activeMessages(),
+  );
+
+  Widget _activeMessages() {
     return StreamBuilder<Rows>(
       stream: _msgStream,
       builder: (_, snap) {
@@ -3212,72 +3236,76 @@ class _WaitingChatPanelState extends State<_WaitingChatPanel> {
         ),
 
         Expanded(
-          child: StreamBuilder<Rows>(
-            stream: widget.msgStream,
-            builder: (_, snap) {
-              if (snap.hasError) {
-                return const Center(
-                  child: Text(
-                    'Obrolan terputus. Periksa koneksi lalu masuk lagi.',
-                  ),
-                );
-              }
-              final raw = (snap.data ?? <Map<String, dynamic>>[])
-                  .where(
-                    (m) =>
-                        m['is_bot'] != true ||
-                        m['sender_id'] == 'bot_commentator' ||
-                        (m['text'] as String? ?? '').startsWith('📊RESULT:'),
-                  )
-                  .toList();
-
-              if (raw.isEmpty) {
-                return const Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextBanner(
-                        TextBanners.yukJawab,
-                        width: 150,
-                        label: 'Yuk mulai jawab soal',
-                      ),
-                    ],
-                  ),
-                );
-              }
-
-              final msgs = raw.map(ChatMessage.fromJson).toList();
-              _scrollToBottom();
-
-              return ListView.builder(
-                controller: _scroll,
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-                itemCount: msgs.length,
-                itemBuilder: (_, i) {
-                  final msg = msgs[i];
-                  if (msg.isBot) {
-                    return msg.senderId == 'bot_commentator'
-                        ? CommentatorLine(msg.text)
-                        : QuizResultBubble(rawText: msg.text);
-                  }
-                  final isMe = widget.userId.isNotEmpty
-                      ? msg.isMe(widget.userId)
-                      : msg.sender == widget.userName;
-                  return MessageActions(
-                    message: msg,
-                    playerName: widget.userName,
-                    isMe: isMe,
-                    dark: true,
-                    child: MessageBubble(
-                      msg: msg,
-                      isMe: isMe,
-                      avatarColor: widget.avatarColor(msg.sender),
-                      initials: widget.initials(msg.sender),
+          child: ChatTypingPane(
+            avatarFor: widget.initials,
+            scroll: _scroll,
+            child: StreamBuilder<Rows>(
+              stream: widget.msgStream,
+              builder: (_, snap) {
+                if (snap.hasError) {
+                  return const Center(
+                    child: Text(
+                      'Obrolan terputus. Periksa koneksi lalu masuk lagi.',
                     ),
                   );
-                },
-              );
-            },
+                }
+                final raw = (snap.data ?? <Map<String, dynamic>>[])
+                    .where(
+                      (m) =>
+                          m['is_bot'] != true ||
+                          m['sender_id'] == 'bot_commentator' ||
+                          (m['text'] as String? ?? '').startsWith('📊RESULT:'),
+                    )
+                    .toList();
+
+                if (raw.isEmpty) {
+                  return const Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextBanner(
+                          TextBanners.yukJawab,
+                          width: 150,
+                          label: 'Yuk mulai jawab soal',
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                final msgs = raw.map(ChatMessage.fromJson).toList();
+                _scrollToBottom();
+
+                return ListView.builder(
+                  controller: _scroll,
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                  itemCount: msgs.length,
+                  itemBuilder: (_, i) {
+                    final msg = msgs[i];
+                    if (msg.isBot) {
+                      return msg.senderId == 'bot_commentator'
+                          ? CommentatorLine(msg.text)
+                          : QuizResultBubble(rawText: msg.text);
+                    }
+                    final isMe = widget.userId.isNotEmpty
+                        ? msg.isMe(widget.userId)
+                        : msg.sender == widget.userName;
+                    return MessageActions(
+                      message: msg,
+                      playerName: widget.userName,
+                      isMe: isMe,
+                      dark: true,
+                      child: MessageBubble(
+                        msg: msg,
+                        isMe: isMe,
+                        avatarColor: widget.avatarColor(msg.sender),
+                        initials: widget.initials(msg.sender),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ),
 

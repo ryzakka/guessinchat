@@ -2,7 +2,7 @@
 
 Pemeriksaan ini memakai ekspor metadata Supabase berisi 370 baris. Tidak ada migrasi, perubahan kebijakan akses, atau penulisan ke proyek Supabase selama pemeriksaan.
 
-[Karakter di chat](#karakter-di-chat) · [Animasi karakter](#ekspresi-karakter) · [Pratinjau setelah login](#pratinjau-setelah-login) · [Halaman masuk dan latihan solo](#pratinjau-web)
+[Indikator mengetik](#siapa-yang-sedang-mengetik) · [Karakter di chat](#karakter-di-chat) · [Animasi karakter](#ekspresi-karakter) · [Pratinjau setelah login](#pratinjau-setelah-login) · [Halaman masuk dan latihan solo](#pratinjau-web)
 
 ## Peta fitur
 
@@ -95,13 +95,31 @@ Ketuk kode **ORBIT7** di atas chat untuk menyalinnya. Pilih avatar teman untuk m
 | ![Beranda Nara dengan kode ruang dan statistik](docs/pratinjau/beranda.png) | ![Pencarian dan filter tipe ruang](docs/pratinjau/jelajah.png) | ![Empat pemain mengobrol di Orbit Sore](docs/pratinjau/chat.png) |
 | [Beranda desktop](docs/pratinjau/beranda-desktop.png) | [Jelajah desktop](docs/pratinjau/jelajah-desktop.png) | [Chat desktop](docs/pratinjau/chat-desktop.png) |
 
+### Siapa yang sedang mengetik?
+
+![Arka, Citra, dan Bima mengetik lalu membalas pesan Nara](docs/pratinjau/chat-realtime.gif)
+
+Buka chat di ruang biasa, lobi, atau arena turnamen. Di atas kolom pesan, kamu bisa melihat hingga tiga avatar pemain yang sedang mengetik. Saat seorang pemain mengirim pesan, avatarnya menghilang dari indikator dan muncul di samping pesannya. Jika kamu sedang membaca pesan lama, posisi bacamu tetap terjaga.
+
+| Ruang biasa | Lobi turnamen |
+| --- | --- |
+| ![Tiga avatar sedang mengetik di Orbit Sore](docs/pratinjau/chat-mengetik-bersama.png) | ![Arka dan Bima sedang mengetik di lobi Piala Komet](docs/pratinjau/lobi-mengetik-bersama.png) |
+
+**Privasi dan koneksi**
+
+Kedua pemain perlu memakai versi baru dan terhubung ke kanal ruang. Selama kamu mengetik, Supabase Broadcast membawa ID kehadiran di ruang dan status mengetik. Isi draf tetap di perangkatmu. Aplikasi memakai daftar pemain dan profil yang sudah dimuat untuk menampilkan nama dan avatar. Sinyal ini hanya dipakai untuk tampilan dan tidak disimpan ke tabel.
+
+Indikator berhenti saat pesan dikirim, draf dikosongkan, kolom kehilangan fokus, atau setelah 1,4 detik tanpa ketikan. Bila sinyal berhenti tidak sampai, indikator hilang tiga detik setelah sinyal terakhir. Dengan **Kurangi animasi**, avatar dan keterangan tetap terlihat tanpa gerakan.
+
+GIF memakai komponen chat Flutter dengan percakapan contoh. Tangkapan layar diambil di Chromium dengan simulasi Supabase lokal.
+
 ### Karakter di chat
 
 ![Delapan karakter mengetik, menerbangkan pesawat kertas, tertawa, dan menerima reaksi](docs/pratinjau/ekspresi-chat.gif)
 
 Pilih **Kru galaksi** di Studio Profil, lalu buka chat di ruang biasa atau [lobi turnamen](docs/pratinjau/chat-lobi.png). Animasi juga tersedia di arena turnamen saat kolom pesan terbuka. Ketuk wajah kuning di Studio Profil untuk mencoba ekspresinya.
 
-- Saat kamu mengetik, karakter memainkan papan ketik mini. Setelah kamu berhenti sebentar, karakter kembali santai. Draf dan status mengetik tetap di perangkatmu.
+- Saat kamu mengetik, karakter memainkan papan ketik mini. Setelah kamu berhenti sebentar, karakter kembali santai. Pemain lain di ruang yang sama melihat [indikator mengetik](#siapa-yang-sedang-mengetik).
 - Setelah pesan berhasil tersimpan, karakter menerbangkan pesawat kertas. Kirim “wkwkwk”, “haha” atau 😂 untuk membuatnya tertawa. Kamu juga bisa melihat [ekspresi pengirim](docs/pratinjau/chat-teman.png) di sebelah pesan baru.
 - Saat pemain lain memberi reaksi pada pesanmu, ikon reaksi muncul sebentar di sebelah pesan dan karakter. Karakter tertawa untuk 😂 dan menampilkan mata hati untuk reaksi lain. Reaksi sendiri dan penghapusan reaksi tidak memicu animasi.
 - Saat **Kurangi animasi** aktif, karakter tetap berganti ekspresi tanpa bergerak.

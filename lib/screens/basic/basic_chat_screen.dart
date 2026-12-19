@@ -13,6 +13,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../../widgets/chat_crew.dart';
+import '../../widgets/chat_typing_pane.dart';
 import 'package:guessinchat/widgets/responsive_pane_view.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -240,6 +241,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
   Future<void> leaveRoomAndGoHome() async {
     if (_isLeavingRoom) return;
     _isLeavingRoom = true;
+    _chatCrew.stopTyping();
 
     try {
       await leaveRoomPresence().timeout(const Duration(seconds: 3));
@@ -411,9 +413,11 @@ class BasicChatScreenState extends State<BasicChatScreen>
     try {
       final presRows = await _sb
           .from('presence')
-          .select('player_name, user_id')
+          .select('id, player_name, user_id')
           .eq('room_code', widget.roomCode);
 
+      if (!mounted) return;
+      _chatCrew.updatePresence(presRows);
       final idToName = <String, String>{};
       for (final r in (presRows as List)) {
         final uid = r['user_id'] as String?;
@@ -753,7 +757,11 @@ class BasicChatScreenState extends State<BasicChatScreen>
                 Expanded(
                   child: Stack(
                     children: [
-                      buildMessageList(),
+                      ChatTypingPane(
+                        avatarFor: _initialsFor,
+                        scroll: _scrollController,
+                        child: buildMessageList(),
+                      ),
                       if (isLoadingBot || nonHostBotLoading)
                         Positioned(
                           top: 0,

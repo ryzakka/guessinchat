@@ -188,8 +188,34 @@ class ChatInputBar extends StatefulWidget {
 
 class _ChatInputBarState extends State<ChatInputBar> {
   final _focus = FocusNode();
+  ChatCrew? _chat;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() {
+      if (!_focus.hasFocus) _chat?.stopTyping();
+    });
+    _lifecycle = AppLifecycleListener(onInactive: () => _chat?.stopTyping());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _chat = ChatCrewScope.of(context)?.chat;
+  }
+
+  @override
+  void didUpdateWidget(ChatInputBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (disabled) _chat?.stopTyping();
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _chat?.stopTyping();
     _focus.dispose();
     super.dispose();
   }
@@ -263,7 +289,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                   _ChatPortrait(crew: crew, chat: scope.chat, short: short),
                 Expanded(
                   child: TextField(
-                    onChanged: crew == null ? null : scope?.chat.typing,
+                    onChanged: _chat?.typing,
                     controller: widget.controller,
                     focusNode: _focus,
                     textCapitalization: TextCapitalization.sentences,
