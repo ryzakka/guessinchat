@@ -2,6 +2,8 @@
 
 Pemeriksaan ini memakai ekspor metadata Supabase berisi 370 baris. Tidak ada migrasi, perubahan kebijakan akses, atau penulisan ke proyek Supabase selama pemeriksaan.
 
+[Pratinjau setelah login](#pratinjau-setelah-login) · [Halaman masuk dan latihan solo](#pratinjau-web)
+
 ## Peta fitur
 
 | Tampilan | Sumber dan perilaku |
@@ -45,3 +47,42 @@ Pada ponsel 390 × 844 piksel, pilihan tersusun vertikal. Layar yang lebih lebar
 - [Ponsel kecil, 320 × 568](docs/pratinjau/ponsel-kecil.png)
 - [Lanskap, 667 × 375](docs/pratinjau/lanskap.png)
 - [Desktop, 1280 × 720](docs/pratinjau/desktop.png)
+
+
+## Pratinjau setelah login
+
+Ikuti Nara dari beranda hingga papan peringkat. Tangkapan layar ini menampilkan antarmuka Flutter asli di Chromium dengan simulasi Supabase lokal. Nama, ruang, pesan, soal, dan skor merupakan data contoh.
+
+**Ponsel** · 390 × 844 piksel. Ketuk gambar untuk memperbesar atau buka tautan di bawahnya untuk melihat layar yang sama di desktop.
+
+### Masuk ke ruang
+
+| Beranda | Jelajah ruang | Chat |
+| --- | --- | --- |
+| ![Beranda Nara dengan kode ruang dan statistik](docs/pratinjau/beranda.png) | ![Pencarian dan filter tipe ruang](docs/pratinjau/jelajah.png) | ![Empat pemain mengobrol di Orbit Sore](docs/pratinjau/chat.png) |
+| [Beranda desktop](docs/pratinjau/beranda-desktop.png) | [Jelajah desktop](docs/pratinjau/jelajah-desktop.png) | [Chat desktop](docs/pratinjau/chat-desktop.png) |
+
+### Kuis biasa dan turnamen
+
+Di **Orbit Sore**, pilih tab **Soal** untuk menjawab atau **Chat** untuk membaca percakapan. Di **Piala Komet**, empat dari enam pemain sudah siap di ruang tunggu. Saat turnamen berlangsung, bilah progres menghitung tiga ronde yang sudah selesai dan kartu soal menampilkan ronde keempat.
+
+| Kuis biasa | Ruang tunggu turnamen | Turnamen berlangsung |
+| --- | --- | --- |
+| ![Soal Danau Toba dengan timer dan tiga bantuan](docs/pratinjau/kuis-biasa.png) | ![Status kesiapan enam peserta dan tombol Saya siap](docs/pratinjau/ruang-tunggu.png) | ![Pertanyaan keempat dari delapan ronde Piala Komet](docs/pratinjau/turnamen.png) |
+| [Kuis biasa desktop](docs/pratinjau/kuis-biasa-desktop.png) | [Ruang tunggu desktop](docs/pratinjau/ruang-tunggu-desktop.png) | [Turnamen desktop](docs/pratinjau/turnamen-desktop.png) |
+
+### Papan peringkat
+
+Nara berada di posisi ketiga secara global dan posisi kedua di level **Quiz Master**. Pemain bisa membandingkan skor, akurasi, jumlah permainan, dan efisiensi.
+
+| Global | Per level |
+| --- | --- |
+| ![Podium global dan filter peringkat](docs/pratinjau/peringkat.png) | ![Posisi Nara di level Quiz Master](docs/pratinjau/peringkat-level.png) |
+
+[Lihat papan peringkat desktop](docs/pratinjau/peringkat-desktop.png)
+
+### Arena desktop
+
+Pada layar 1440 × 900 piksel, daftar peserta, chat, dan soal tampil berdampingan.
+
+![Skor enam peserta, chat, dan soal dalam satu arena](docs/pratinjau/turnamen-desktop.png)

@@ -1,6 +1,10 @@
 # guessinchat
 
-Guess In Chat App
+[Lihat galeri setelah login](SUPABASE_UI.md#pratinjau-setelah-login) · [Lihat halaman masuk dan latihan solo](SUPABASE_UI.md#pratinjau-web)
+
+Di arena turnamen desktop, pemain bisa mengikuti skor, membaca chat, dan menjawab soal dalam satu layar. Pratinjau ini memakai data fiktif.
+
+[![Ronde turnamen GuessInChat di desktop](docs/pratinjau/turnamen-desktop.png)](SUPABASE_UI.md#pratinjau-setelah-login)
 
 ## Getting Started
 
