@@ -7,6 +7,7 @@
 // ╚══════════════════════════════════════════════════════════╝
 
 import 'package:flutter/material.dart';
+import '../../widgets/galaxy_crew.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:guessinchat/app_theme.dart';
@@ -207,7 +208,6 @@ mixin HostControlsMixin<T extends StatefulWidget> on State<T> {
                         ? targetUserId.substring(0, 8)
                         : targetUserId;
                     final ini = initialsFor(name);
-                    final isEmoji = ini.runes.any((r) => r > 0xFF);
                     final colorDark = HSLColor.fromColor(color)
                         .withLightness(
                           (HSLColor.fromColor(color).lightness - 0.18).clamp(
@@ -249,14 +249,7 @@ mixin HostControlsMixin<T extends StatefulWidget> on State<T> {
                               ],
                             ),
                             child: Center(
-                              child: Text(
-                                ini,
-                                style: TextStyle(
-                                  fontSize: isEmoji ? 18 : 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                ),
-                              ),
+                              child: PlayerPortrait(ini, size: 34),
                             ),
                           ),
                           const SizedBox(width: 11),

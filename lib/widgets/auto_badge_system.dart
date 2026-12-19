@@ -10,6 +10,7 @@
 //     menyimpan badge baru ke kolom `badge_id` di Supabase
 
 import 'package:flutter/material.dart';
+import '../theme/arcade.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -309,15 +310,16 @@ class _BadgeShowcaseCardState extends State<BadgeShowcaseCard> {
     final displayLocked =
     _showAll ? locked.take(4).toList() : <AutoBadgeDef>[];
 
-    return PaperPanel(
+    return Container(
+      decoration: Arcade.stage(),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SectionHeading('Pencapaian'),
+        Text('Pencapaian', style: Arcade.title(21)),
         const SizedBox(height: 8),
         Row(children: [
           Text(
             '${earned.length}/${kAutoBadges.length} terbuka',
-            style: WD.hand(size: 20, color: WD.sageDark),
+            style: WD.hand(size: 20, color: Arcade.mint),
           ),
           const Spacer(),
           GestureDetector(
@@ -327,7 +329,7 @@ class _BadgeShowcaseCardState extends State<BadgeShowcaseCard> {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 _showAll ? 'Tutup ▴' : 'Lihat semua ▾',
-                style: WD.heading(size: 15, color: WD.ink),
+                style: WD.heading(size: 15, color: Arcade.gold),
               ),
             ),
           ),
@@ -355,7 +357,7 @@ class _BadgeShowcaseCardState extends State<BadgeShowcaseCard> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Text('Selanjutnya',
-                    style: WD.typed(size: 11, color: WD.textMuted)),
+                    style: WD.typed(size: 11, color: Arcade.ice)),
               ),
               const Expanded(child: Divider(color: WD.edge, height: 1)),
             ]),
@@ -374,7 +376,7 @@ class _BadgeShowcaseCardState extends State<BadgeShowcaseCard> {
           Center(
             child: Text(
               '+${earned.length - 6} lencana lagi',
-              style: WD.hand(size: 18, color: WD.textMuted),
+              style: WD.hand(size: 18, color: Arcade.ice),
             ),
           ),
         ],
@@ -393,13 +395,13 @@ class _ProgressBar extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(
         '${(progress * 100).toStringAsFixed(0)}% koleksi terbuka',
-        style: WD.typed(size: 11, color: WD.textMuted),
+        style: WD.typed(size: 11, color: Arcade.ice),
       ),
       const SizedBox(height: 6),
       Container(
         height: 14,
         decoration: BoxDecoration(
-          color: WD.paperDark,
+          color: Arcade.deep,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: WD.edge, width: 1.2),
         ),
@@ -509,10 +511,10 @@ class _BadgeTileState extends State<_BadgeTile>
           width: 68,
           height: 78,
           decoration: BoxDecoration(
-            color: isUnlocked ? const Color(0xFFCEF8EB) : WD.paperDark.withValues(alpha: 0.6),
+            color: isUnlocked ? Arcade.violet : Arcade.deep.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(13),
             border: Border.all(
-              color: isUnlocked ? WD.sageDark : WD.edge,
+              color: isUnlocked ? Arcade.mint : WD.edge,
               width: isUnlocked ? 1.8 : 1.2,
             ),
           ),
@@ -532,7 +534,7 @@ class _BadgeTileState extends State<_BadgeTile>
                     badge.name,
                     style: WD.typed(
                       size: 9,
-                      color: isUnlocked ? WD.text : WD.textMuted,
+                      color: isUnlocked ? Colors.white : Arcade.ice,
                     ).copyWith(height: 1.15),
                     textAlign: TextAlign.center,
                     maxLines: 2,
@@ -594,7 +596,7 @@ class _EmptyBadge extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           'Mulai bermain untuk meraih lencana pertamamu.',
-          style: WD.hand(size: 20, color: WD.textMuted),
+          style: WD.hand(size: 20, color: Arcade.ice),
           textAlign: TextAlign.center,
         ),
       ]),

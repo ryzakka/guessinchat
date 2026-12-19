@@ -8,6 +8,8 @@
 
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../theme/arcade.dart';
+import '../../widgets/galaxy_crew.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:guessinchat/models/user_profile.dart';
@@ -212,7 +214,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
           snapSizes: const [0.75, 0.93],
           builder: (_, scrollCtrl) => Container(
             decoration: BoxDecoration(
-              color: AppTheme.surface,
+              color: Arcade.plum,
               borderRadius:
               const BorderRadius.vertical(top: Radius.circular(10)),
               boxShadow: [
@@ -439,11 +441,11 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                     ],
                   ),
                 ),
-                // White ring
+                // Avatar backing
                 Container(
                   width: 98, height: 98,
                   decoration: const BoxDecoration(
-                    color: AppTheme.surface,
+                    color: Arcade.plum,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -469,7 +471,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                 style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w900,
-                  color: AppTheme.textPrimary,
+                  color: Colors.white,
                   letterSpacing: -0.7,
                   height: 1.1,
                 ),
@@ -479,6 +481,9 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
               ),
             ),
 
+            if(Crew.find(_emoji) case final member?)
+              Padding(padding: const EdgeInsets.only(top: 6),
+                child: Text('${member.name} · ${member.role}', style:Arcade.title(14,Arcade.mint))),
             if (p?.tagline.isNotEmpty == true) ...[
               const SizedBox(height: 5),
               Padding(
@@ -487,7 +492,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                   '"${p!.tagline}"',
                   style: TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textHint.withValues(alpha: 0.80),
+                    color: Arcade.ice.withValues(alpha: 0.80),
                     fontStyle: FontStyle.italic,
                     height: 1.4,
                   ),
@@ -533,17 +538,14 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
       ringColor = AppTheme.error;
     }
 
-    final ringDark = HSLColor.fromColor(ringColor)
-        .withLightness(
-        (HSLColor.fromColor(ringColor).lightness - 0.16).clamp(0.0, 1.0))
-        .toColor();
+    final ringText = Color.lerp(ringColor, Colors.white, .6)!;
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: Arcade.plum,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.border, width: 1.5),
+        border: Border.all(color: Arcade.edge, width: 1.5),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -568,7 +570,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                 progress:
                 accuracy != null ? (acc / 100) * _ringAnim.value : 0,
                 color: ringColor,
-                trackColor: AppTheme.border,
+                trackColor: Arcade.edge,
               ),
               child: Center(
                 child: Column(
@@ -581,7 +583,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w900,
-                        color: ringDark,
+                        color: ringText,
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -589,7 +591,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                       'Akurasi',
                       style: TextStyle(
                           fontSize: 9.5,
-                          color: ringColor.withValues(alpha: 0.70),
+                          color: ringText,
                           fontWeight: FontWeight.w700),
                     ),
                   ],
@@ -799,10 +801,10 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: Arcade.plum,
         borderRadius: BorderRadius.circular(8),
         border:
-        Border.all(color: AppTheme.border, width: 1.5),
+        Border.all(color: Arcade.edge, width: 1.5),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -823,7 +825,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
             ),
             shape: BoxShape.circle,
             border: Border.all(
-                color: AppTheme.border, width: 1.5),
+                color: Arcade.edge, width: 1.5),
           ),
           child:
           const Center(child: EmojiText('👤', style: TextStyle(fontSize: 34))),
@@ -834,12 +836,12 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
           style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w900,
-              color: AppTheme.textPrimary),
+              color: Colors.white),
         ),
         const SizedBox(height: 6),
         const Text(
           'Pemain ini belum mengatur profilnya.',
-          style: TextStyle(fontSize: 13, color: AppTheme.textHint),
+          style: TextStyle(fontSize: 13, color: Arcade.ice),
           textAlign: TextAlign.center,
         ),
       ]),
@@ -913,10 +915,7 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = HSLColor.fromColor(color)
-        .withLightness(
-        (HSLColor.fromColor(color).lightness - 0.15).clamp(0.0, 1.0))
-        .toColor();
+    final foreground = Color.lerp(color, Colors.white, .68)!;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -941,7 +940,7 @@ class _Chip extends StatelessWidget {
           style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w800,
-              color: dark,
+              color: foreground,
               letterSpacing: 0.2),
         ),
       ]),
@@ -962,10 +961,7 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = HSLColor.fromColor(color)
-        .withLightness(
-        (HSLColor.fromColor(color).lightness - 0.14).clamp(0.0, 1.0))
-        .toColor();
+    final foreground = Color.lerp(color, Colors.white, .68)!;
 
     return Row(children: [
       Container(
@@ -984,7 +980,7 @@ class _InfoRow extends StatelessWidget {
         child: EmojiText(label,
             style: const TextStyle(
                 fontSize: 12,
-                color: AppTheme.textSecondary,
+                color: Arcade.ice,
                 fontWeight: FontWeight.w500)),
       ),
       Text(
@@ -992,7 +988,7 @@ class _InfoRow extends StatelessWidget {
         style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w900,
-            color: dark,
+            color: foreground,
             letterSpacing: -0.4),
       ),
     ]);
@@ -1012,21 +1008,18 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = HSLColor.fromColor(color)
-        .withLightness(
-        (HSLColor.fromColor(color).lightness - 0.18).clamp(0.0, 1.0))
-        .toColor();
+    final foreground = Color.lerp(color, Colors.white, .68)!;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: Arcade.plum,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
             color: color.withValues(alpha: 0.20), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: dark.withValues(alpha: 0.22),
+            color: Arcade.deep,
             blurRadius: 0,
             offset: const Offset(0, 3),
           ),
@@ -1058,7 +1051,7 @@ class _StatCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w900,
-                color: dark,
+                color: foreground,
                 letterSpacing: -0.5,
               ),
               maxLines: 1,
@@ -1067,7 +1060,7 @@ class _StatCard extends StatelessWidget {
             EmojiText(
               label,
               style: const TextStyle(
-                  fontSize: 11, color: AppTheme.textHint, fontWeight: FontWeight.w600),
+                  fontSize: 11, color: Arcade.ice, fontWeight: FontWeight.w600),
             ),
           ]),
         ),

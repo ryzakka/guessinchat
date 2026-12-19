@@ -8,6 +8,7 @@
 // ╚══════════════════════════════════════════════════════════╝
 
 import 'package:flutter/material.dart';
+import '../../widgets/galaxy_crew.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:guessinchat/app_theme.dart';
@@ -761,7 +762,7 @@ class _PlayerRowState extends State<_PlayerRow>
                     width: 1.5,
                   ),
                 ),
-                child: Center(child: EmojiArt(widget.emoji, size: 22)),
+                child: Center(child: PlayerPortrait(widget.emoji, size: 40)),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -1035,7 +1036,7 @@ class _ScoreRowState extends State<_ScoreRow>
                     width: 1,
                   ),
                 ),
-                child: Center(child: EmojiArt(widget.emoji, size: 20)),
+                child: Center(child: PlayerPortrait(widget.emoji, size: 36)),
               ),
               const SizedBox(width: 12),
               // Nama

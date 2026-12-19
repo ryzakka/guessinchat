@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/chat_message.dart';
-import '../screens/profile/edit_profile_screen.dart'
-    show kFrames, ProfileFramedAvatar;
+import 'profile_avatar.dart' show kFrames, ProfileFramedAvatar;
 import '../theme/arcade.dart';
 import '../theme/arcade_motion.dart';
 import 'game_art.dart';

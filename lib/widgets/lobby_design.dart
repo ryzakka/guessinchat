@@ -6,6 +6,7 @@ import 'package:guessinchat/theme/war_diary_theme.dart';
 import '../models/room.dart';
 import '../models/user_profile.dart';
 import 'game_art.dart';
+import 'profile_avatar.dart';
 
 /// Shared scroll bounds use the space available after navigation, not the window.
 class LobbyScrollPage extends StatefulWidget {
@@ -104,9 +105,11 @@ class LobbyPageHeader extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      EmojiText(
-                        profile?.avatarEmoji ?? '🙂',
-                        style: const TextStyle(fontSize: 22),
+                      ProfileFramedAvatar(
+                        emoji: profile?.avatarEmoji ?? '🙂',
+                        color: profileColor(profile?.avatarColor ?? ''),
+                        frame: profileFrame(profile?.avatarFrame ?? 'none'),
+                        size: 32,
                       ),
                       const SizedBox(width: 8),
                       Text('Profil', style: Arcade.title(15, Arcade.gold)),

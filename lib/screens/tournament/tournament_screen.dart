@@ -19,6 +19,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../widgets/galaxy_crew.dart';
 import '../../theme/arcade.dart';
 import '../../theme/arcade_motion.dart';
 import '../../widgets/arena_chat.dart';
@@ -2970,14 +2971,7 @@ class _PlayerReadyTile extends StatelessWidget {
                       ],
                     ),
                     child: Center(
-                      child: EmojiText(
-                        initials(name),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w900,
-                          color: AppTheme.surface,
-                        ),
-                      ),
+                      child: PlayerPortrait(initials(name), size: 34),
                     ),
                   ),
                   Positioned(
@@ -4027,14 +4021,7 @@ class _ArenaParticipantsPanel extends StatelessWidget {
                                 shape: BoxShape.circle,
                               ),
                               child: Center(
-                                child: EmojiText(
-                                  initials(name),
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w900,
-                                    color: AppTheme.surface,
-                                  ),
-                                ),
+                                child: PlayerPortrait(initials(name), size: 34),
                               ),
                             ),
                             const SizedBox(width: 10),

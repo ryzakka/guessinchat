@@ -55,6 +55,20 @@ Ikuti Nara dari beranda hingga papan peringkat. Tangkapan layar ini menampilkan 
 
 **Ponsel** · 390 × 844 piksel. Ketuk gambar untuk memperbesar atau buka tautan di bawahnya untuk melihat layar yang sama di desktop.
 
+### Studio profil
+
+Buka **Profil → Ubah profil → Avatar** untuk mencoba Mika, Raka, Piko, Mochi, Kiko, Lumi, Zumi, dan Boba. Pilih **Emoji klasik** untuk menggunakan koleksi lama.
+
+| Kru galaksi | Pilihan bingkai | Setelah menyimpan |
+| --- | --- | --- |
+| ![Delapan karakter dan empat gaya cepat](docs/pratinjau/studio.png) | ![Mika dengan pilihan bingkai](docs/pratinjau/bingkai.png) | ![Nara memakai Piko dengan gaya Laguna](docs/pratinjau/profil-piko.png) |
+
+[Studio desktop](docs/pratinjau/studio-desktop.png) · [Palet warna](docs/pratinjau/warna.png) · [Profil desktop](docs/pratinjau/profil-desktop.png)
+
+- **Gaya cepat** memasangkan warna dan bingkai. Tombol dadu mengacak karakter, warna, dan bingkai. Nama, moto, dan julukan tetap sama.
+- **Simpan profil** menerapkan pratinjau. Sebelum menyimpan, tekan panah melingkar untuk mengembalikan seluruh profil awal.
+- Setiap karakter memakai satu emoji sebagai pengenal di `avatar_emoji`. Aplikasi menggambarnya secara lokal. Klien lama dapat menampilkan emoji tersebut. Warna, bingkai, julukan, dan moto tetap memakai kolom yang sudah ada.
+
 ### Masuk ke ruang
 
 Ketuk kode **ORBIT7** di atas chat untuk menyalinnya. Pilih avatar teman untuk melihat profilnya, atau tekan lama pesannya untuk memberi reaksi. Tombol **Kuis** membuka [pilihan kategori dan tingkat kesulitan](docs/pratinjau/ajukan-kuis.png) untuk diajukan ke host.

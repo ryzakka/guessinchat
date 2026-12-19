@@ -2,14 +2,14 @@
 //
 // Widget grafik perkembangan skor pemain.
 // Menampilkan skor per-room dari tabel `scores` (ordered by updated_at).
-// Desain: card putih bertema warna avatar, sparkline animasi,
+// Grafik garis animasi dengan
 // stat mini (best session, rata-rata, trend).
 
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../theme/arcade.dart';
 import 'package:guessinchat/widgets/game_art.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
 
 // ─────────────────────────────────────────────────────────────
@@ -119,18 +119,19 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
   @override
   Widget build(BuildContext context) {
     final color = widget.accentColor;
-    return PaperPanel(
+    return Container(
+      decoration: Arcade.stage(),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeading('Grafik Skor'),
+          Text('Grafik skor', style: Arcade.title(21)),
           const SizedBox(height: 6),
           Align(
             alignment: Alignment.centerRight,
             child: Text(
               '${_points.length} sesi tercatat',
-              style: WD.typed(size: 11, color: WD.textMuted),
+              style: WD.typed(size: 11, color: Arcade.ice),
             ),
           ),
           const SizedBox(height: 10),
@@ -170,14 +171,14 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
         padding:
         const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: WD.paperLight,
+          color: Arcade.deep,
           borderRadius: BorderRadius.circular(13),
           border: Border.all(color: WD.edge, width: 1.2),
         ),
         child: Row(children: [
           Text('${pt.score}', style: WD.hand(size: 34, color: color)),
           const SizedBox(width: 6),
-          Text('poin', style: WD.typed(size: 12, color: WD.textMuted)),
+          Text('poin', style: WD.typed(size: 12, color: Arcade.ice)),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -185,13 +186,13 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
                 children: [
                   Text(
                     pt.roomName,
-                    style: WD.heading(size: 16),
+                    style: Arcade.title(16),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     dateStr,
-                    style: WD.typed(size: 10.5, color: WD.textMuted),
+                    style: WD.typed(size: 10.5, color: Arcade.ice),
                   ),
                 ]),
           ),
@@ -264,13 +265,13 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
           label: 'Rata-rata',
           value: avg.toStringAsFixed(0),
           emoji: '📊',
-          color: AppTheme.sky),
+          color: Arcade.ice),
       const SizedBox(width: 8),
       _MiniStat(
           label: 'Tren',
           value: isImproving ? 'Naik' : 'Pantau',
           emoji: isImproving ? '📈' : '➡️',
-          color: isImproving ? AppTheme.success : AppTheme.warningAmber),
+          color: isImproving ? Arcade.mint : Arcade.gold),
     ]);
   }
 
@@ -280,7 +281,7 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
       Container(
         height: 40,
         decoration: BoxDecoration(
-          color: WD.paperDark.withValues(alpha: 0.6),
+          color: Arcade.lilac.withValues(alpha: 0.6),
           borderRadius: BorderRadius.circular(13),
         ),
       ),
@@ -288,7 +289,7 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
       Container(
         height: 110,
         decoration: BoxDecoration(
-          color: WD.paperDark.withValues(alpha: 0.4),
+          color: Arcade.lilac.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(13),
         ),
       ),
@@ -313,7 +314,7 @@ class _ScoreChartWidgetState extends State<ScoreChartWidget>
           const SizedBox(height: 4),
           Text(
             'Mulai bermain untuk mengisi grafik.',
-            style: WD.typed(size: 11, color: WD.textMuted),
+            style: WD.typed(size: 11, color: Arcade.ice),
           ),
         ],
       ),
@@ -335,7 +336,7 @@ class _TrendChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final diff = current - previous;
     final isUp = diff > 0;
-    final c = isUp ? AppTheme.success : AppTheme.error;
+    final c = isUp ? Arcade.mint : Arcade.coral;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
@@ -375,7 +376,7 @@ class _MiniStat extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
         decoration: BoxDecoration(
-          color: WD.paperLight,
+          color: Arcade.deep,
           borderRadius: BorderRadius.circular(13),
           border: Border.all(color: WD.edge, width: 1.2),
         ),
@@ -383,7 +384,7 @@ class _MiniStat extends StatelessWidget {
           EmojiText(emoji, style: const TextStyle(fontSize: 14)),
           const SizedBox(height: 2),
           Text(value, style: WD.hand(size: 22, color: color)),
-          EmojiText(label, style: WD.typed(size: 10, color: WD.textMuted)),
+          EmojiText(label, style: WD.typed(size: 10, color: Arcade.ice)),
         ]),
       ),
     );
@@ -506,7 +507,7 @@ class _SparklinePainter extends CustomPainter {
       canvas.drawCircle(
         o,
         isSelected ? 5.5 : 3.5,
-        Paint()..color = WD.paperLight,
+        Paint()..color = Arcade.deep,
       );
       canvas.drawCircle(
         o,

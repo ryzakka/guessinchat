@@ -11,6 +11,7 @@ import 'edit_profile_screen.dart';
 import '../../widgets/score_chart_widget.dart';
 import '../../widgets/auto_badge_system.dart';
 import '../../widgets/game_art.dart';
+import '../../widgets/galaxy_crew.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
 
@@ -62,16 +63,16 @@ class _ProfileScreenState extends State<ProfileScreen>
     _realtimeChannel = supabase
         .channel('profile_realtime_$userId')
         .onPostgresChanges(
-      event: PostgresChangeEvent.all,
-      schema: 'public',
-      table: 'scores',
-      filter: PostgresChangeFilter(
-        type: PostgresChangeFilterType.eq,
-        column: 'user_id',
-        value: userId,
-      ),
-      callback: (_) => _loadProfile(isRefresh: true),
-    )
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'scores',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'user_id',
+            value: userId,
+          ),
+          callback: (_) => _loadProfile(isRefresh: true),
+        )
         .subscribe();
   }
 
@@ -141,20 +142,14 @@ class _ProfileScreenState extends State<ProfileScreen>
         });
         if (!isRefresh) {
           _entryTimer?.cancel();
-          _entryTimer = Timer(
-            const Duration(milliseconds: 200),
-                () {
-              if (mounted) _entryAnim.forward();
-            },
-          );
+          _entryTimer = Timer(const Duration(milliseconds: 200), () {
+            if (mounted) _entryAnim.forward();
+          });
         }
         _barTimer?.cancel();
-        _barTimer = Timer(
-          const Duration(milliseconds: 150),
-              () {
-            if (mounted) _barAnim.forward(from: 0);
-          },
-        );
+        _barTimer = Timer(const Duration(milliseconds: 150), () {
+          if (mounted) _barAnim.forward(from: 0);
+        });
       }
     } catch (e) {
       debugPrint('Gagal load profil: $e');
@@ -162,14 +157,6 @@ class _ProfileScreenState extends State<ProfileScreen>
         setState(() => _isLoading = false);
         _entryAnim.forward();
       }
-    }
-  }
-
-  Color _parseColor(String hex) {
-    try {
-      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
-    } catch (_) {
-      return AppTheme.primary;
     }
   }
 
@@ -219,11 +206,9 @@ class _ProfileScreenState extends State<ProfileScreen>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: WD.wood,
-        body: WoodBackground(
-          child: SafeArea(
-            child: _isLoading ? _buildLoader() : _buildBody(),
-          ),
+        backgroundColor: Arcade.night,
+        body: Sky(
+          child: SafeArea(child: _isLoading ? _buildLoader() : _buildBody()),
         ),
       ),
     );
@@ -244,22 +229,15 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
         ),
         const SizedBox(height: 14),
-        Text(
-          'Memuat profil…',
-          style: WD.hand(size: 26, color: WD.paperLight),
-        ),
+        Text('Memuat profil…', style: WD.hand(size: 26, color: WD.paperLight)),
       ],
     ),
   );
 
   Widget _buildBody() {
     final p = _profile;
-    final avatarColor =
-    p != null ? _parseColor(p.avatarColor) : AppTheme.primary;
-    final frame = kFrames.firstWhere(
-          (f) => f.id == (p?.avatarFrame ?? 'none'),
-      orElse: () => kFrames[0],
-    );
+    final avatarColor = profileColor(p?.avatarColor ?? '');
+    final frame = profileFrame(p?.avatarFrame ?? 'none');
     final level = _getLevel(p?.totalCorrect ?? 0);
     final scoreLevel = _getScoreLevel(p?.totalScore ?? 0);
     final bd = (p?.badgeId != null && p!.badgeId != 'none')
@@ -289,68 +267,76 @@ class _ProfileScreenState extends State<ProfileScreen>
         final chart = p == null
             ? null
             : _stagger(
-          4,
-          ScoreChartWidget(userId: p.userId, accentColor: WD.ink),
-        );
+                4,
+                ScoreChartWidget(userId: p.userId, accentColor: Arcade.mint),
+              );
         final lower = <Widget>[
-          if(p!=null) BrushButton(label:'Riwayat & lencana',icon:Icons.history_rounded,
-            onPressed:()=>showModalBottomSheet<void>(context:context,isScrollControlled:true,
-              showDragHandle:true,backgroundColor:WD.paperLight,
-              builder:(_)=>ArenaHistory(userId:p.userId))),
+          if (p != null)
+            BrushButton(
+              label: 'Riwayat & lencana',
+              icon: Icons.history_rounded,
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                showDragHandle: true,
+                backgroundColor: Arcade.plum,
+                builder: (_) => ArenaHistory(userId: p.userId),
+              ),
+            ),
           if (p != null)
             _stagger(5, PlayMedalCollection(totalGames: p.totalGames)),
           if (p != null)
             _stagger(
               6,
-              BadgeShowcaseCard(profile: p, accentColor: WD.sageDark),
+              BadgeShowcaseCard(profile: p, accentColor: Arcade.mint),
             ),
         ];
 
         const gap = SizedBox(height: 20);
         final Widget content = wide
             ? Column(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 5,
-                  child: Column(
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      identity,
-                      gap,
-                      ledger,
-                      if (note != null) ...[gap, note],
+                      Expanded(
+                        flex: 5,
+                        child: Column(
+                          children: [
+                            identity,
+                            gap,
+                            ledger,
+                            if (note != null) ...[gap, note],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 24),
+                      Expanded(
+                        flex: 6,
+                        child: Column(
+                          children: [
+                            ranks,
+                            if (chart != null) ...[gap, chart],
+                          ],
+                        ),
+                      ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 24),
-                Expanded(
-                  flex: 6,
-                  child: Column(
-                    children: [
-                      ranks,
-                      if (chart != null) ...[gap, chart],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            for (final w in lower) ...[gap, w],
-          ],
-        )
+                  for (final w in lower) ...[gap, w],
+                ],
+              )
             : Column(
-          children: [
-            identity,
-            gap,
-            ranks,
-            gap,
-            ledger,
-            if (note != null) ...[gap, note],
-            if (chart != null) ...[gap, chart],
-            for (final w in lower) ...[gap, w],
-          ],
-        );
+                children: [
+                  identity,
+                  gap,
+                  ranks,
+                  gap,
+                  ledger,
+                  if (note != null) ...[gap, note],
+                  if (chart != null) ...[gap, chart],
+                  for (final w in lower) ...[gap, w],
+                ],
+              );
 
         return Align(
           alignment: Alignment.topCenter,
@@ -370,8 +356,6 @@ class _ProfileScreenState extends State<ProfileScreen>
                     icon: Icons.edit_rounded,
                     onPressed: _openEditProfile,
                   ),
-                  const SizedBox(height: 14),
-                  const KeyHint('B', 'Kembali', color: WD.brick),
                 ],
               ),
             ),
@@ -384,11 +368,19 @@ class _ProfileScreenState extends State<ProfileScreen>
   // ── Bilah atas: kembali + ubah ───────────────────────────────
   Widget _buildTopBar() => Row(
     children: [
-      _PaperAction(
-        icon: Icons.arrow_back_rounded,
-        label: 'Kembali',
-        onTap: () => Navigator.maybePop(context),
-      ),
+      if (MediaQuery.sizeOf(context).width <
+          MediaQuery.textScalerOf(context).scale(350))
+        IconButton(
+          tooltip: 'Kembali',
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          onPressed: () => Navigator.maybePop(context),
+        )
+      else
+        _ProfileAction(
+          icon: Icons.arrow_back_rounded,
+          label: 'Kembali',
+          onTap: () => Navigator.maybePop(context),
+        ),
       const Spacer(),
       IconButton(
         tooltip: 'Muat ulang profil',
@@ -396,21 +388,21 @@ class _ProfileScreenState extends State<ProfileScreen>
         onPressed: () => _loadProfile(isRefresh: true),
       ),
       if (_profile != null)
-        _PaperAction(
+        _ProfileAction(
           icon: Icons.edit_rounded,
-          label: 'Ubah',
+          label: 'Ubah profil',
           onTap: _openEditProfile,
         ),
     ],
   );
 
   // ══════════════════════════════════════════════════════════════
-  // KARTU IDENTITAS — kepala formulir + foto + stempel
+  // Kartu identitas pemain
   // ══════════════════════════════════════════════════════════════
   Widget _buildIdentityCard(
     UserProfile? p,
     Color avatarColor,
-    dynamic frame,
+    ProfileFrameStyle frame,
     Map<String, dynamic> level,
     Map<String, dynamic> scoreLevel,
     dynamic bd, {
@@ -423,6 +415,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     final name = p?.displayName ?? 'Pemain Baru';
     final tagline = p?.tagline ?? '';
 
+    final crew = Crew.find(p?.avatarEmoji ?? '');
     final photo = Hovering(
       child: StarAura(
         child: Padding(
@@ -451,11 +444,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       alignment: compact ? WrapAlignment.center : WrapAlignment.start,
       children: [
         if (bd != null && bd.id != 'none')
-          _Stamp(
-            label: '${bd.emoji} ${bd.label}',
-            color: Arcade.coral,
-            angle: -0.05,
-          ),
+          _Stamp(label: bd.label, color: Arcade.coral, angle: -0.05),
         GestureDetector(
           onTap: _showLevelSheet,
           child: _Stamp(
@@ -482,7 +471,12 @@ class _ProfileScreenState extends State<ProfileScreen>
           ? CrossAxisAlignment.center
           : CrossAxisAlignment.start,
       children: [
-        Text('Nama pemain', style: WD.typed(size: 11, color: Arcade.ice)),
+        Text(
+          crew == null
+              ? 'NAMA PEMAIN'
+              : '${crew.name} · ${crew.role}'.toUpperCase(),
+          style: Arcade.title(12, Arcade.mint).copyWith(letterSpacing: 1.2),
+        ),
         Text(
           name,
           maxLines: 2,
@@ -545,11 +539,13 @@ class _ProfileScreenState extends State<ProfileScreen>
       ('Total skor', '${p?.totalScore ?? 0}', UiIcons.totalPoin),
     ];
 
-    return PaperPanel(
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: Arcade.stage(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeading('Statistik permainan'),
+          Text('Statistik permainan', style: Arcade.title(21)),
           const SizedBox(height: 10),
           for (final r in rows) ...[
             _LedgerRow(label: r.$1, value: r.$2, iconAsset: r.$3),
@@ -564,7 +560,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           _InkBar(
             progress: _barValue,
             value: ((acc ?? 0) / 100).clamp(0.0, 1.0),
-            color: (acc ?? 0) >= 50 ? WD.sageDark : WD.brickDark,
+            color: (acc ?? 0) >= 50 ? Arcade.mint : Arcade.coral,
           ),
         ],
       ),
@@ -575,18 +571,20 @@ class _ProfileScreenState extends State<ProfileScreen>
   // PANGKAT — dua jalur kemajuan
   // ══════════════════════════════════════════════════════════════
   Widget _buildRankCard(
-      UserProfile? p,
-      Map<String, dynamic> level,
-      Map<String, dynamic> scoreLevel,
-      ) {
+    UserProfile? p,
+    Map<String, dynamic> level,
+    Map<String, dynamic> scoreLevel,
+  ) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _showLevelSheet,
-      child: PaperPanel(
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: Arcade.stage(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionHeading('Level pemain'),
+            Text('Level pemain', style: Arcade.title(21)),
             const SizedBox(height: 14),
             _rankRow('Kecerdasan', level, p?.totalCorrect ?? 0, 'benar'),
             const SizedBox(height: 12),
@@ -598,7 +596,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               alignment: Alignment.centerRight,
               child: Text(
                 'Ketuk untuk melihat semua pangkat ▸',
-                style: WD.typed(size: 11, color: WD.textMuted),
+                style: WD.typed(size: 12, color: Arcade.ice),
               ),
             ),
           ],
@@ -608,11 +606,11 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Widget _rankRow(
-      String track,
-      Map<String, dynamic> lv,
-      int value,
-      String unit,
-      ) {
+    String track,
+    Map<String, dynamic> lv,
+    int value,
+    String unit,
+  ) {
     final min = lv['min'] as int;
     final next = lv['next'] as int;
     final span = (next - min).clamp(1, 1 << 30);
@@ -628,17 +626,21 @@ class _ProfileScreenState extends State<ProfileScreen>
             children: [
               Text(
                 track.toUpperCase(),
-                style: WD.typed(size: 10.5, color: WD.textMuted),
+                style: WD.typed(size: 11, color: Arcade.lilac),
               ),
-              Text(lv['title'] as String, style: WD.heading(size: 22)),
+              Text(lv['title'] as String, style: Arcade.title(21)),
               const SizedBox(height: 6),
-              _InkBar(progress: _barValue, value: progress, color: WD.ink),
+              _InkBar(
+                progress: _barValue,
+                value: progress,
+                color: unit == "poin" ? Arcade.gold : Arcade.mint,
+              ),
               const SizedBox(height: 4),
               Text(
                 next >= 9999
                     ? '$value $unit · pangkat tertinggi'
                     : '$value / $next $unit',
-                style: WD.hand(size: 18),
+                style: Arcade.title(16, Arcade.ice),
               ),
             ],
           ),
@@ -648,17 +650,18 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   // ══════════════════════════════════════════════════════════════
-  // CATATAN KOMANDAN — insight
+  // Tips bermain
   // ══════════════════════════════════════════════════════════════
   Widget _buildNoteCard(UserProfile p) {
     final ins = _getInsight(p);
     final isStartPrompt = ins['title'] == 'Mulai jawab soal!';
-    return PaperPanel(
-      color: WD.paperLight,
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: Arcade.stage(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeading('Tips bermain'),
+          Text('Tips bermain', style: Arcade.title(21)),
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -679,9 +682,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                         ),
                       )
                     else
-                      Text(ins['title']!, style: WD.hand(size: 28)),
+                      Text(ins['title']!, style: Arcade.title(23, Arcade.gold)),
                     const SizedBox(height: 2),
-                    Text(ins['body']!, style: WD.typed(size: 13)),
+                    Text(
+                      ins['body']!,
+                      style: WD.typed(size: 14, color: Arcade.ice),
+                    ),
                   ],
                 ),
               ),
@@ -694,201 +700,201 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   // Helper Data
   static final List _kLevels = [
-  {
-  'min': 0,
-  'next': 5,
-  'badge': 'ROOKIE',
-  'emoji': '🌱',
-  'title': 'Rookie',
-  'color': AppTheme.textHint,
-  },
-  {
-  'min': 5,
-  'next': 15,
-  'badge': 'CADET',
-  'emoji': '🎯',
-  'title': 'Kadet Kuis',
-  'color': AppTheme.textSecondary,
-  },
-  {
-  'min': 15,
-  'next': 30,
-  'badge': 'RISING',
-  'emoji': '⚡',
-  'title': 'Rising Star',
-  'color': AppTheme.sky,
-  },
-  {
-  'min': 30,
-  'next': 50,
-  'badge': 'SKILLED',
-  'emoji': '🔵',
-  'title': 'Skilled',
-  'color': const Color(0xFF3B82F6),
-  },
-  {
-  'min': 50,
-  'next': 75,
-  'badge': 'EXPERT',
-  'emoji': '🟣',
-  'title': 'Expert',
-  'color': AppTheme.purple,
-  },
-  {
-  'min': 75,
-  'next': 100,
-  'badge': 'ACE',
-  'emoji': '🌟',
-  'title': 'Ace',
-  'color': AppTheme.warningAmber,
-  },
-  {
-  'min': 100,
-  'next': 150,
-  'badge': 'PRO',
-  'emoji': '🏅',
-  'title': 'Pro Player',
-  'color': AppTheme.orange,
-  },
-  {
-  'min': 150,
-  'next': 200,
-  'badge': 'ELITE',
-  'emoji': '💎',
-  'title': 'Elite',
-  'color': AppTheme.cyan,
-  },
-  {
-  'min': 200,
-  'next': 300,
-  'badge': 'MASTER',
-  'emoji': '👑',
-  'title': 'Quiz Master',
-  'color': AppTheme.error,
-  },
-  {
-  'min': 300,
-  'next': 500,
-  'badge': 'GRANDMASTER',
-  'emoji': '🔱',
-  'title': 'Grand Master',
-  'color': AppTheme.primaryDark,
-  },
-  {
-  'min': 500,
-  'next': 1000,
-  'badge': 'CHAMPION',
-  'emoji': '🏆',
-  'title': 'Champion',
-  'color': AppTheme.warning,
-  },
-  {
-  'min': 1000,
-  'next': 9999,
-  'badge': 'LEGEND',
-  'emoji': '🌌',
-  'title': 'Legendary',
-  'color': AppTheme.primary,
-  },
+    {
+      'min': 0,
+      'next': 5,
+      'badge': 'ROOKIE',
+      'emoji': '🌱',
+      'title': 'Rookie',
+      'color': AppTheme.textHint,
+    },
+    {
+      'min': 5,
+      'next': 15,
+      'badge': 'CADET',
+      'emoji': '🎯',
+      'title': 'Kadet Kuis',
+      'color': AppTheme.textSecondary,
+    },
+    {
+      'min': 15,
+      'next': 30,
+      'badge': 'RISING',
+      'emoji': '⚡',
+      'title': 'Rising Star',
+      'color': AppTheme.sky,
+    },
+    {
+      'min': 30,
+      'next': 50,
+      'badge': 'SKILLED',
+      'emoji': '🔵',
+      'title': 'Skilled',
+      'color': const Color(0xFF3B82F6),
+    },
+    {
+      'min': 50,
+      'next': 75,
+      'badge': 'EXPERT',
+      'emoji': '🟣',
+      'title': 'Expert',
+      'color': AppTheme.purple,
+    },
+    {
+      'min': 75,
+      'next': 100,
+      'badge': 'ACE',
+      'emoji': '🌟',
+      'title': 'Ace',
+      'color': AppTheme.warningAmber,
+    },
+    {
+      'min': 100,
+      'next': 150,
+      'badge': 'PRO',
+      'emoji': '🏅',
+      'title': 'Pro Player',
+      'color': AppTheme.orange,
+    },
+    {
+      'min': 150,
+      'next': 200,
+      'badge': 'ELITE',
+      'emoji': '💎',
+      'title': 'Elite',
+      'color': AppTheme.cyan,
+    },
+    {
+      'min': 200,
+      'next': 300,
+      'badge': 'MASTER',
+      'emoji': '👑',
+      'title': 'Quiz Master',
+      'color': AppTheme.error,
+    },
+    {
+      'min': 300,
+      'next': 500,
+      'badge': 'GRANDMASTER',
+      'emoji': '🔱',
+      'title': 'Grand Master',
+      'color': AppTheme.primaryDark,
+    },
+    {
+      'min': 500,
+      'next': 1000,
+      'badge': 'CHAMPION',
+      'emoji': '🏆',
+      'title': 'Champion',
+      'color': AppTheme.warning,
+    },
+    {
+      'min': 1000,
+      'next': 9999,
+      'badge': 'LEGEND',
+      'emoji': '🌌',
+      'title': 'Legendary',
+      'color': AppTheme.primary,
+    },
   ];
 
   static final List _kScoreLevels = [
-  {
-  'min': 0,
-  'next': 10,
-  'badge': 'BRONZE I',
-  'emoji': '🥉',
-  'title': 'Bronze I',
-  'color': AppTheme.warningBrown,
-  },
-  {
-  'min': 10,
-  'next': 30,
-  'badge': 'BRONZE II',
-  'emoji': '🥉',
-  'title': 'Bronze II',
-  'color': const Color(0xFF92400E),
-  },
-  {
-  'min': 30,
-  'next': 60,
-  'badge': 'SILVER I',
-  'emoji': '🥈',
-  'title': 'Silver I',
-  'color': AppTheme.textSecondary,
-  },
-  {
-  'min': 60,
-  'next': 100,
-  'badge': 'SILVER II',
-  'emoji': '🥈',
-  'title': 'Silver II',
-  'color': const Color(0xFF475569),
-  },
-  {
-  'min': 100,
-  'next': 175,
-  'badge': 'GOLD I',
-  'emoji': '🥇',
-  'title': 'Gold I',
-  'color': AppTheme.warning,
-  },
-  {
-  'min': 175,
-  'next': 275,
-  'badge': 'GOLD II',
-  'emoji': '🥇',
-  'title': 'Gold II',
-  'color': AppTheme.warningBrown,
-  },
-  {
-  'min': 275,
-  'next': 400,
-  'badge': 'PLATINUM',
-  'emoji': '💠',
-  'title': 'Platinum',
-  'color': const Color(0xFF0891B2),
-  },
-  {
-  'min': 400,
-  'next': 600,
-  'badge': 'DIAMOND',
-  'emoji': '💎',
-  'title': 'Diamond',
-  'color': const Color(0xFF2563EB),
-  },
-  {
-  'min': 600,
-  'next': 900,
-  'badge': 'MASTER',
-  'emoji': '🔮',
-  'title': 'Score Master',
-  'color': AppTheme.primaryDark,
-  },
-  {
-  'min': 900,
-  'next': 1300,
-  'badge': 'GRANDMASTER',
-  'emoji': '🌠',
-  'title': 'Grand Master',
-  'color': const Color(0xFFDB2777),
-  },
-  {
-  'min': 1300,
-  'next': 2000,
-  'badge': 'CHALLENGER',
-  'emoji': '⚔️',
-  'title': 'Challenger',
-  'color': const Color(0xFFDC2626),
-  },
-  {
-  'min': 2000,
-  'next': 9999,
-  'badge': 'IMMORTAL',
-  'emoji': '🌌',
-  'title': 'Immortal',
-  'color': AppTheme.primary,
-  },
+    {
+      'min': 0,
+      'next': 10,
+      'badge': 'BRONZE I',
+      'emoji': '🥉',
+      'title': 'Bronze I',
+      'color': AppTheme.warningBrown,
+    },
+    {
+      'min': 10,
+      'next': 30,
+      'badge': 'BRONZE II',
+      'emoji': '🥉',
+      'title': 'Bronze II',
+      'color': const Color(0xFF92400E),
+    },
+    {
+      'min': 30,
+      'next': 60,
+      'badge': 'SILVER I',
+      'emoji': '🥈',
+      'title': 'Silver I',
+      'color': AppTheme.textSecondary,
+    },
+    {
+      'min': 60,
+      'next': 100,
+      'badge': 'SILVER II',
+      'emoji': '🥈',
+      'title': 'Silver II',
+      'color': const Color(0xFF475569),
+    },
+    {
+      'min': 100,
+      'next': 175,
+      'badge': 'GOLD I',
+      'emoji': '🥇',
+      'title': 'Gold I',
+      'color': AppTheme.warning,
+    },
+    {
+      'min': 175,
+      'next': 275,
+      'badge': 'GOLD II',
+      'emoji': '🥇',
+      'title': 'Gold II',
+      'color': AppTheme.warningBrown,
+    },
+    {
+      'min': 275,
+      'next': 400,
+      'badge': 'PLATINUM',
+      'emoji': '💠',
+      'title': 'Platinum',
+      'color': const Color(0xFF0891B2),
+    },
+    {
+      'min': 400,
+      'next': 600,
+      'badge': 'DIAMOND',
+      'emoji': '💎',
+      'title': 'Diamond',
+      'color': const Color(0xFF2563EB),
+    },
+    {
+      'min': 600,
+      'next': 900,
+      'badge': 'MASTER',
+      'emoji': '🔮',
+      'title': 'Score Master',
+      'color': AppTheme.primaryDark,
+    },
+    {
+      'min': 900,
+      'next': 1300,
+      'badge': 'GRANDMASTER',
+      'emoji': '🌠',
+      'title': 'Grand Master',
+      'color': const Color(0xFFDB2777),
+    },
+    {
+      'min': 1300,
+      'next': 2000,
+      'badge': 'CHALLENGER',
+      'emoji': '⚔️',
+      'title': 'Challenger',
+      'color': const Color(0xFFDC2626),
+    },
+    {
+      'min': 2000,
+      'next': 9999,
+      'badge': 'IMMORTAL',
+      'emoji': '🌌',
+      'title': 'Immortal',
+      'color': AppTheme.primary,
+    },
   ];
 
   Map<String, dynamic> _getLevel(int v) {
@@ -928,7 +934,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         'emoji': '🏆',
         'title': 'Hampir tak terkalahkan!',
         'body':
-        '${acc.toStringAsFixed(0)}% jawaban benar. Saingan gemetar lihat namamu.',
+            '${acc.toStringAsFixed(0)}% jawaban benar. Saingan gemetar lihat namamu.',
       };
     }
     if (acc >= 50) {
@@ -936,7 +942,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         'emoji': '📈',
         'title': 'Di jalur yang benar!',
         'body':
-        'Dari ${p.totalAnswered} soal, ${p.totalCorrect} benar. Pertahankan!',
+            'Dari ${p.totalAnswered} soal, ${p.totalCorrect} benar. Pertahankan!',
       };
     }
     return {
@@ -951,9 +957,8 @@ class _ProfileScreenState extends State<ProfileScreen>
 // KOMPONEN PELENGKAP
 // ══════════════════════════════════════════════════════════════
 
-/// Tombol kecil berbentuk strip kertas (Kembali / Ubah).
-class _PaperAction extends StatelessWidget {
-  const _PaperAction({
+class _ProfileAction extends StatelessWidget {
+  const _ProfileAction({
     required this.icon,
     required this.label,
     required this.onTap,
@@ -967,7 +972,7 @@ class _PaperAction extends StatelessWidget {
     button: true,
     label: label,
     child: Material(
-      color: WD.paperLight,
+      color: icon == Icons.edit_rounded ? Arcade.gold : Arcade.plum,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(13),
         side: const BorderSide(color: WD.edge, width: 1.2),
@@ -977,13 +982,23 @@ class _PaperAction extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 9),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppIcon(icon, size: 20, color: WD.ink),
+                Icon(
+                  icon,
+                  size: 20,
+                  color: icon == Icons.edit_rounded ? Arcade.ink : Colors.white,
+                ),
                 const SizedBox(width: 8),
-                EmojiText(label, style: WD.heading(size: 17)),
+                Text(
+                  label,
+                  style: Arcade.title(
+                    15,
+                    icon == Icons.edit_rounded ? Arcade.ink : Colors.white,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1037,13 +1052,8 @@ class _Stamp extends StatelessWidget {
   );
 }
 
-/// Satu baris buku catatan: ikon + keterangan (mesin ketik) | catatan (tulisan tangan).
 class _LedgerRow extends StatelessWidget {
-  const _LedgerRow({
-    required this.label,
-    required this.value,
-    this.iconAsset,
-  });
+  const _LedgerRow({required this.label, required this.value, this.iconAsset});
   final String label, value;
   final String? iconAsset;
 
@@ -1059,13 +1069,9 @@ class _LedgerRow extends StatelessWidget {
         ],
         Expanded(
           flex: 5,
-          child: EmojiText(label, style: WD.typed(size: 13.5)),
+          child: EmojiText(label, style: WD.typed(size: 14, color: Arcade.ice)),
         ),
-        Container(
-          width: 1,
-          height: 28,
-          color: WD.edge.withValues(alpha: 0.7),
-        ),
+        Container(width: 1, height: 28, color: WD.edge.withValues(alpha: 0.7)),
         Expanded(
           flex: 4,
           child: Padding(
@@ -1074,7 +1080,7 @@ class _LedgerRow extends StatelessWidget {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: WD.hand(size: 26),
+              style: Arcade.title(24, Arcade.gold),
             ),
           ),
         ),
@@ -1083,7 +1089,6 @@ class _LedgerRow extends StatelessWidget {
   );
 }
 
-/// Bilah kemajuan: alur kertas gelap, isian warna tinta.
 class _InkBar extends StatelessWidget {
   const _InkBar({
     required this.progress,
@@ -1098,12 +1103,12 @@ class _InkBar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 14,
     decoration: BoxDecoration(
-      color: WD.paperDark,
-      borderRadius: BorderRadius.circular(2),
+      color: Arcade.deep,
+      borderRadius: BorderRadius.circular(10),
       border: Border.all(color: WD.edge, width: 1.2),
     ),
     child: ClipRRect(
-      borderRadius: BorderRadius.circular(1),
+      borderRadius: BorderRadius.circular(10),
       child: AnimatedBuilder(
         animation: progress,
         builder: (_, _) => Align(
@@ -1148,8 +1153,9 @@ class _LevelSheetState extends State<_LevelSheet> {
     final levels = _tab == 0 ? widget.kLevels : widget.kScoreLevels;
     final value = _tab == 0 ? (p?.totalCorrect ?? 0) : (p?.totalScore ?? 0);
     final unit = _tab == 0 ? 'benar' : 'poin';
-    final current =
-    (_tab == 0 ? widget.getLevelFn : widget.getScoreLevelFn)(value);
+    final current = (_tab == 0 ? widget.getLevelFn : widget.getScoreLevelFn)(
+      value,
+    );
 
     return DraggableScrollableSheet(
       initialChildSize: 0.82,
@@ -1157,7 +1163,7 @@ class _LevelSheetState extends State<_LevelSheet> {
       minChildSize: 0.5,
       builder: (_, scroll) => Container(
         decoration: const BoxDecoration(
-          color: WD.woodLight,
+          color: Arcade.plum,
           borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
         ),
         padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
@@ -1169,7 +1175,7 @@ class _LevelSheetState extends State<_LevelSheet> {
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
                 color: WD.paperDark.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(10),
               ),
             ),
             FolderTabBar(
@@ -1185,7 +1191,7 @@ class _LevelSheetState extends State<_LevelSheet> {
               child: Container(
                 width: double.infinity,
                 decoration: const BoxDecoration(
-                  color: WD.paper,
+                  color: Arcade.deep,
                   border: Border(
                     left: BorderSide(color: WD.edge, width: 1.5),
                     right: BorderSide(color: WD.edge, width: 1.5),
@@ -1201,11 +1207,11 @@ class _LevelSheetState extends State<_LevelSheet> {
                         padding: const EdgeInsets.only(bottom: 14),
                         child: Column(
                           children: [
-                            const SectionHeading('Daftar level'),
+                            Text('Daftar level', style: Arcade.title(21)),
                             const SizedBox(height: 6),
                             Text(
                               'Capaian saat ini: $value $unit',
-                              style: WD.hand(size: 22),
+                              style: Arcade.title(17, Arcade.gold),
                             ),
                           ],
                         ),
@@ -1236,10 +1242,10 @@ class _LevelSheetState extends State<_LevelSheet> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: isCurrent ? const Color(0xFFCEF8EB) : WD.paperLight,
+            color: isCurrent ? Arcade.violet : Arcade.plum,
             borderRadius: BorderRadius.circular(13),
             border: Border.all(
-              color: isCurrent ? WD.sageDark : WD.edge,
+              color: isCurrent ? Arcade.mint : WD.edge,
               width: isCurrent ? 2 : 1.2,
             ),
           ),
@@ -1251,18 +1257,19 @@ class _LevelSheetState extends State<_LevelSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l['title'] as String, style: WD.heading(size: 19)),
-                    Text(
-                      range,
-                      style: WD.typed(size: 11.5, color: WD.textMuted),
-                    ),
+                    Text(l['title'] as String, style: Arcade.title(17)),
+                    Text(range, style: WD.typed(size: 11.5, color: Arcade.ice)),
                   ],
                 ),
               ),
               if (isCurrent)
-                Text('◀ SAAT INI', style: WD.hand(size: 19, color: WD.sageDark))
+                Text('Saat ini', style: Arcade.title(13, Arcade.mint))
               else if (passed)
-                const AppIcon(Icons.check_rounded, color: WD.sageDark, size: 22),
+                const AppIcon(
+                  Icons.check_rounded,
+                  color: Arcade.mint,
+                  size: 22,
+                ),
             ],
           ),
         ),

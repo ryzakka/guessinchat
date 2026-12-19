@@ -11,6 +11,7 @@ import '../../widgets/message_actions.dart';
 
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../widgets/galaxy_crew.dart';
 import 'package:guessinchat/widgets/quiz_round_panel.dart';
 import 'package:flutter/services.dart';
 
@@ -235,7 +236,7 @@ extension BasicScreenBuilders on BasicChatScreenState {
                     ),
                     child: Center(
                       child: isEmoji
-                          ? EmojiArt(ini, size: 11)
+                          ? PlayerPortrait(ini, size: 19)
                           : Text(
                               ini,
                               style: const TextStyle(

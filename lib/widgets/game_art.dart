@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/arcade.dart';
 import 'package:flutter/services.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
 
@@ -258,31 +259,32 @@ class PlayMedalCollection extends StatelessWidget {
       .firstOrNull;
 
   @override
-  Widget build(BuildContext context) => PaperPanel(
+  Widget build(BuildContext context) => Container(
+      decoration: Arcade.stage(),
     padding: const EdgeInsets.fromLTRB(14, 12, 14, 18),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Koleksi medali', style: WD.heading(size: 23, weight: FontWeight.w800)),
+        Text('Koleksi medali', style: Arcade.title(21)),
         const SizedBox(height: 8),
         if (nextTarget case final target?) ...[
           Text('${target - totalGames} permainan lagi untuk medali berikutnya',
-              style: WD.typed(size: 14, color: WD.ink)),
+              style: WD.typed(size: 14, color: Arcade.gold)),
           const SizedBox(height: 8),
           LinearProgressIndicator(
             value: (totalGames / target).clamp(0.0, 1.0),
             minHeight: 9,
-            color: WD.ink,
-            backgroundColor: WD.paperDark,
+            color: Arcade.gold,
+            backgroundColor: Arcade.deep,
             borderRadius: BorderRadius.circular(8),
             semanticsLabel: 'Target medali',
             semanticsValue: '$totalGames dari $target permainan',
           ),
           const SizedBox(height: 4),
-          Text('$totalGames / $target permainan', style: WD.typed(color: WD.textMuted)),
+          Text('$totalGames / $target permainan', style: WD.typed(color: Arcade.ice)),
         ] else
           Text('Semua medali terbuka! • $totalGames permainan',
-              style: WD.heading(size: 18, color: WD.sageDark)),
+              style: WD.heading(size: 18, color: Arcade.mint)),
         const SizedBox(height: 16),
         Wrap(
           spacing: 8,
@@ -314,7 +316,7 @@ class PlayMedalCollection extends StatelessWidget {
                         Text(
                           '$target game',
                           textAlign: TextAlign.center,
-                          style: WD.typed(size: 11, color: WD.textMuted),
+                          style: WD.typed(size: 11, color: Arcade.ice),
                         ),
                         if (!unlocked)
                           const UiIcon(UiIcons.gembokKunci, size: 14),
