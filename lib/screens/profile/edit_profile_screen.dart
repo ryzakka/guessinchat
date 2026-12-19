@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -288,6 +289,29 @@ class _State extends State<EditProfileScreen> {
   String _emojiCat = _kEmojiCategories.keys.first;
 
   bool _classic = false;
+  static const _samples = [
+    CrewMood.correct,
+    CrewMood.wrong,
+    CrewMood.hurry,
+    CrewMood.timeout,
+    CrewMood.streak,
+    CrewMood.winner,
+  ];
+  int _sampleIndex = 0;
+  CrewMood _sample = CrewMood.idle;
+  Timer? _sampleTimer;
+
+  void _tryExpression() {
+    _sampleTimer?.cancel();
+    setState(() {
+      _sample = _samples[_sampleIndex];
+      _sampleIndex = (_sampleIndex + 1) % _samples.length;
+    });
+    _sampleTimer = Timer(const Duration(milliseconds: 1800), () {
+      if (mounted) setState(() => _sample = CrewMood.idle);
+    });
+  }
+
   final _random = math.Random();
 
   @override
@@ -325,6 +349,7 @@ class _State extends State<EditProfileScreen> {
 
   @override
   void dispose() {
+    _sampleTimer?.cancel();
     _name.dispose();
     _tagline.dispose();
 
@@ -617,7 +642,7 @@ class _State extends State<EditProfileScreen> {
         : compact
         ? 68.0
         : 104.0;
-    final portrait = Hovering(
+    final picture = Hovering(
       distance: wide ? 5 : 2,
       child: StarAura(
         tint: Color.lerp(color, Colors.white, .45)!,
@@ -629,6 +654,7 @@ class _State extends State<EditProfileScreen> {
             ),
             child: ProfileFramedAvatar(
               key: ValueKey((_emoji, _color, _frameId)),
+              mood: _sample,
               emoji: _emoji,
               color: color,
               frame: profileFrame(_frameId),
@@ -638,6 +664,29 @@ class _State extends State<EditProfileScreen> {
         ),
       ),
     );
+    final portrait = crew == null
+        ? picture
+        : Stack(
+            children: [
+              picture,
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: IconButton.filled(
+                  tooltip: 'Coba ekspresi',
+                  style: IconButton.styleFrom(
+                    backgroundColor: Arcade.gold,
+                    foregroundColor: Arcade.ink,
+                    minimumSize: const Size.square(34),
+                    padding: const EdgeInsets.all(7),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  icon: const Icon(Icons.emoji_emotions_rounded, size: 21),
+                  onPressed: _tryExpression,
+                ),
+              ),
+            ],
+          );
     final details = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: wide
@@ -645,7 +694,9 @@ class _State extends State<EditProfileScreen> {
           : CrossAxisAlignment.start,
       children: [
         Text(
-          crew == null
+          crew != null && _sample != CrewMood.idle
+              ? _sample.label.toUpperCase()
+              : crew == null
               ? 'AVATAR KLASIK'
               : '${crew.name} · ${crew.role}'.toUpperCase(),
           style: Arcade.title(

@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'quiz_setup_sheets.dart';
+import '../../widgets/galaxy_crew.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/widgets/game_art.dart';
 
@@ -144,6 +145,8 @@ mixin TournamentMixin<T extends StatefulWidget> on State<T> {
     }
   }
 
+  Map<String, String> get podiumAvatars;
+
   void showTournamentPodium(
       List<Map<String, dynamic>> scores, int rounds) {
     Navigator.push(
@@ -151,6 +154,7 @@ mixin TournamentMixin<T extends StatefulWidget> on State<T> {
       PageRouteBuilder(
         pageBuilder: (context, a, _) => TournamentPodiumScreen(
           scores: scores,
+          avatars: podiumAvatars,
           myName: userName,
           totalRounds: rounds,
           roomName: roomName,
@@ -262,12 +266,14 @@ const _kMedPal = [
 class TournamentPodiumScreen extends StatefulWidget {
   final List<Map<String, dynamic>> scores;
   final String myName;
+  final Map<String, String> avatars;
   final int totalRounds;
   final String roomName;
 
   const TournamentPodiumScreen({
     super.key,
     required this.scores,
+    this.avatars = const {},
     required this.myName,
     required this.totalRounds,
     required this.roomName,
@@ -314,8 +320,7 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
     _stageCtrl = AnimationController(vsync: this,
         duration: const Duration(milliseconds: 1000));
     _pulseCtrl = AnimationController(vsync: this,
-        duration: const Duration(milliseconds: 1800))
-      ..repeat(reverse: true);
+        duration: const Duration(milliseconds: 1800));
     _crownCtrl = AnimationController(vsync: this,
         duration: const Duration(milliseconds: 800));
     _entryCtrl = AnimationController(vsync: this,
@@ -330,24 +335,44 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
             (i) => AnimationController(vsync: this,
             duration: Duration(milliseconds: 320 + i * 45)));
 
+  }
+
+  bool? _reduced;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    if (_reduced == reduced) return;
+    final first = _reduced == null;
+    _reduced = reduced;
+    if (reduced) {
+      _pulseCtrl.stop();
+      for (final ctrl in [_stageCtrl, _crownCtrl, _entryCtrl, _listCtrl, _confCtrl, ..._rowCtrls]) {
+        ctrl.value = 1;
+      }
+      return;
+    }
+    _pulseCtrl.repeat(reverse: true);
+    if (!first) return;
+
     // Sequenced entrance
     _stageCtrl.forward();
     Future.delayed(const Duration(milliseconds: 400), () {
-      if (!mounted) return;
+      if (!mounted || _reduced == true) return;
       _crownCtrl.forward();
       _confCtrl.forward();
       HapticFeedback.heavyImpact();
     });
     Future.delayed(const Duration(milliseconds: 700), () {
-      if (!mounted) return;
+      if (!mounted || _reduced == true) return;
       _entryCtrl.forward();
     });
     Future.delayed(const Duration(milliseconds: 1000), () {
-      if (!mounted) return;
+      if (!mounted || _reduced == true) return;
       _listCtrl.forward();
       for (var i = 0; i < _rowCtrls.length; i++) {
         Future.delayed(Duration(milliseconds: i * 45), () {
-          if (mounted) _rowCtrls[i].forward();
+          if (mounted && _reduced != true) _rowCtrls[i].forward();
         });
       }
     });
@@ -375,7 +400,7 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
         body: Stack(children: [
 
           // ── Starfield
-          const Positioned.fill(child: _Starfield()),
+          if (_reduced != true) const Positioned.fill(child: _Starfield()),
 
           // ── Radial ambient di atas (spotlight dari langit-langit)
           Positioned(top: -60, left: 0, right: 0,
@@ -400,7 +425,7 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
           ),
 
           // ── Confetti
-          Positioned.fill(child: AnimatedBuilder(
+          if (_reduced != true) Positioned.fill(child: AnimatedBuilder(
             animation: _confCtrl,
             builder: (_, _) => CustomPaint(
               painter: _ConfettiPainter(
@@ -421,12 +446,22 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
             ),
 
             // Podium stage hero
-            _PodiumStage(
-              top3: top3,
-              myName: widget.myName,
-              stageCtrl: _stageCtrl,
-              pulseCtrl: _pulseCtrl,
-              crownCtrl: _crownCtrl,
+            SizedBox(
+              height: (MediaQuery.sizeOf(context).height * .41).clamp(110.0, 260.0),
+              child: FittedBox(
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  width: MediaQuery.sizeOf(context).width.clamp(300.0, 570.0),
+                  child: _PodiumStage(
+                    avatars: widget.avatars,
+                    top3: top3,
+                    myName: widget.myName,
+                    stageCtrl: _stageCtrl,
+                    pulseCtrl: _pulseCtrl,
+                    crownCtrl: _crownCtrl,
+                  ),
+                ),
+              ),
             ),
 
             // Scrollable list section
@@ -449,6 +484,7 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
                         child: FadeTransition(
                           opacity: _entryCtrl,
                           child: _PersonalCard(
+                            avatar: widget.avatars[widget.myName],
                             rank: _myRank,
                             score: _myScore,
                             name: widget.myName,
@@ -480,6 +516,7 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
                           child: _PlayerRow(
                             rank: i + 1,
                             name: name,
+                            avatar:widget.avatars[name],
                             score: s['score'] as int? ?? 0,
                             isMe: name == widget.myName,
                             maxScore: _maxScore,
@@ -542,10 +579,7 @@ class _AppBar extends StatelessWidget {
                 size: 15, color: _kText),
           ),
         ),
-        const Spacer(),
-
-        // Center badge + subtitle
-        Column(mainAxisSize: MainAxisSize.min, children: [
+        Expanded(child: FittedBox(fit: BoxFit.scaleDown, child: Column(mainAxisSize: MainAxisSize.min, children: [
           // Red pill badge
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
@@ -574,9 +608,7 @@ class _AppBar extends StatelessWidget {
               style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500,
                   color: _kText.withValues(alpha: 0.40),
                   decoration: TextDecoration.none)),
-        ]),
-
-        const Spacer(),
+        ]))),
         const SizedBox(width: 40),
       ]),
     );
@@ -589,10 +621,11 @@ class _AppBar extends StatelessWidget {
 class _PodiumStage extends StatelessWidget {
   final List<Map<String, dynamic>> top3;
   final String myName;
+  final Map<String, String> avatars;
   final AnimationController stageCtrl, pulseCtrl, crownCtrl;
 
   const _PodiumStage({
-    required this.top3, required this.myName,
+    required this.top3, required this.myName, required this.avatars,
     required this.stageCtrl, required this.pulseCtrl, required this.crownCtrl,
   });
 
@@ -607,13 +640,10 @@ class _PodiumStage extends StatelessWidget {
     return AnimatedBuilder(
       animation: Listenable.merge([stageCtrl, pulseCtrl, crownCtrl]),
       builder: (_, _) {
-        final tRise  = CurvedAnimation(
-            parent: stageCtrl, curve: Curves.easeOutCubic).value;
-        final tFade  = CurvedAnimation(
-            parent: stageCtrl, curve: Curves.easeIn).value;
+        final tRise = Curves.easeOutCubic.transform(stageCtrl.value);
+        final tFade = Curves.easeIn.transform(stageCtrl.value);
         final pulse  = pulseCtrl.value;
-        final crown  = CurvedAnimation(
-            parent: crownCtrl, curve: Curves.elasticOut).value;
+        final crown = Curves.elasticOut.transform(crownCtrl.value);
 
         return SizedBox(
           height: 260,
@@ -684,6 +714,7 @@ class _PodiumStage extends StatelessWidget {
                   final score   = entry['score'] as int? ?? 0;
                   final isMe    = name == myName;
                   final isFirst = rank == 1;
+                  final avatar = avatars[name];
                   final av      = _avColor(name);
                   final pal     = _kMedPal[_stageRankIdx[col]];
                   final accent  = pal[1];
@@ -697,7 +728,9 @@ class _PodiumStage extends StatelessWidget {
                         children: [
 
                           // Crown or medal emoji
-                          if (isFirst)
+                          if (isFirst && Crew.find(avatar ?? '') != null)
+                            const SizedBox(height: 28)
+                          else if (isFirst)
                             Transform.scale(
                               scale: crown.clamp(0.0, 1.15),
                               child: const EmojiText('👑',
@@ -736,7 +769,10 @@ class _PodiumStage extends StatelessWidget {
                                   ),
                               ],
                             ),
-                            child: Center(child: Text(_initials(name),
+                            child: avatar != null
+                                ? PlayerPortrait(avatar, size: _avSize[col],
+                                    mood: stageCtrl.value < .72 ? CrewMood.idle : CrewMood.podium(rank))
+                                : Center(child: Text(_initials(name),
                                 style: TextStyle(
                                     color: AppTheme.surface,
                                     fontSize: isFirst ? 26 : 17,
@@ -909,7 +945,8 @@ class _PersonalCard extends StatelessWidget {
   final String name;
   final AnimationController pulseCtrl;
 
-  const _PersonalCard({required this.rank, required this.score,
+  final String? avatar;
+  const _PersonalCard({this.avatar, required this.rank, required this.score,
     required this.name, required this.pulseCtrl});
 
   @override
@@ -954,8 +991,9 @@ class _PersonalCard extends StatelessWidget {
       child: Row(children: [
         // Medal + avatar stack
         Stack(children: [
-          // Avatar circle
-          Container(
+          if (avatar != null)
+            PlayerPortrait(avatar!, size: 62, mood: CrewMood.podium(rank))
+          else Container(
             width: 58, height: 58,
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -972,8 +1010,7 @@ class _PersonalCard extends StatelessWidget {
                 isWinner ? '👑' : _emojiForRank(rank),
                 style: const TextStyle(fontSize: 26))),
           ),
-          // Small avatar initials bottom-right
-          Positioned(
+          if (avatar == null) Positioned(
             bottom: 0, right: -4,
             child: Container(
               width: 24, height: 24,
@@ -1103,7 +1140,8 @@ class _PlayerRow extends StatefulWidget {
   final String name;
   final bool isMe;
 
-  const _PlayerRow({required this.rank, required this.name,
+  final String? avatar;
+  const _PlayerRow({this.avatar, required this.rank, required this.name,
     required this.score, required this.isMe, required this.maxScore});
 
   @override State<_PlayerRow> createState() => _PlayerRowState();
@@ -1118,9 +1156,19 @@ class _PlayerRowState extends State<_PlayerRow>
     super.initState();
     _barCtrl = AnimationController(vsync: this,
         duration: const Duration(milliseconds: 800));
-    // Delay bar fill to look smooth
+  }
+  bool _started = false;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _barCtrl.value = 1;
+      return;
+    }
+    if (_started) return;
+    _started = true;
     Future.delayed(const Duration(milliseconds: 200), () {
-      if (mounted) _barCtrl.forward();
+      if (mounted && !_barCtrl.isCompleted) _barCtrl.forward();
     });
   }
 
@@ -1209,7 +1257,9 @@ class _PlayerRowState extends State<_PlayerRow>
             boxShadow: [BoxShadow(color: _darken(av).withValues(alpha: 0.45),
                 blurRadius: 0, offset: const Offset(0, 2))],
           ),
-          child: Center(child: Text(_initials(widget.name),
+          child: widget.avatar != null
+              ? PlayerPortrait(widget.avatar!, size: 36)
+              : Center(child: Text(_initials(widget.name),
               style: const TextStyle(color: AppTheme.surface, fontSize: 13,
                   fontWeight: FontWeight.w900,
                   decoration: TextDecoration.none))),

@@ -643,6 +643,8 @@ extension BasicScreenBuilders on BasicChatScreenState {
       _ => 'Mudah',
     };
     return QuizRoundPanel(
+      avatar: initialsFor(userName),
+      streak: currentStreak,
       spectator: spectator,
       blocked: !canPlay,
       submitting: submitting,

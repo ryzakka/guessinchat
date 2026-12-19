@@ -262,10 +262,11 @@ class HomeLobbyHero extends StatelessWidget {
     required this.onCreate,
     required this.onExplore,
     this.displayName,
+    this.avatar,
   });
   final Widget joinCard;
   final VoidCallback onCreate, onExplore;
-  final String? displayName;
+  final String? displayName, avatar;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -330,7 +331,7 @@ class HomeLobbyHero extends StatelessWidget {
                 ),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(backgroundColor: Arcade.violet),
-                  onPressed: () => openPractice(context),
+                  onPressed: () => openPractice(context, avatar: avatar),
                   icon: const Icon(Icons.bolt_rounded),
                   label: const Text('Latihan solo'),
                 ),

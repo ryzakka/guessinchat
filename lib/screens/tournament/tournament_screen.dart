@@ -209,6 +209,15 @@ class _TCSState extends State<TournamentScreen>
   String get roomCode => widget.roomCode;
   @override
   String get userName => widget.userName;
+
+  @override
+  Map<String, String> get podiumAvatars => {
+    for (final player in _cache.entries)
+      if ((player.value['emoji'] ?? '').isNotEmpty)
+        player.key: player.value['emoji']!,
+    if (!spectator && widget.userProfile != null)
+      userName: widget.userProfile!.avatarEmoji,
+  };
   @override
   String get roomName => widget.roomName;
   @override
@@ -1263,7 +1272,12 @@ class _TCSState extends State<TournamentScreen>
                   ),
                 ),
               // Quiz effects
-              QuizEffectsOverlay(event: quizEffectEvent),
+              QuizEffectsOverlay(
+                event: quizEffectEvent,
+                avatar: spectator
+                    ? null
+                    : (widget.userProfile?.avatarEmoji ?? _initials(userName)),
+              ),
 
               // Race overlay
               if (showRaceOverlay && _tournamentMode)
@@ -2179,6 +2193,8 @@ class _TCSState extends State<TournamentScreen>
       _ => 'Mudah',
     };
     return QuizRoundPanel(
+      avatar: widget.userProfile?.avatarEmoji ?? _initials(userName),
+      streak: currentStreak,
       spectator: spectator,
       blocked: !canPlay,
       submitting: submitting,

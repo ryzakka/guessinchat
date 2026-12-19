@@ -1,4 +1,6 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../theme/arcade_motion.dart';
 import 'game_art.dart';
 
 /// Single emoji IDs keep avatars legible on older clients. These are separate
@@ -25,8 +27,50 @@ enum Crew {
   }
 }
 
+enum CrewMood {
+  idle('Santai'),
+  focus('Fokus'),
+  hurry('Waktu menipis'),
+  correct('Benar'),
+  wrong('Belum tepat'),
+  timeout('Waktu habis'),
+  streak('Beruntun'),
+  winner('Juara'),
+  finish('Selesai');
+
+  const CrewMood(this.label);
+  final String label;
+
+  static CrewMood round({
+    required int seconds,
+    required bool answered,
+    required bool closed,
+    required String? choice,
+    required String correctKey,
+    int streak = 0,
+  }) {
+    if (answered && choice != null && correctKey.isNotEmpty) {
+      if (choice != correctKey) return wrong;
+      return streak >= 3 ? CrewMood.streak : correct;
+    }
+    if (answered) return focus;
+    if (seconds <= 0) return timeout;
+    if (closed) return finish;
+    return seconds <= 5 ? hurry : focus;
+  }
+
+  static CrewMood podium(int rank) => switch (rank) {
+    1 => winner,
+    2 || 3 => correct,
+    _ => finish,
+  };
+}
+
 class PlayerPortrait extends StatelessWidget {
-  const PlayerPortrait(this.id, {super.key, required this.size});
+  const PlayerPortrait(this.id, {super.key, required this.size, this.mood});
+
+  /// Leave null for static thumbnails, particularly in long lists of messages.
+  final CrewMood? mood;
   final String id;
   final double size;
   @override
@@ -46,10 +90,26 @@ class PlayerPortrait extends StatelessWidget {
         ),
       );
     }
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final animated = mood != null && !reduced;
+    final phase = animated ? ArcadeMotion.clock(context) : null;
+    Widget paint(double t) => CustomPaint(
+      size: Size.square(size),
+      painter: _Portrait(crew, mood ?? CrewMood.idle, phase, t),
+    );
     return Semantics(
-      label: crew.name,
+      label: mood == null ? crew.name : '${crew.name}, ${mood!.label}',
       image: true,
-      child: CustomPaint(size: Size.square(size), painter: _Portrait(crew)),
+      child: RepaintBoundary(
+        child: !animated
+            ? paint(1)
+            : TweenAnimationBuilder<double>(
+                key: ValueKey((crew, mood)),
+                duration: const Duration(milliseconds: 1050),
+                tween: Tween(begin: 0, end: 1),
+                builder: (_, t, _) => paint(t),
+              ),
+      ),
     );
   }
 }
@@ -57,7 +117,10 @@ class PlayerPortrait extends StatelessWidget {
 /// Artwork in a 100×100 view box, drawn at the target resolution even for
 /// the small player stacks. No external fonts or network images required.
 class _Portrait extends CustomPainter {
-  const _Portrait(this.crew);
+  _Portrait(this.crew, this.mood, this.clock, this.t) : super(repaint: clock);
+  final CrewMood mood;
+  final Animation<double>? clock;
+  final double t;
   final Crew crew;
   static const ink = 0xff221641,
       milk = 0xfffff8e5,
@@ -66,7 +129,11 @@ class _Portrait extends CustomPainter {
       gold = 0xffffd856,
       teal = 0xff56ffe3;
   @override
-  bool shouldRepaint(_Portrait oldDelegate) => oldDelegate.crew != crew;
+  bool shouldRepaint(_Portrait oldDelegate) =>
+      oldDelegate.crew != crew ||
+      oldDelegate.mood != mood ||
+      oldDelegate.clock != clock ||
+      oldDelegate.t != t;
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
@@ -171,6 +238,248 @@ class _Portrait extends CustomPainter {
       line: line,
     );
     final top = crew.top, base = crew.base;
+    // A one-shot reaction and the shared idle clock are independent. Timer
+    // rebuilds therefore never restart a jump or interrupt a blink.
+    final phase = ((clock?.value ?? 0) * 3 + crew.index * .13) % 1;
+    final breath = clock == null ? 0.0 : math.sin(phase * 4 * math.pi);
+    final blink = clock != null && phase > .92 && phase < .96;
+    final wave = math.sin(math.pi * t);
+    final jump = math.sin(math.pi * t * 2).abs() * (1 - t);
+    final robot = crew == Crew.piko;
+    final happy = mood == CrewMood.correct || mood == CrewMood.finish;
+    final brilliant = mood == CrewMood.winner || mood == CrewMood.streak;
+    final hurried = mood == CrewMood.hurry;
+    final sad = mood == CrewMood.wrong || mood == CrewMood.timeout;
+    final accent = robot ? teal : ink;
+    final faceY = robot ? 51.0 : 54.0;
+    final mouthY = robot ? 59.0 : 63.0;
+    final sway = sad ? math.sin(math.pi * 8 * t) * wave : 0.0;
+    final lift = brilliant
+        ? jump * 14
+        : happy
+        ? jump * 10
+        : 0.0;
+    final tilt = brilliant
+        ? wave * math.sin(math.pi * 4 * t) * .16
+        : sad
+        ? sway * .1
+        : 0.0;
+    // Keep the crown and ear tips inside the portrait during the jump.
+    final space = mood == CrewMood.winner ? 5.0 : 0.0;
+    final zoom = 1 - (space + lift * .86) / 100;
+    canvas.translate(50 + sway * 3, 87 - lift);
+    canvas.scale(zoom);
+    canvas.rotate(tilt);
+    canvas.scale(
+      1 + wave * .025,
+      1 + breath * .018 - (sad ? .075 * wave : 0.0),
+    );
+    canvas.translate(-50, -87);
+
+    // Facial features are redrawn for each pose, including Piko's LED visor.
+    void expression() {
+      pair(() {
+        final y = faceY;
+        oval(robot ? 25 : 23, y + 10, robot ? 9 : 12, 5, 0xdfff7594);
+        if (mood == CrewMood.focus) {
+          stroke(
+            Path()
+              ..moveTo(26, y - 14)
+              ..lineTo(39, y - 10),
+            accent,
+            2.8,
+          );
+        }
+        if (brilliant) {
+          if (!robot) oval(33, y, 18, 19, ink);
+          star(33, y, 7.2 + breath * .8, robot ? teal : gold);
+        } else if (happy) {
+          stroke(
+            Path()
+              ..moveTo(26, y + 2)
+              ..quadraticBezierTo(33, y - 10, 40, y + 2),
+            accent,
+            4,
+          );
+        } else if (sad) {
+          if (mood == CrewMood.timeout) {
+            stroke(
+              Path()
+                ..moveTo(28, y - 5)
+                ..lineTo(38, y + 5)
+                ..moveTo(38, y - 5)
+                ..lineTo(28, y + 5),
+              accent,
+              3.8,
+            );
+          } else {
+            stroke(
+              Path()
+                ..moveTo(26, y - 4)
+                ..lineTo(38, y)
+                ..lineTo(26, y + 4),
+              accent,
+              3.6,
+            );
+          }
+        } else if (blink) {
+          stroke(
+            Path()
+              ..moveTo(27, y)
+              ..quadraticBezierTo(33, y + 3, 39, y),
+            accent,
+            3.6,
+          );
+        } else if (hurried) {
+          oval(33, y, 16, 17, white, line: robot ? 0 : 2.4);
+          oval(33, y, 7, 10, ink);
+          oval(32, y - 2, 3, 3, white);
+        } else if (robot) {
+          box(28, 43, 10, 16, 5, teal, line: 0);
+        } else if (crew == Crew.zumi) {
+          oval(32, 53, 19, 21, ink);
+          star(32, 53, 7, teal);
+        } else {
+          final look = mood == CrewMood.focus ? 1.0 : 0.0;
+          oval(33 + look, 54, 12, 16, ink);
+          oval(31 + look, 51, 4.8, 5, white);
+          oval(35 + look, 58, 4, 3.5, 0xff9770ef);
+        }
+      });
+      final y = mouthY;
+      if (happy || brilliant) {
+        final depth = brilliant ? 18.0 : 14.0;
+        draw(
+          Path()
+            ..moveTo(40, y - 2)
+            ..lineTo(60, y - 2)
+            ..quadraticBezierTo(50, y + depth, 40, y - 2),
+          robot
+              ? teal
+              : crew == Crew.kiko
+              ? 0xffff8239
+              : pink,
+          line: 2.6,
+        );
+        if (!robot) {
+          stroke(
+            Path()
+              ..moveTo(45, y)
+              ..lineTo(55, y),
+            white,
+            2,
+          );
+        }
+        final scale = 4 + wave * 3 + breath;
+        star(10, 36 - lift * .3, scale, gold);
+        star(87, 19 + lift * .35, scale + 2, brilliant ? gold : white);
+        if (brilliant) {
+          if (mood == CrewMood.winner) {
+            // A small raised crown leaves the ears and visor visible.
+            canvas.save();
+            canvas.translate(50, 14 - 3 * wave);
+            canvas.rotate(-.14 + breath * .06);
+            draw(
+              Path()
+                ..moveTo(-13, 5)
+                ..lineTo(-17, -8)
+                ..lineTo(-6, -3)
+                ..lineTo(0, -13)
+                ..lineTo(7, -3)
+                ..lineTo(17, -8)
+                ..lineTo(13, 5)
+                ..close(),
+              milk,
+              shade: gold,
+              line: 2.3,
+            );
+            box(-14, 4, 28, 5, 2, gold, line: 2);
+            oval(0, 1, 6, 6, pink, line: 1);
+            canvas.restore();
+          }
+          star(89, 72, scale, teal);
+          star(20, 82, scale, white);
+        }
+      } else if (sad) {
+        stroke(
+          Path()
+            ..moveTo(43, y + 4)
+            ..quadraticBezierTo(50, y - 5, 57, y + 4),
+          accent,
+          3.5,
+        );
+        final drop = wave * 6;
+        draw(
+          Path()
+            ..moveTo(74, y - 4 + drop)
+            ..quadraticBezierTo(62, y + 10 + drop, 74, y + 11 + drop)
+            ..quadraticBezierTo(84, y + 11 + drop, 74, y - 4 + drop),
+          0xff6adfff,
+          line: 1.6,
+        );
+      } else if (hurried) {
+        oval(50, y + 2, 9, 9 + breath * 2, robot ? teal : pink, line: 2.8);
+        stroke(
+          Path()
+            ..moveTo(86, 13 + breath * 2)
+            ..lineTo(83, 23 + breath * 2),
+          gold,
+          5,
+        );
+        oval(82, 30 + breath * 2, 5, 5, gold);
+      } else if (robot) {
+        stroke(
+          Path()
+            ..moveTo(44, 58)
+            ..quadraticBezierTo(50, 65, 56, 58),
+          teal,
+          3,
+        );
+      } else if (crew == Crew.kiko) {
+        oval(50, 63, 18, 12, 0xffff8054, line: 2.5);
+        stroke(
+          Path()
+            ..moveTo(44, 62)
+            ..lineTo(56, 62),
+          ink,
+          1.7,
+        );
+      } else if (crew == Crew.lumi || crew == Crew.zumi) {
+        draw(
+          Path()
+            ..moveTo(43, 61)
+            ..lineTo(57, 61)
+            ..quadraticBezierTo(50, 78, 43, 61),
+          pink,
+          line: 2.6,
+        );
+      } else {
+        oval(50, 60, 8, 5, ink);
+        pair(
+          () => stroke(
+            Path()
+              ..moveTo(50, 61)
+              ..quadraticBezierTo(46, 69, 41, 64),
+            ink,
+            2.7,
+          ),
+        );
+        if (crew == Crew.raka) {
+          pair(
+            () => draw(
+              Path()
+                ..moveTo(42, 65)
+                ..lineTo(46, 71)
+                ..lineTo(48, 65)
+                ..close(),
+              white,
+              line: 1.4,
+            ),
+          );
+        }
+      }
+    }
+
     // Suit and collar.
     oval(50, 85, 49, 23, 0xff7268ff, shade: 0xff3f2999, line: 3);
     box(33, 78, 34, 12, 6, 0xffd0eaff, shade: 0xff789ef1);
@@ -275,17 +584,7 @@ class _Portrait extends CustomPainter {
         pair(() => box(4, 41, 16, 26, 7, gold, shade: 0xffff7695));
         box(11, 23, 78, 58, 21, top, shade: base, line: 3.4);
         box(17, 32, 66, 41, 16, 0xff372f73, shade: 0xff121335);
-        pair(() {
-          box(28, 43, 10, 17, 5, teal, line: 0);
-          oval(25, 61, 10, 4, pink);
-        });
-        stroke(
-          Path()
-            ..moveTo(44, 57)
-            ..quadraticBezierTo(50, 64, 56, 57),
-          teal,
-          3,
-        );
+        expression();
         star(70, 34, 6, white);
         canvas.restore();
         return;
@@ -376,60 +675,7 @@ class _Portrait extends CustomPainter {
       box(14, 29, 72, 12, 6, 0xff704bf0, shade: 0xff4830b6);
       star(64, 31, 10, gold);
     }
-    pair(() {
-      oval(24, 64, 12, 6, 0xdfff7594);
-      if (crew == Crew.zumi) {
-        oval(32, 53, 19, 21, ink);
-        star(32, 53, 7, teal);
-      } else {
-        oval(33, 54, 12, 16, ink);
-        oval(31, 51, 4.8, 5, white);
-        oval(35, 58, 4, 3.5, 0xff9770ef);
-      }
-    });
-    if (crew == Crew.kiko) {
-      oval(50, 63, 18, 12, 0xffff8054, line: 2.5);
-      stroke(
-        Path()
-          ..moveTo(44, 62)
-          ..lineTo(56, 62),
-        ink,
-        1.7,
-      );
-    } else if (crew == Crew.lumi || crew == Crew.zumi) {
-      draw(
-        Path()
-          ..moveTo(43, 61)
-          ..lineTo(57, 61)
-          ..quadraticBezierTo(50, 78, 43, 61),
-        pink,
-        line: 2.6,
-      );
-    } else {
-      oval(50, 60, 8, 5, ink);
-      pair(
-        () => stroke(
-          Path()
-            ..moveTo(50, 61)
-            ..quadraticBezierTo(46, 69, 41, 64),
-          ink,
-          2.7,
-        ),
-      );
-      if (crew == Crew.raka) {
-        pair(
-          () => draw(
-            Path()
-              ..moveTo(42, 65)
-              ..lineTo(46, 71)
-              ..lineTo(48, 65)
-              ..close(),
-            white,
-            line: 1.4,
-          ),
-        );
-      }
-    }
+    expression();
     canvas.restore();
   }
 }

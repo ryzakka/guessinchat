@@ -622,6 +622,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
 
       setState(() {
         activeQuiz = data;
+        quizEffectEvent = null;
         usedItems.clear();
         hiddenKeys = {};
         secondsLeft = remainingSeconds(

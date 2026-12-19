@@ -2,7 +2,7 @@
 
 Pemeriksaan ini memakai ekspor metadata Supabase berisi 370 baris. Tidak ada migrasi, perubahan kebijakan akses, atau penulisan ke proyek Supabase selama pemeriksaan.
 
-[Pratinjau setelah login](#pratinjau-setelah-login) · [Halaman masuk dan latihan solo](#pratinjau-web)
+[Animasi karakter](#ekspresi-karakter) · [Pratinjau setelah login](#pratinjau-setelah-login) · [Halaman masuk dan latihan solo](#pratinjau-web)
 
 ## Peta fitur
 
@@ -54,6 +54,23 @@ Pada ponsel 390 × 844 piksel, pilihan tersusun vertikal. Layar yang lebih lebar
 Ikuti Nara dari beranda hingga papan peringkat. Tangkapan layar ini menampilkan antarmuka Flutter asli di Chromium dengan simulasi Supabase lokal. Nama, ruang, pesan, soal, dan skor merupakan data contoh.
 
 **Ponsel** · 390 × 844 piksel. Ketuk gambar untuk memperbesar atau buka tautan di bawahnya untuk melihat layar yang sama di desktop.
+
+### Ekspresi karakter
+
+![Delapan kru galaksi saat bersiap, fokus, kehabisan waktu, menjawab, dan menang](docs/pratinjau/ekspresi.gif)
+
+Buka **Profil → Ubah profil → Avatar** dan pilih salah satu **Kru galaksi**. Ketuk [tombol senyum kuning di samping karakter](docs/pratinjau/coba-ekspresi.png) beberapa kali untuk mencoba enam reaksi. Setelah sebentar, karakter kembali santai. Mencoba ekspresi tidak mengubah profil.
+
+- Saat soal muncul, karakter memasang wajah fokus. Jika belum menjawab ketika tersisa lima detik, matanya membesar. Saat waktu habis, matanya berubah menjadi tanda silang.
+- Di kuis biasa dan turnamen, karakter bereaksi setelah jawaban tercatat. Karakter melompat ketika benar dan menggeleng ketika salah. Tiga jawaban benar beruntun membuat matanya berbinar.
+- Di podium turnamen, juara pertama memakai mahkota. Juara kedua dan ketiga ikut tersenyum.
+- Buka latihan solo dari beranda untuk bermain bersama karakter pilihanmu. Jika **Kurangi animasi** aktif, ekspresi karakter tetap berubah tanpa gerakan.
+
+| Jawaban benar | Jawaban salah | Juara turnamen |
+| --- | --- | --- |
+| ![Mika tersenyum dan mendapat dua poin](docs/pratinjau/kuis-benar.png) | ![Mika menggeleng saat jawaban belum tepat](docs/pratinjau/kuis-salah.png) | ![Mika memakai mahkota di podium Piala Komet](docs/pratinjau/podium-turnamen.png) |
+
+GIF ini memperlihatkan delapan karakter berdampingan untuk membandingkan gerakannya. Tiga tangkapan layar di atas menampilkan antarmuka permainan dengan data simulasi.
 
 ### Studio profil
 

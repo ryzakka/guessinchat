@@ -1,6 +1,6 @@
 # guessinchat
 
-[Studio profil](SUPABASE_UI.md#studio-profil) · [Lihat galeri setelah login](SUPABASE_UI.md#pratinjau-setelah-login) · [Lihat halaman masuk dan latihan solo](SUPABASE_UI.md#pratinjau-web)
+[Animasi karakter](SUPABASE_UI.md#ekspresi-karakter) · [Studio profil](SUPABASE_UI.md#studio-profil) · [Lihat galeri setelah login](SUPABASE_UI.md#pratinjau-setelah-login) · [Lihat halaman masuk dan latihan solo](SUPABASE_UI.md#pratinjau-web)
 
 Di arena turnamen desktop, pemain bisa mengikuti skor, membaca chat, dan menjawab soal dalam satu layar. Pratinjau ini memakai data fiktif.
 

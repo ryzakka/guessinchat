@@ -428,6 +428,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               border: Border.all(color: Arcade.gold, width: 3),
             ),
             child: ProfileFramedAvatar(
+              mood: CrewMood.idle,
               emoji: p?.avatarEmoji ?? '🌟',
               color: avatarColor,
               frame: frame,

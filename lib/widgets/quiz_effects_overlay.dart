@@ -9,7 +9,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
+import '../theme/arcade.dart';
 import 'game_art.dart';
+import 'galaxy_crew.dart';
 
 class QuizEffectEvent {
   final bool isCorrect;
@@ -17,6 +19,9 @@ class QuizEffectEvent {
   final int streak;
   final String diffKey;
   final String? streakLabel;
+
+  CrewMood get mood => !isCorrect ? CrewMood.wrong
+      : streak >= 3 ? CrewMood.streak : CrewMood.correct;
 
   final int _uid;
   static int _seq = 0;
@@ -39,7 +44,8 @@ class QuizEffectEvent {
 class QuizEffectsOverlay extends StatefulWidget {
   final QuizEffectEvent? event;
 
-  const QuizEffectsOverlay({super.key, this.event});
+  final String? avatar;
+  const QuizEffectsOverlay({super.key, this.event, this.avatar});
 
   @override
   State<QuizEffectsOverlay> createState() => _QuizEffectsOverlayState();
@@ -118,7 +124,17 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
   @override
   void didUpdateWidget(covariant QuizEffectsOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.event != null && widget.event != oldWidget.event) {
+    if (widget.event == oldWidget.event) return;
+    _event = null;
+    for (final controller in [
+      _ambientCtrl, _flashCtrl, _burstCtrl, _cardCtrl,
+      _confettiCtrl, _streakCtrl, _tokenCtrl,
+    ]) {
+      controller.stop();
+    }
+    if (widget.event == null) {
+      _runId++; // Invalidate callbacks when the next round clears the result.
+    } else {
       _trigger(widget.event!);
     }
   }
@@ -258,6 +274,7 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
 
     final event = _event;
     if (event == null) return const SizedBox.shrink();
+    final crew = Crew.find(widget.avatar ?? "");
     if (MediaQuery.disableAnimationsOf(context)) {
       return IgnorePointer(
         child: SafeArea(
@@ -266,9 +283,9 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
             child: Semantics(
               liveRegion: true,
               child: Chip(
-                avatar: Icon(
-                  event.isCorrect ? Icons.star_rounded : Icons.info_outline,
-                ),
+                avatar: crew != null
+                    ? PlayerPortrait(crew.id, size: 24, mood: event.mood)
+                    : Icon(event.isCorrect ? Icons.star_rounded : Icons.info_outline),
                 label: Text(
                   event.isCorrect
                       ? 'Benar! +${event.points} poin'
@@ -338,6 +355,8 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
                 builder: (_, _) => FittedBox(
                   fit: BoxFit.scaleDown,
                   child: _CinematicResultCard(
+                    key: ValueKey(event),
+                    crew: crew,
                     event: event,
                     progress: _cardCtrl.value,
                     ambient: _ambientCtrl.value,
@@ -353,6 +372,8 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
               child: AnimatedBuilder(
                 animation: Listenable.merge([_streakCtrl, _ambientCtrl]),
                 builder: (_, _) => _StreakBanner(
+                  key: ValueKey(event),
+                  crew: crew,
                   event: event,
                   progress: _streakCtrl.value,
                   ambient: _ambientCtrl.value,
@@ -370,7 +391,10 @@ class _CinematicResultCard extends StatelessWidget {
   final double progress;
   final double ambient;
 
+  final Crew? crew;
   const _CinematicResultCard({
+    super.key,
+    required this.crew,
     required this.event,
     required this.progress,
     required this.ambient,
@@ -389,7 +413,7 @@ class _CinematicResultCard extends StatelessWidget {
     final y = (1.0 - enter) * 36 - (1.0 - hold) * 28;
     final shake = correct ? 0.0 : math.sin(progress * math.pi * 18) * (1.0 - progress).clamp(0.0, 1.0) * 14;
 
-    final primary = correct ? AppTheme.success : AppTheme.error;
+    final primary = correct ? Arcade.mint : Arcade.coral;
     final secondary = correct ? AppTheme.quizGold : AppTheme.warningAmber;
     final dark = correct ? AppTheme.successMid : AppTheme.errorDark;
 
@@ -420,24 +444,17 @@ class _CinematicResultCard extends StatelessWidget {
                 width: 250,
                 padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  image: DecorationImage(
-                    image: AssetImage(AssetResolver.resolve(correct ? GameAssets.dimWeave : GameAssets.wornWeave)),
-                    fit: BoxFit.cover, opacity: 0.08,
-                  ),
+                  borderRadius: BorderRadius.circular(26),
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      AppTheme.surface.withValues(alpha: 0.96),
-                      primary.withValues(alpha: 0.17),
-                      secondary.withValues(alpha: 0.12),
+                      correct ? const Color(0xff215570) : const Color(0xff712e62),
+                      Arcade.plum,
+                      Arcade.deep,
                     ],
                   ),
-                  border: Border.all(
-                    color: primary.withValues(alpha: 0.52),
-                    width: 1.8,
-                  ),
+                  border: Border.all(color: primary, width: 2),
                   boxShadow: [
                     BoxShadow(
                       color: primary.withValues(alpha: 0.42),
@@ -455,14 +472,10 @@ class _CinematicResultCard extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    FoxArt(correct ? FoxPose.cheering : FoxPose.panic, size: 78),
-                    GameArt(
-                      !correct ? GameAssets.broken
-                          : event.streak >= 5 ? GameAssets.best
-                          : event.streak >= 3 ? GameAssets.perfect : GameAssets.good,
-                      width: 160, height: 50,
-                    ),
-                    const SizedBox(height: 16),
+                    if (crew != null)
+                      PlayerPortrait(crew!.id, size: 104, mood: event.mood)
+                    else FoxArt(correct ? FoxPose.cheering : FoxPose.panic, size: 78),
+                    const SizedBox(height: 12),
                     Text(
                       correct ? 'BENAR!' : 'BELUM TEPAT',
                       textAlign: TextAlign.center,
@@ -470,7 +483,7 @@ class _CinematicResultCard extends StatelessWidget {
                         fontSize: correct ? 28 : 24,
                         letterSpacing: 0.8,
                         fontWeight: FontWeight.w900,
-                        color: correct ? const Color(0xFF074B3E) : const Color(0xFF68152B),
+                        color: primary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -483,7 +496,7 @@ class _CinematicResultCard extends StatelessWidget {
                         fontSize: 13.5,
                         height: 1.35,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textSecondary,
+                        color: Arcade.ice,
                       ),
                     ),
                     if (correct && event.streak >= 2) ...[
@@ -603,7 +616,10 @@ class _StreakBanner extends StatelessWidget {
   final double progress;
   final double ambient;
 
+  final Crew? crew;
   const _StreakBanner({
+    super.key,
+    required this.crew,
     required this.event,
     required this.progress,
     required this.ambient,
@@ -648,8 +664,12 @@ class _StreakBanner extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const FoxArt(FoxPose.flying, size: 40),
-                const GameArt(GameAssets.combo, width: 74, height: 28),
+                if (crew != null)
+                  PlayerPortrait(crew!.id, size: 44, mood: CrewMood.streak)
+                else ...[
+                  const FoxArt(FoxPose.flying, size: 40),
+                  const GameArt(GameAssets.combo, width: 74, height: 28),
+                ],
                 const SizedBox(width: 10),
                 Flexible(
                   child: EmojiText(

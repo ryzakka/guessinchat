@@ -379,6 +379,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SliverToBoxAdapter(
                 child: HomeLobbyHero(
+                  avatar: _profile?.avatarEmoji,
                   displayName: _profile?.displayName,
                   onCreate: _showCreateSheet,
                   onExplore: widget.onExplore ?? _toggleSearchMobile,

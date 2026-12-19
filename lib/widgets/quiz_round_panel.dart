@@ -5,6 +5,7 @@ import '../theme/arcade.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'game_art.dart';
+import 'galaxy_crew.dart';
 import '../theme/war_diary_theme.dart';
 
 List<String> quizOptionTexts(dynamic input) {
@@ -33,6 +34,8 @@ class QuizRoundPanel extends StatefulWidget {
     required this.closed,
     required this.onAnswer,
     this.selectedKey,
+    this.avatar,
+    this.streak = 0,
     this.heading = 'Pertanyaan',
     this.details = '',
     this.dark = false,
@@ -49,7 +52,8 @@ class QuizRoundPanel extends StatefulWidget {
   final Object roundId;
   final String question, correctKey, heading, details;
   final List<String> options;
-  final String? selectedKey;
+  final String? selectedKey, avatar;
+  final int streak;
   final int secondsLeft;
   final int? durationSeconds;
   final bool hasAnswered, closed, dark, solo;
@@ -131,6 +135,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
     return LayoutBuilder(
       builder: (context, bounds) {
         final compact = bounds.maxHeight < 485 || bounds.maxWidth < 335;
+        final crew = widget.spectator ? null : Crew.find(widget.avatar ?? "");
         final tiny = bounds.maxHeight < 310;
         final reduced = MediaQuery.disableAnimationsOf(context);
         final urgent = widget.secondsLeft <= 5 && !widget.closed;
@@ -195,7 +200,35 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                 ),
                 child: Row(
                   children: [
-                    if (!widget.solo && bounds.maxWidth >= 330 && !tiny) ...[
+                    if (crew != null && bounds.maxWidth >= 270) ...[
+                      StarAura(
+                        tint: urgent && !widget.hasAnswered
+                            ? Arcade.coral
+                            : Arcade.gold,
+                        child: PlayerPortrait(
+                          crew.id,
+                          key: ValueKey(widget.roundId),
+                          size: tiny
+                              ? 32
+                              : compact
+                              ? 40
+                              : widget.solo
+                              ? 48
+                              : 56,
+                          mood: CrewMood.round(
+                            seconds: widget.secondsLeft,
+                            answered: widget.hasAnswered,
+                            closed: widget.closed,
+                            choice: widget.selectedKey,
+                            correctKey: widget.correctKey,
+                            streak: widget.streak,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ] else if (!widget.solo &&
+                        bounds.maxWidth >= 330 &&
+                        !tiny) ...[
                       Hovering(
                         distance: 2,
                         child: StarAura(

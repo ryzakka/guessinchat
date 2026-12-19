@@ -798,7 +798,10 @@ class BasicChatScreenState extends State<BasicChatScreen>
               child: Stack(
                 children: [
                   arena,
-                  QuizEffectsOverlay(event: quizEffectEvent),
+                  QuizEffectsOverlay(
+                    event: quizEffectEvent,
+                    avatar: spectator ? null : _initialsFor(userName),
+                  ),
                   Positioned(
                     top: 0,
                     left: 0,

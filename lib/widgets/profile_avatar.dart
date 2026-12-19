@@ -160,7 +160,9 @@ class ProfileFramedAvatar extends StatelessWidget {
   final Color color;
   final ProfileFrameStyle frame;
   final double size;
+  final CrewMood? mood;
   const ProfileFramedAvatar({
+    this.mood,
     super.key,
     required this.emoji,
     required this.color,
@@ -198,7 +200,9 @@ class ProfileFramedAvatar extends StatelessWidget {
               ? Border.all(color: Colors.white70, width: w * .65)
               : null,
         ),
-        child: Center(child: PlayerPortrait(emoji, size: size)),
+        child: Center(
+          child: PlayerPortrait(emoji, size: size, mood: mood),
+        ),
       ),
     );
     if (frame.dashed) {

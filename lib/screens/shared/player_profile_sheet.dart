@@ -450,6 +450,7 @@ class _PlayerProfileSheetState extends State<PlayerProfileSheet>
                   ),
                 ),
                 ProfileFramedAvatar(
+                  mood: CrewMood.idle,
                   emoji: _emoji,
                   color: color,
                   frame: frame,

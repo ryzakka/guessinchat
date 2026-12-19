@@ -4,12 +4,13 @@ import 'package:flutter/services.dart';
 import '../theme/arcade.dart';
 import 'package:flutter/material.dart';
 import '../widgets/quiz_round_panel.dart';
+import '../widgets/galaxy_crew.dart';
 import '../theme/war_diary_theme.dart';
 
-void openPractice(BuildContext context) {
+void openPractice(BuildContext context, {String? avatar}) {
   Navigator.push(
     context,
-    MaterialPageRoute<void>(builder: (_) => const _Practice()),
+    MaterialPageRoute<void>(builder: (_) => _Practice(Crew.find(avatar ?? ''))),
   );
 }
 
@@ -38,7 +39,8 @@ const _bank = [
 ];
 
 class _Practice extends StatefulWidget {
-  const _Practice();
+  final Crew? crew;
+  const _Practice(this.crew);
   @override
   State<_Practice> createState() => _PracticeState();
 }
@@ -239,6 +241,7 @@ class _PracticeState extends State<_Practice> {
               ? (right ? 'hore' : 'menyapa')
               : (seconds <= 5 ? 'panik' : 'berpikir');
           final panel = QuizRoundPanel(
+            avatar: side ? null : widget.crew?.id,
             roundId: index,
             question: deck[index].$1,
             options: options,
@@ -322,15 +325,34 @@ class _PracticeState extends State<_Practice> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Hovering(
-                                child: FoxHero(
-                                  height: (area.maxWidth * .177).clamp(
-                                    155,
-                                    215,
+                              if (widget.crew case final crew?)
+                                StarAura(
+                                  child: PlayerPortrait(
+                                    crew.id,
+                                    key: ValueKey(index),
+                                    size: (area.maxWidth * .177).clamp(
+                                      155,
+                                      215,
+                                    ),
+                                    mood: CrewMood.round(
+                                      seconds: seconds,
+                                      answered: answer != null,
+                                      closed: locked,
+                                      choice: answer,
+                                      correctKey: correct,
+                                    ),
                                   ),
-                                  pose: pose,
+                                )
+                              else
+                                Hovering(
+                                  child: FoxHero(
+                                    height: (area.maxWidth * .177).clamp(
+                                      155,
+                                      215,
+                                    ),
+                                    pose: pose,
+                                  ),
                                 ),
-                              ),
                               const SizedBox(height: 26),
                               AnimatedSwitcher(
                                 duration: Duration(
@@ -458,10 +480,19 @@ class _PracticeState extends State<_Practice> {
   Widget results() => SingleChildScrollView(
     child: Column(
       children: [
-        Image.asset(
-          'assets/char/fox-${hits == rounds ? "hore" : "senang"}.webp',
-          height: MediaQuery.sizeOf(context).height < 660 ? 90 : 150,
-        ),
+        if (widget.crew case final crew?)
+          StarAura(
+            child: PlayerPortrait(
+              crew.id,
+              size: MediaQuery.sizeOf(context).height < 660 ? 90 : 150,
+              mood: hits == rounds ? CrewMood.streak : CrewMood.finish,
+            ),
+          )
+        else
+          Image.asset(
+            'assets/char/fox-${hits == rounds ? "hore" : "senang"}.webp',
+            height: MediaQuery.sizeOf(context).height < 660 ? 90 : 150,
+          ),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
