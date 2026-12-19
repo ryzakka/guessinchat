@@ -1,3 +1,4 @@
+import '../../theme/arcade_motion.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -109,8 +110,6 @@ _Level _levelOf(int n) {
 // CONSTANTS
 // ══════════════════════════════════════════════════════════════
 
-const _kMedals = ['🥇', '🥈', '🥉'];
-
 // ══════════════════════════════════════════════════════════════
 // HELPERS
 // ══════════════════════════════════════════════════════════════
@@ -119,7 +118,9 @@ extension _PX on UserProfile {
   double get efficiency => totalGames > 0 ? totalScore / totalGames : 0.0;
   String get effStr {
     final e = efficiency;
-    return e >= 1000 ? '${(e / 1000).toStringAsFixed(1)}K' : e.toStringAsFixed(1);
+    return e >= 1000
+        ? '${(e / 1000).toStringAsFixed(1)}K'
+        : e.toStringAsFixed(1);
   }
 }
 
@@ -202,6 +203,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           _tabIdx = _tab.index;
           _showAll = false;
         });
+        if (_tabIdx == 1) _revealTier();
         _entryCtrl.forward(from: 0);
       });
 
@@ -278,7 +280,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           _loading = false;
           _refreshing = false;
           _loadError =
-          'Peringkat belum bisa dimuat. Periksa koneksi lalu coba lagi.';
+              'Peringkat belum bisa dimuat. Periksa koneksi lalu coba lagi.';
         });
       }
     }
@@ -299,8 +301,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     return list;
   }
 
-  List<UserProfile> get _byScore => List<UserProfile>.from(_players)
-    ..sort((a, b) => b.totalScore.compareTo(a.totalScore));
+  List<UserProfile> get _byScore =>
+      List<UserProfile>.from(_players)
+        ..sort((a, b) => b.totalScore.compareTo(a.totalScore));
 
   String _val(UserProfile p) {
     switch (_filter) {
@@ -322,24 +325,37 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
       final idx = _kLevels.indexOf(_levelOf(me.totalCorrect));
       if (idx >= 0 && idx != _selectedTierIdx) {
         setState(() => _selectedTierIdx = idx);
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (_tierScroll.hasClients) {
-            _tierScroll.animateTo(
-              (idx * 100.0 - 40).clamp(0.0, double.infinity),
-              duration: const Duration(milliseconds: 400),
-              curve: Curves.easeOutCubic,
-            );
-          }
-        });
+        _revealTier();
       }
     } catch (_) {}
+  }
+
+  void _revealTier() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_tierScroll.hasClients) return;
+      final position = _tierScroll.position;
+      final offset =
+          (_selectedTierIdx * 100.0 + 46 - position.viewportDimension / 2)
+              .clamp(0.0, position.maxScrollExtent);
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _tierScroll.jumpTo(offset);
+      } else {
+        _tierScroll.animateTo(
+          offset,
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    });
   }
 
   List<UserProfile> _tierPlayers(int idx) {
     final t = _kLevels[idx];
     final n = idx + 1 < _kLevels.length ? _kLevels[idx + 1].min : null;
     return _players
-        .where((p) => p.totalCorrect >= t.min && (n == null || p.totalCorrect < n))
+        .where(
+          (p) => p.totalCorrect >= t.min && (n == null || p.totalCorrect < n),
+        )
         .toList();
   }
 
@@ -352,6 +368,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
   }
 
   Widget _s(int i, Widget child) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
     final s = (i * 0.07).clamp(0.0, 0.60);
     final e = (s + 0.45).clamp(0.0, 1.0);
     return FadeTransition(
@@ -360,15 +377,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
         curve: Interval(s, e, curve: Curves.easeOut),
       ),
       child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 0.04),
-          end: Offset.zero,
-        ).animate(
-          CurvedAnimation(
-            parent: _entryCtrl,
-            curve: Interval(s, e, curve: Curves.easeOutCubic),
-          ),
-        ),
+        position: Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero)
+            .animate(
+              CurvedAnimation(
+                parent: _entryCtrl,
+                curve: Interval(s, e, curve: Curves.easeOutCubic),
+              ),
+            ),
         child: child,
       ),
     );
@@ -399,21 +414,21 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
             : _loadError != null && _players.isEmpty
             ? _errorBody()
             : Column(
-          children: [
-            if (_loadError != null)
-              MaterialBanner(
-                backgroundColor: WD.paperLight,
-                content: Text(_loadError!, style: WD.typed(size: 12)),
-                actions: [
-                  TextButton(
-                    onPressed: () => _load(silent: true),
-                    child: const Text('Coba lagi'),
-                  ),
+                children: [
+                  if (_loadError != null)
+                    MaterialBanner(
+                      backgroundColor: WD.paperLight,
+                      content: Text(_loadError!, style: WD.typed(size: 12)),
+                      actions: [
+                        TextButton(
+                          onPressed: () => _load(silent: true),
+                          child: const Text('Coba lagi'),
+                        ),
+                      ],
+                    ),
+                  Expanded(child: _body()),
                 ],
               ),
-            Expanded(child: _body()),
-          ],
-        ),
       ),
     );
   }
@@ -498,7 +513,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
             child: Column(
               children: [
                 _header(),
-                if (_players.isNotEmpty && MediaQuery.sizeOf(context).height >= 560) ...[
+                if (_players.isNotEmpty &&
+                    MediaQuery.sizeOf(context).height >= 560 &&
+                    MediaQuery.textScalerOf(context).scale(16) < 23) ...[
                   _statStrip(),
                   const SizedBox(height: 14),
                 ],
@@ -517,22 +534,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                 Expanded(
                   child: Container(
                     width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: WD.paper,
-                      border: Border.all(color: WD.edge, width: 1.5),
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(18),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.4),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
+                    margin: const EdgeInsets.only(top: 9),
+                    decoration: Arcade.stage(
+                      top: const Color(0xee302768),
+                      bottom: const Color(0xee130f38),
                     ),
                     child: ClipRRect(
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(17)),
+                      borderRadius: BorderRadius.circular(20),
                       child: TabBarView(
                         controller: _tab,
                         children: [_globalTab(), _tierTab()],
@@ -548,7 +556,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     );
   }
 
-  // ── Header di atas kayu ──────────────────────────────────────
+  // ── Header ──────────────────────────────────────
   Widget _header() => Padding(
     padding: const EdgeInsets.only(bottom: 14),
     child: Row(
@@ -558,7 +566,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Peringkat',style:Arcade.title(32)),
+              Text(
+                'Peringkat',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Arcade.title(30),
+              ),
               if (_players.isNotEmpty)
                 Text(
                   '${_players.length} pemain terdaftar',
@@ -568,6 +581,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           ),
         ),
         const SizedBox(width: 12),
+        if (MediaQuery.sizeOf(context).width >= 360 &&
+            MediaQuery.sizeOf(context).height > 480)
+          const Padding(
+            padding: EdgeInsets.only(right: 10),
+            child: Hovering(
+              distance: 3,
+              child: StarAura(child: FoxArt(FoxPose.cheering, size: 54)),
+            ),
+          ),
         _RefreshStamp(
           countdown: _countdown,
           refreshing: _refreshing,
@@ -595,10 +617,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
         if (top != null) ...[
           Expanded(
             flex: 6,
-            child: _MemoStat(
-              label: 'Juara saat ini',
-              value: '${top.avatarEmoji} ${top.displayName}',
-            ),
+            child: _MemoStat(label: 'Juara saat ini', value: top.displayName),
           ),
           const SizedBox(width: 8),
         ],
@@ -749,7 +768,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
               myLevel: myLevel,
               counts: List.generate(
                 _kLevels.length,
-                    (i) => _tierPlayers(i).length,
+                (i) => _tierPlayers(i).length,
               ),
               scrollCtrl: _tierScroll,
               onSelect: (i) {
@@ -847,17 +866,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
   // LIST BUILDERS
   // ══════════════════════════════════════════════════════════════
   SliverList _fullList(
-      List<UserProfile> list,
-      List<UserProfile> byScr, {
-        required int startRank,
-      }) {
+    List<UserProfile> list,
+    List<UserProfile> byScr, {
+    required int startRank,
+  }) {
     return SliverList(
       delegate: SliverChildBuilderDelegate((_, i) {
         final p = list[i];
         final rank = startRank + i;
         final sRank = byScr.indexWhere((x) => x.userId == p.userId) + 1;
-        final delta =
-        _prevRanks[p.userId] != null ? (_prevRanks[p.userId]! - sRank) : 0;
+        final delta = _prevRanks[p.userId] != null
+            ? (_prevRanks[p.userId]! - sRank)
+            : 0;
         return _s(
           4 + (i % 6),
           _RankRow(
@@ -875,11 +895,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
   }
 
   SliverList _ctxList(
-      List<UserProfile> list,
-      int myIdx,
-      List<UserProfile> byScr, {
-        required int startRankBase,
-      }) {
+    List<UserProfile> list,
+    int myIdx,
+    List<UserProfile> byScr, {
+    required int startRankBase,
+  }) {
     const r = 3;
     final start = (myIdx - r).clamp(0, list.length - 1);
     final end = (myIdx + r).clamp(0, list.length - 1);
@@ -941,7 +961,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
 
 Widget _avatar(UserProfile p, double size) {
   final frame = kFrames.firstWhere(
-        (f) => f.id == p.avatarFrame,
+    (f) => f.id == p.avatarFrame,
     orElse: () => kFrames[0],
   );
   return ProfileFramedAvatar(
@@ -952,10 +972,10 @@ Widget _avatar(UserProfile p, double size) {
   );
 }
 
-const _kSageTint = Color(0xFFCEF8EB);
+const _activeIndigo = Color(0xff5740be);
 
 // ══════════════════════════════════════════════════════════════
-// FILTER (sticky) — strip kertas, terpilih = tint hijau
+// FILTER PERINGKAT
 // ══════════════════════════════════════════════════════════════
 
 class _FilterDelegate extends SliverPersistentHeaderDelegate {
@@ -972,8 +992,8 @@ class _FilterDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext ctx, double shrinkOffset, bool overlaps) {
     return Container(
-      color: WD.paper,
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+      color: Arcade.deep,
+      padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
       child: Row(
         children: _Filter.values.map((f) {
           final on = f == selected;
@@ -985,11 +1005,11 @@ class _FilterDelegate extends SliverPersistentHeaderDelegate {
                 selected: on,
                 label: f.label,
                 child: Material(
-                  color: on ? _kSageTint : WD.paperLight,
+                  color: on ? _activeIndigo : Arcade.plum,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(13),
                     side: BorderSide(
-                      color: on ? WD.sageDark : WD.edge,
+                      color: on ? Arcade.mint : Arcade.edge,
                       width: on ? 2 : 1.2,
                     ),
                   ),
@@ -1013,7 +1033,7 @@ class _FilterDelegate extends SliverPersistentHeaderDelegate {
                               overflow: TextOverflow.ellipsis,
                               style: WD.heading(
                                 size: 15,
-                                color: on ? WD.ink : WD.textMuted,
+                                color: on ? Colors.white : Arcade.ice,
                               ),
                             ),
                           ),
@@ -1035,7 +1055,6 @@ class _FilterDelegate extends SliverPersistentHeaderDelegate {
 // HEADER PIECES
 // ══════════════════════════════════════════════════════════════
 
-/// Tombol segarkan: strip kertas + hitung mundur mesin ketik.
 class _RefreshStamp extends StatelessWidget {
   final int countdown;
   final bool refreshing;
@@ -1051,10 +1070,10 @@ class _RefreshStamp extends StatelessWidget {
     button: true,
     label: 'Segarkan peringkat',
     child: Material(
-      color: WD.paperLight,
+      color: Arcade.plum,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(13),
-        side: const BorderSide(color: WD.edge, width: 1.2),
+        side: const BorderSide(color: Arcade.edge, width: 1.2),
       ),
       child: InkWell(
         onTap: onTap,
@@ -1067,20 +1086,23 @@ class _RefreshStamp extends StatelessWidget {
               children: [
                 refreshing
                     ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: WD.ink,
-                  ),
-                )
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Arcade.gold,
+                        ),
+                      )
                     : const AppIcon(
-                  Icons.refresh_rounded,
-                  size: 20,
-                  color: WD.ink,
-                ),
+                        Icons.refresh_rounded,
+                        size: 20,
+                        color: Arcade.gold,
+                      ),
                 const SizedBox(width: 8),
-                Text('${countdown}s', style: WD.typed(size: 13)),
+                Text(
+                  '${countdown}s',
+                  style: WD.typed(size: 13, color: Arcade.ice),
+                ),
               ],
             ),
           ),
@@ -1090,7 +1112,6 @@ class _RefreshStamp extends StatelessWidget {
   );
 }
 
-/// Memo kecil di atas kayu: label mesin ketik + isi tulisan tangan.
 class _MemoStat extends StatelessWidget {
   final String label, value;
   const _MemoStat({required this.label, required this.value});
@@ -1098,18 +1119,7 @@ class _MemoStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(10, 6, 10, 4),
-    decoration: BoxDecoration(
-      color: WD.paperLight,
-      borderRadius: BorderRadius.circular(13),
-      border: Border.all(color: WD.edge, width: 1.2),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.3),
-          blurRadius: 6,
-          offset: const Offset(0, 3),
-        ),
-      ],
-    ),
+    decoration: Arcade.stage(radius: 16, depth: 3),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1117,13 +1127,13 @@ class _MemoStat extends StatelessWidget {
           label.toUpperCase(),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: WD.typed(size: 9.5, color: WD.textMuted),
+          style: WD.typed(size: 9.5, color: Arcade.ice),
         ),
         Text(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: WD.hand(size: 22),
+          style: Arcade.title(19, Arcade.gold),
         ),
       ],
     ),
@@ -1131,7 +1141,7 @@ class _MemoStat extends StatelessWidget {
 }
 
 // ══════════════════════════════════════════════════════════════
-// PODIUM — tiga kartu berkas teratas (2 · 1 · 3)
+// PODIUM (2 · 1 · 3)
 // ══════════════════════════════════════════════════════════════
 
 class _Podium extends StatelessWidget {
@@ -1154,8 +1164,7 @@ class _Podium extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeading('Barisan Teratas'),
-        const SizedBox(height: 14),
+        const SizedBox(height: 9),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -1198,65 +1207,148 @@ class _PodiumCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final first = rank == 1;
-    final lv = _levelOf(player.totalCorrect);
-    return Padding(
-      padding: EdgeInsets.only(top: first ? 0 : 20),
-      child: Material(
-        color: first ? const Color(0xfffff0bc) : WD.paperLight,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(13),
-          side: BorderSide(
-            color: isMe ? WD.ink : (first ? Arcade.gold : WD.edge),
-            width: (isMe || first) ? 2 : 1.2,
-          ),
-        ),
-        child: InkWell(
-          onTap: () => onTap(player),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 10, 6, 12),
+    final level = _levelOf(player.totalCorrect);
+    final shade = switch (rank) {
+      1 => Arcade.gold,
+      2 => const Color(0xff94e6ff),
+      _ => const Color(0xffffa98e),
+    };
+    final base = switch (rank) {
+      1 => const Color(0xffffa42c),
+      2 => const Color(0xff699df4),
+      _ => const Color(0xffeb7090),
+    };
+    final compact = MediaQuery.sizeOf(context).width < 365;
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final size = first ? (compact ? 46.0 : 56.0) : (compact ? 36.0 : 44.0);
+    return ArcadePress(
+      child: Semantics(
+        button: true,
+        label: 'Peringkat $rank',
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => onTap(player),
+            borderRadius: BorderRadius.circular(17),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  _kMedals[rank - 1],
-                  style: TextStyle(fontSize: first ? 28 : 22),
+                if (first)
+                  const Hovering(distance: 2, child: EmojiArt('👑', size: 33)),
+                StarAura(
+                  tint: shade,
+                  child: Padding(
+                    padding: const EdgeInsets.all(7),
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Arcade.deep,
+                        border: Border.all(color: shade, width: 3),
+                        boxShadow: [
+                          BoxShadow(
+                            color: shade.withValues(alpha: .4),
+                            blurRadius: 15,
+                          ),
+                        ],
+                      ),
+                      child: _avatar(player, size),
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 4),
-                _avatar(player, first ? 62 : 50),
-                const SizedBox(height: 8),
                 Text(
                   player.displayName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: WD.heading(size: first ? 18 : 16),
+                  style: Arcade.title(
+                    first ? 19 : 16,
+                    isMe ? Arcade.mint : Colors.white,
+                  ),
                 ),
+                const SizedBox(height: 4),
                 Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    RankArt(lv.title, size: 18),
+                    RankArt(level.title, size: 15),
                     const SizedBox(width: 3),
                     Flexible(
                       child: Text(
-                        lv.title,
+                        isMe ? 'Kamu' : level.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: WD.typed(size: 10, color: WD.textMuted),
+                        style: WD.typed(size: 11, color: Arcade.ice),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 2),
-                Text(val, style: WD.hand(size: first ? 30 : 25)),
-                Text(unit, style: WD.typed(size: 10, color: WD.textMuted)),
-                if (isMe)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      '(Anda)',
-                      style: WD.hand(size: 16, color: WD.ink),
+                const SizedBox(height: 7),
+                TweenAnimationBuilder<double>(
+                  key: ValueKey((player.userId, rank)),
+                  tween: Tween(begin: reduced ? 1 : 0, end: 1),
+                  duration: Duration(milliseconds: reduced ? 0 : 560),
+                  curve: Curves.easeOutBack,
+                  builder: (_, v, child) => Transform.scale(
+                    alignment: Alignment.bottomCenter,
+                    scaleY: v,
+                    child: child,
+                  ),
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.fromLTRB(
+                      4,
+                      7,
+                      4,
+                      rank == 1
+                          ? 28
+                          : rank == 2
+                          ? 17
+                          : 9,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [shade, base],
+                      ),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(18),
+                        bottom: Radius.circular(7),
+                      ),
+                      border: Border.all(color: Colors.white54, width: 1.3),
+                      boxShadow: [
+                        BoxShadow(
+                          color: base.withValues(alpha: .26),
+                          offset: const Offset(0, 5),
+                          blurRadius: 12,
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Arcade.deep,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text('#$rank', style: Arcade.title(13, shade)),
+                        ),
+                        const SizedBox(height: 4),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            val,
+                            style: Arcade.title(first ? 30 : 25, Arcade.ink),
+                          ),
+                        ),
+                        Text(unit, style: Arcade.title(11, Arcade.ink)),
+                      ],
                     ),
                   ),
+                ),
               ],
             ),
           ),
@@ -1265,10 +1357,6 @@ class _PodiumCard extends StatelessWidget {
     );
   }
 }
-
-// ══════════════════════════════════════════════════════════════
-// POSISI ANDA
-// ══════════════════════════════════════════════════════════════
 
 class _MyRankCard extends StatelessWidget {
   final UserProfile player;
@@ -1306,16 +1394,16 @@ class _MyRankCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
-        color: WD.paperLight,
+        color: Arcade.plum,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: WD.ink, width: 2),
+        border: Border.all(color: Arcade.gold, width: 2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text('POSISI ANDA', style: WD.typed(size: 10.5, color: WD.ink)),
+              Text('POSISIMU', style: WD.typed(size: 10.5, color: Arcade.gold)),
               if (tierLabel != null) ...[
                 const SizedBox(width: 8),
                 Flexible(
@@ -1323,7 +1411,7 @@ class _MyRankCard extends StatelessWidget {
                     '· $tierLabel',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: WD.typed(size: 10.5, color: WD.textMuted),
+                    style: WD.typed(size: 10.5, color: Arcade.ice),
                   ),
                 ),
               ],
@@ -1332,7 +1420,7 @@ class _MyRankCard extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              Text('#$rank', style: WD.hand(size: 40)),
+              Text('#$rank', style: Arcade.title(34, Arcade.mint)),
               const SizedBox(width: 10),
               _avatar(player, 44),
               const SizedBox(width: 10),
@@ -1344,7 +1432,7 @@ class _MyRankCard extends StatelessWidget {
                       player.displayName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: WD.heading(size: 20),
+                      style: Arcade.title(20),
                     ),
                     Row(
                       children: [
@@ -1354,7 +1442,7 @@ class _MyRankCard extends StatelessWidget {
                           child: Text(
                             lv.title,
                             overflow: TextOverflow.ellipsis,
-                            style: WD.typed(size: 10.5, color: WD.textMuted),
+                            style: WD.typed(size: 10.5, color: Arcade.ice),
                           ),
                         ),
                       ],
@@ -1365,10 +1453,10 @@ class _MyRankCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(filterVal, style: WD.hand(size: 28)),
+                  Text(filterVal, style: Arcade.title(26, Arcade.gold)),
                   Text(
                     filter.unit,
-                    style: WD.typed(size: 10, color: WD.textMuted),
+                    style: WD.typed(size: 10, color: Arcade.ice),
                   ),
                 ],
               ),
@@ -1378,18 +1466,14 @@ class _MyRankCard extends StatelessWidget {
             const SizedBox(height: 8),
             const DottedDivider(),
             const SizedBox(height: 8),
-            _GapBar(
-              gap: gap,
-              aboveName: above!.displayName,
-              progress: prog,
-            ),
+            _GapBar(gap: gap, aboveName: above!.displayName, progress: prog),
           ] else if (idx == 0) ...[
             const SizedBox(height: 8),
             const DottedDivider(),
             const SizedBox(height: 6),
             Text(
               'Anda memimpin daftar ini. Pertahankan!',
-              style: WD.hand(size: 20, color: WD.sageDark),
+              style: WD.hand(size: 20, color: Arcade.mint),
             ),
           ],
         ],
@@ -1414,18 +1498,21 @@ class _GapBar extends StatelessWidget {
     children: [
       Text.rich(
         TextSpan(
-          style: WD.typed(size: 12),
+          style: WD.typed(size: 12, color: Arcade.ice),
           children: [
             const TextSpan(text: 'Butuh '),
             TextSpan(
               text: '+${_fmt(gap)} pts ',
-              style: WD.typed(size: 12, color: WD.brickDark)
+              style: WD
+                  .typed(size: 12, color: Arcade.coral)
                   .copyWith(fontWeight: FontWeight.w700),
             ),
             const TextSpan(text: 'untuk menyalip '),
             TextSpan(
               text: aboveName,
-              style: WD.typed(size: 12).copyWith(fontWeight: FontWeight.w700),
+              style: WD
+                  .typed(size: 12, color: Arcade.ice)
+                  .copyWith(fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -1434,9 +1521,9 @@ class _GapBar extends StatelessWidget {
       Container(
         height: 12,
         decoration: BoxDecoration(
-          color: WD.paperDark,
+          color: Arcade.deep,
           borderRadius: BorderRadius.circular(2),
-          border: Border.all(color: WD.edge, width: 1.2),
+          border: Border.all(color: Arcade.edge, width: 1.2),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(1),
@@ -1449,7 +1536,7 @@ class _GapBar extends StatelessWidget {
               child: FractionallySizedBox(
                 widthFactor: v.clamp(0.0, 1.0),
                 heightFactor: 1,
-                child: ColoredBox(color: WD.ink.withValues(alpha: 0.85)),
+                child: ColoredBox(color: Arcade.mint),
               ),
             ),
           ),
@@ -1487,11 +1574,11 @@ class _RankRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(
-        color: isMe ? _kSageTint : WD.paperLight,
+        color: isMe ? _activeIndigo : Arcade.plum,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(13),
           side: BorderSide(
-            color: isMe ? WD.sageDark : WD.edge,
+            color: isMe ? Arcade.mint : Arcade.edge,
             width: isMe ? 2 : 1.1,
           ),
         ),
@@ -1506,19 +1593,13 @@ class _RankRow extends StatelessWidget {
                   SizedBox(
                     width: 38,
                     child: rank <= 3
-                        ? Text(
-                      _kMedals[rank - 1],
-                      style: const TextStyle(fontSize: 22),
-                    )
-                        : Text(
-                      '$rank',
-                      style: WD.hand(size: 26, color: WD.textMuted),
-                    ),
+                        ? Text('$rank', style: Arcade.title(22, Arcade.gold))
+                        : Text('$rank', style: Arcade.title(20, Arcade.lilac)),
                   ),
                   Container(
                     width: 1,
                     height: 34,
-                    color: WD.edge.withValues(alpha: 0.7),
+                    color: Arcade.edge.withValues(alpha: 0.7),
                   ),
                   const SizedBox(width: 10),
                   _avatar(player, 36),
@@ -1534,14 +1615,14 @@ class _RankRow extends StatelessWidget {
                                 player.displayName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: WD.heading(size: 17),
+                                style: Arcade.title(17),
                               ),
                             ),
                             if (isMe) ...[
                               const SizedBox(width: 6),
                               Text(
-                                '(Anda)',
-                                style: WD.hand(size: 16, color: WD.ink),
+                                'Kamu',
+                                style: WD.hand(size: 16, color: Arcade.gold),
                               ),
                             ],
                           ],
@@ -1555,7 +1636,7 @@ class _RankRow extends StatelessWidget {
                                 lv.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: WD.typed(size: 10, color: WD.textMuted),
+                                style: WD.typed(size: 10, color: Arcade.ice),
                               ),
                             ),
                           ],
@@ -1569,10 +1650,10 @@ class _RankRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(val, style: WD.hand(size: 24)),
+                      Text(val, style: Arcade.title(22, Arcade.gold)),
                       Text(
                         filter.unit,
-                        style: WD.typed(size: 9.5, color: WD.textMuted),
+                        style: WD.typed(size: 9.5, color: Arcade.ice),
                       ),
                     ],
                   ),
@@ -1599,7 +1680,7 @@ class _DeltaMark extends StatelessWidget {
       '${up ? '▲' : '▼'}${delta.abs()}',
       style: WD.heading(
         size: 14,
-        color: up ? WD.sageDark : WD.brickDark,
+        color: up ? Arcade.mint : Arcade.coral,
         weight: FontWeight.w800,
       ),
     );
@@ -1634,9 +1715,9 @@ class _SectionRow extends StatelessWidget {
             showAll
                 ? 'Semua $count pemain'
                 : (myRank != null
-                ? 'Sekitar posisi Anda · $count pemain'
-                : '$count pemain'),
-            style: WD.typed(size: 11.5, color: WD.textMuted),
+                      ? 'Sekitar posisimu · $count pemain'
+                      : '$count pemain'),
+            style: WD.typed(size: 11.5, color: Arcade.ice),
           ),
         ),
         if (count > 7)
@@ -1647,7 +1728,7 @@ class _SectionRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 showAll ? 'Ringkas ▴' : 'Lihat semua ▾',
-                style: WD.heading(size: 15, color: WD.ink),
+                style: WD.heading(size: 15, color: Arcade.gold),
               ),
             ),
           ),
@@ -1680,8 +1761,8 @@ class _GapRow extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '${above ? '▴' : '▾'} $count pemain lainnya '
-                '(#$startRank–#${startRank + count - 1})',
-            style: WD.hand(size: 19, color: WD.textMuted),
+            '(#$startRank–#${startRank + count - 1})',
+            style: WD.hand(size: 19, color: Arcade.ice),
           ),
           const SizedBox(height: 4),
           const DottedDivider(),
@@ -1727,11 +1808,11 @@ class _TierPicker extends StatelessWidget {
         return SizedBox(
           width: 92,
           child: Material(
-            color: on ? _kSageTint : WD.paperLight,
+            color: on ? _activeIndigo : Arcade.plum,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(13),
               side: BorderSide(
-                color: on ? WD.sageDark : WD.edge,
+                color: on ? Arcade.mint : Arcade.edge,
                 width: on ? 2 : 1.2,
               ),
             ),
@@ -1756,12 +1837,12 @@ class _TierPicker extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: WD.heading(
                         size: 14,
-                        color: on ? WD.ink : WD.text,
+                        color: on ? Arcade.gold : Colors.white,
                       ),
                     ),
                     Text(
                       '${counts[i]} pemain',
-                      style: WD.typed(size: 9.5, color: WD.textMuted),
+                      style: WD.typed(size: 9.5, color: Arcade.ice),
                     ),
                   ],
                 ),
@@ -1792,9 +1873,9 @@ class _TierInfoCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
     decoration: BoxDecoration(
-      color: WD.paperLight,
+      color: Arcade.plum,
       borderRadius: BorderRadius.circular(13),
-      border: Border.all(color: WD.edge, width: 1.2),
+      border: Border.all(color: Arcade.edge, width: 1.2),
     ),
     child: Row(
       children: [
@@ -1804,13 +1885,13 @@ class _TierInfoCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(tier.title, style: WD.heading(size: 24)),
-              Text(range, style: WD.typed(size: 11.5, color: WD.textMuted)),
+              Text(tier.title, style: Arcade.title(24)),
+              Text(range, style: WD.typed(size: 11.5, color: Arcade.ice)),
               if (nextTier != null)
                 EmojiText(
                   'Berikutnya: ${nextTier!.emoji} ${nextTier!.title} '
-                      '(${nextTier!.min}+ benar)',
-                  style: WD.typed(size: 10.5, color: WD.textMuted),
+                  '(${nextTier!.min}+ benar)',
+                  style: WD.typed(size: 10.5, color: Arcade.ice),
                 ),
             ],
           ),
@@ -1818,14 +1899,14 @@ class _TierInfoCard extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text('$count', style: WD.hand(size: 30)),
-            Text('pemain', style: WD.typed(size: 10, color: WD.textMuted)),
+            Text('$count', style: Arcade.title(30, Arcade.gold)),
+            Text('pemain', style: WD.typed(size: 10, color: Arcade.ice)),
             if (isMyTier)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
-                  'Tier Anda',
-                  style: WD.hand(size: 17, color: WD.sageDark),
+                  'Levelmu',
+                  style: WD.hand(size: 17, color: Arcade.mint),
                 ),
               ),
           ],
@@ -1849,10 +1930,10 @@ class _EmptyState extends StatelessWidget {
         children: [
           const Text('🏜️', style: TextStyle(fontSize: 40)),
           const SizedBox(height: 10),
-          Text('Masih sepi', style: WD.hand(size: 28)),
+          Text('Masih sepi', style: Arcade.title(26, Arcade.gold)),
           Text(
             'Jadilah yang pertama masuk daftar!',
-            style: WD.typed(size: 12, color: WD.textMuted),
+            style: WD.typed(size: 12, color: Arcade.ice),
           ),
         ],
       ),
@@ -1873,10 +1954,10 @@ class _EmptyTier extends StatelessWidget {
         children: [
           RankArt(tier.title, size: 64),
           const SizedBox(height: 10),
-          Text('Belum ada pemain ${tier.title}', style: WD.hand(size: 26)),
+          Text('Belum ada pemain ${tier.title}', style: Arcade.title(25)),
           Text(
             'Terus main untuk naik tier!',
-            style: WD.typed(size: 12, color: WD.textMuted),
+            style: WD.typed(size: 12, color: Arcade.ice),
           ),
         ],
       ),

@@ -1,3 +1,4 @@
+import '../../theme/arcade.dart';
 // lib/screens/basic/basic_chat_screen.dart
 //
 // ╔══════════════════════════════════════════════════════════╗
@@ -322,7 +323,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Request dari $requester',
+                    'Permintaan dari $requester',
                     textAlign: TextAlign.center,
                     style: WD.heading(size: 24),
                   ),
@@ -582,8 +583,8 @@ class BasicChatScreenState extends State<BasicChatScreen>
       constraints: const BoxConstraints(maxWidth: 900),
       builder: (_) => StatefulBuilder(
         builder: (ctx, setM) => QuizSheet(
-          title: '🙋 Request Kuis',
-          subtitle: 'Host akan menyetujui permintaanmu',
+          title: 'Ajukan kuis',
+          subtitle: 'Pilih tema dan kesulitan untuk diajukan ke host.',
           selectedCat: sc,
           selectedDiff: sdk,
           onCatChanged: (k, l) => setM(() {
@@ -595,7 +596,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
             sld = l;
             sdk = lk;
           }),
-          btnLabel: '📨 Kirim ke Host',
+          btnLabel: 'Kirim ke host',
           btnColor: AppTheme.sky,
           onConfirm: () async {
             Navigator.pop(ctx);
@@ -719,7 +720,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
         if (!didPop) await leaveRoomAndGoHome();
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
+        value: SystemUiOverlayStyle.light,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final desktop = constraints.maxWidth >= _kDesktopBreakpoint;
@@ -728,7 +729,10 @@ class BasicChatScreenState extends State<BasicChatScreen>
                 if (spectator)
                   const Padding(
                     padding: EdgeInsets.all(8),
-                    child: Text('Mode penonton · Kamu bisa ikut mengobrol.'),
+                    child: Text(
+                      'Mode penonton · Kamu bisa ikut mengobrol.',
+                      style: TextStyle(color: Arcade.ice),
+                    ),
                   )
                 else if (MediaQuery.viewInsetsOf(context).bottom == 0)
                   buildQuizHintBanner(quizOpen),
@@ -749,7 +753,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
               ],
             );
             final arena = Scaffold(
-              backgroundColor: AppTheme.background,
+              backgroundColor: Colors.transparent,
               appBar: buildAppBar(),
               body: SafeArea(
                 top: false,
@@ -762,6 +766,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
                           : ResponsivePaneView(
                               primaryId: activeQuiz!['id'] ?? 'quiz',
                               primaryLabel: 'Soal',
+                              dark: true,
                               accent: accent,
                               primary: Material(
                                 color: Colors.transparent,
@@ -807,7 +812,17 @@ class BasicChatScreenState extends State<BasicChatScreen>
                 ],
               ),
             );
-            if (!desktop) return content;
+            if (!desktop) {
+              return Material(
+                color: Arcade.night,
+                child: Sky(
+                  child: ColoredBox(
+                    color: const Color(0x65120c3f),
+                    child: content,
+                  ),
+                ),
+              );
+            }
             return Scaffold(
               resizeToAvoidBottomInset: false,
               backgroundColor: WD.wood,
@@ -824,9 +839,9 @@ class BasicChatScreenState extends State<BasicChatScreen>
                         vertical: constraints.maxHeight >= 600 ? 24 : 8,
                       ),
                       decoration: BoxDecoration(
-                        color: WD.paper,
+                        color: const Color(0xc3181248),
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: WD.edge, width: 1.5),
+                        border: Border.all(color: Arcade.edge, width: 1.5),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.5),
@@ -859,10 +874,7 @@ class _GradientButton extends StatefulWidget {
   final String label;
   final VoidCallback onTap;
 
-  const _GradientButton({
-    required this.label,
-    required this.onTap,
-  });
+  const _GradientButton({required this.label, required this.onTap});
 
   @override
   State<_GradientButton> createState() => _GradientButtonState();
@@ -874,12 +886,9 @@ class _GradientButtonState extends State<_GradientButton> {
   @override
   Widget build(BuildContext context) {
     const c = AppTheme.primary;
-    final dark =
-        HSLColor.fromColor(c)
-            .withLightness(
-              (HSLColor.fromColor(c).lightness - 0.18).clamp(0.0, 1.0),
-            )
-            .toColor();
+    final dark = HSLColor.fromColor(c)
+        .withLightness((HSLColor.fromColor(c).lightness - 0.18).clamp(0.0, 1.0))
+        .toColor();
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),

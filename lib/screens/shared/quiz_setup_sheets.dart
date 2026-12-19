@@ -12,6 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
+import '../../theme/arcade.dart';
+import '../../widgets/quiz_category_label.dart';
 import 'quiz_constants.dart';
 import 'package:guessinchat/widgets/game_art.dart';
 
@@ -171,8 +173,8 @@ class _QuizSetupSheetState extends State<QuizSetupSheet>
           child: Container(
             constraints: BoxConstraints(maxHeight: screenH * 0.90),
             decoration: const BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
+              color:Arcade.plum,
+              borderRadius:BorderRadius.vertical(top:Radius.circular(26)),
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               // ── Handle ───────────────────────────────────────
@@ -182,7 +184,7 @@ class _QuizSetupSheetState extends State<QuizSetupSheet>
                   child: Container(
                     width: 36, height: 4,
                     decoration: BoxDecoration(
-                      color: AppTheme.border,
+                      color: Arcade.edge,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -462,8 +464,8 @@ class _TournamentSetupSheetState extends State<TournamentSetupSheet>
           child: Container(
             constraints: BoxConstraints(maxHeight: screenH * 0.92),
             decoration: const BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
+              color:Arcade.plum,
+              borderRadius:BorderRadius.vertical(top:Radius.circular(26)),
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               // ── Handle ───────────────────────────────────────
@@ -473,7 +475,7 @@ class _TournamentSetupSheetState extends State<TournamentSetupSheet>
                   child: Container(
                     width: 36, height: 4,
                     decoration: BoxDecoration(
-                      color: AppTheme.border,
+                      color: Arcade.edge,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -716,13 +718,13 @@ class _SheetHeader extends StatelessWidget {
                 style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w900,
-                    color: AppTheme.textPrimary,
+                    color: Colors.white,
                     letterSpacing: -0.5)),
             const SizedBox(height: 2),
             EmojiText(subtitle,
                 style: const TextStyle(
                     fontSize: 12.5,
-                    color: AppTheme.textHint,
+                    color: Arcade.ice,
                     fontWeight: FontWeight.w500)),
           ]),
         ),
@@ -754,7 +756,7 @@ class _SectionHeader extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.w900,
               letterSpacing: 1.3,
-              color: AppTheme.textSecondary)),
+              color: Arcade.ice)),
     ]);
   }
 }
@@ -823,12 +825,12 @@ class _CategoryChipState extends State<_CategoryChip>
               end: Alignment.bottomRight,
             )
                 : null,
-            color: widget.selected ? null : AppTheme.surface,
+            color: widget.selected ? null : Arcade.deep,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: widget.selected
                   ? AppTheme.primaryDark.withValues(alpha: 0.60)
-                  : AppTheme.border,
+                  : Arcade.edge,
               width: widget.selected ? 1.5 : 1.2,
             ),
             boxShadow: widget.selected
@@ -852,12 +854,12 @@ class _CategoryChipState extends State<_CategoryChip>
               ),
             ],
           ),
-          child: EmojiText(
+          child: QuizCategoryLabel(
             widget.label,
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: widget.selected ? Colors.white : AppTheme.textSecondary,
+              color: widget.selected ? Colors.white : Arcade.ice,
               letterSpacing: -0.1,
             ),
           ),
@@ -1114,17 +1116,17 @@ class _NumberPresetTileState extends State<_NumberPresetTile>
           decoration: BoxDecoration(
             gradient: widget.selected
                 ? const LinearGradient(
-              colors: [AppTheme.warningAmber, AppTheme.warning],
+              colors: [Arcade.violet, Color(0xff4c28bd)],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             )
                 : null,
-            color: widget.selected ? null : AppTheme.surface,
+            color: widget.selected ? null : Arcade.deep,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: widget.selected
                   ? AppTheme.warningBrown.withValues(alpha: 0.55)
-                  : AppTheme.border,
+                  : Arcade.edge,
               width: widget.selected ? 1.5 : 1.2,
             ),
             boxShadow: widget.selected
@@ -1157,7 +1159,7 @@ class _NumberPresetTileState extends State<_NumberPresetTile>
                       fontWeight: FontWeight.w800,
                       color: widget.selected
                           ? Colors.white
-                          : AppTheme.textHint)),
+                          : Arcade.ice)),
             ])
                 : Text(
               '${widget.number}',
@@ -1166,7 +1168,7 @@ class _NumberPresetTileState extends State<_NumberPresetTile>
                 fontWeight: FontWeight.w900,
                 color: widget.selected
                     ? Colors.white
-                    : AppTheme.textSecondary,
+                    : Arcade.ice,
                 letterSpacing: -0.5,
               ),
             ),
@@ -1235,11 +1237,11 @@ class _CustomInput extends StatelessWidget {
             style: const TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary),
+                color: Colors.white),
             decoration: InputDecoration(
               hintText: hint,
               hintStyle:
-              const TextStyle(fontSize: 12, color: AppTheme.textHint),
+              const TextStyle(fontSize: 12, color: Arcade.ice),
               counterText: '',
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
@@ -1258,7 +1260,7 @@ class _CustomInput extends StatelessWidget {
               child: Container(
                 width: 20, height: 20,
                 decoration: BoxDecoration(
-                  color: AppTheme.textMuted,
+                  color: Arcade.ice,
                   shape: BoxShape.circle,
                 ),
                 child: const AppIcon(Icons.close_rounded,
@@ -1309,14 +1311,14 @@ class _TournamentSummary extends StatelessWidget {
                     fontSize: 9.5,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.2,
-                    color: AppTheme.textHint)),
+                    color: Arcade.ice)),
             const SizedBox(height: 4),
             Text(
               '$total soal  •  $categoryLabel',
               style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary),
+                  color: Colors.white),
               overflow: TextOverflow.ellipsis,
             ),
           ]),

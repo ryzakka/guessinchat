@@ -54,7 +54,7 @@ on State<T>, HostControlsMixin<T>, QuizControllerMixin<T> {
       backgroundColor: Colors.transparent,
       builder: (_) => StatefulBuilder(
         builder: (ctx, setM) => QuizSheet(
-          title: '🎯 Pilih Soal',
+          title: 'Pilih soal',
           subtitle: 'Host — langsung generate',
           selectedCat: sc,
           selectedDiff: sdk,
@@ -92,7 +92,7 @@ on State<T>, HostControlsMixin<T>, QuizControllerMixin<T> {
       backgroundColor: Colors.transparent,
       builder: (_) => StatefulBuilder(
         builder: (ctx, setM) => QuizSheet(
-          title: '🙋 Request Kuis',
+          title: 'Ajukan kuis',
           subtitle: 'Host akan menyetujui permintaanmu',
           selectedCat: sc,
           selectedDiff: sdk,

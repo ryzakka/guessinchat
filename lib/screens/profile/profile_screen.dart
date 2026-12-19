@@ -1,3 +1,5 @@
+import '../../theme/arcade.dart';
+import '../../theme/arcade_motion.dart';
 import 'arena_history.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -388,7 +390,11 @@ class _ProfileScreenState extends State<ProfileScreen>
         onTap: () => Navigator.maybePop(context),
       ),
       const Spacer(),
-      IconButton(tooltip:'Muat ulang profil',icon:const Icon(Icons.refresh_rounded,color:WD.ink),onPressed:()=>_loadProfile(isRefresh:true)),
+      IconButton(
+        tooltip: 'Muat ulang profil',
+        icon: const Icon(Icons.refresh_rounded, color: Arcade.gold),
+        onPressed: () => _loadProfile(isRefresh: true),
+      ),
       if (_profile != null)
         _PaperAction(
           icon: Icons.edit_rounded,
@@ -402,42 +408,38 @@ class _ProfileScreenState extends State<ProfileScreen>
   // KARTU IDENTITAS — kepala formulir + foto + stempel
   // ══════════════════════════════════════════════════════════════
   Widget _buildIdentityCard(
-      UserProfile? p,
-      Color avatarColor,
-      dynamic frame,
-      Map<String, dynamic> level,
-      Map<String, dynamic> scoreLevel,
-      dynamic bd, {
-        required bool compact,
-      }) {
+    UserProfile? p,
+    Color avatarColor,
+    dynamic frame,
+    Map<String, dynamic> level,
+    Map<String, dynamic> scoreLevel,
+    dynamic bd, {
+    required bool compact,
+  }) {
     final rawId = (p?.userId ?? '').replaceAll('-', '');
-    final code = rawId.length >= 4 ? rawId.substring(0, 4).toUpperCase() : '----';
+    final code = rawId.length >= 4
+        ? rawId.substring(0, 4).toUpperCase()
+        : '----';
     final name = p?.displayName ?? 'Pemain Baru';
     final tagline = p?.tagline ?? '';
 
-    final photo = Transform.rotate(
-      angle: -0.03,
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: WD.paperLight,
-          border: Border.all(color: WD.edge.withValues(alpha: 0.6)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
+    final photo = Hovering(
+      child: StarAura(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Container(
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Arcade.deep,
+              border: Border.all(color: Arcade.gold, width: 3),
             ),
-          ],
-        ),
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          color: avatarColor.withValues(alpha: 0.16),
-          child: ProfileFramedAvatar(
-            emoji: p?.avatarEmoji ?? '🌟',
-            color: avatarColor,
-            frame: frame,
-            size: 104,
+            child: ProfileFramedAvatar(
+              emoji: p?.avatarEmoji ?? '🌟',
+              color: avatarColor,
+              frame: frame,
+              size: 104,
+            ),
           ),
         ),
       ),
@@ -451,22 +453,24 @@ class _ProfileScreenState extends State<ProfileScreen>
         if (bd != null && bd.id != 'none')
           _Stamp(
             label: '${bd.emoji} ${bd.label}',
-            color: WD.brickDark,
+            color: Arcade.coral,
             angle: -0.05,
           ),
         GestureDetector(
           onTap: _showLevelSheet,
           child: _Stamp(
-            label: '${level['emoji']} ${level['title']}',
-            color: WD.ink,
+            label: level['title'] as String,
+            showRank: true,
+            color: Arcade.gold,
             angle: 0.03,
           ),
         ),
         GestureDetector(
           onTap: _showLevelSheet,
           child: _Stamp(
-            label: '${scoreLevel['emoji']} ${scoreLevel['title']}',
-            color: WD.sageDark,
+            label: scoreLevel['title'] as String,
+            showRank: true,
+            color: Arcade.mint,
             angle: -0.02,
           ),
         ),
@@ -474,23 +478,24 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
 
     final info = Column(
-      crossAxisAlignment:
-      compact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment: compact
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
-        Text('Nama pemain', style: WD.typed(size: 11, color: WD.textMuted)),
+        Text('Nama pemain', style: WD.typed(size: 11, color: Arcade.ice)),
         Text(
           name,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           textAlign: compact ? TextAlign.center : TextAlign.start,
-          style: WD.hand(size: 36),
+          style: Arcade.title(34),
         ),
         if (tagline.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(
             '“$tagline”',
             textAlign: compact ? TextAlign.center : TextAlign.start,
-            style: WD.typed(size: 13),
+            style: WD.typed(size: 13, color: Arcade.ice),
           ),
         ],
         const SizedBox(height: 14),
@@ -498,14 +503,17 @@ class _ProfileScreenState extends State<ProfileScreen>
       ],
     );
 
-    return PaperPanel(
+    return Container(
+      decoration: Arcade.stage(),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
       child: Column(
         children: [
-          Row(children:[
-            Expanded(child:Text('Profil pemain',style:WD.heading(size:24,weight:FontWeight.w800))),
-            Text('ID $code',style:WD.typed(size:13,color:WD.textMuted)),
-          ]),
+          Row(
+            children: [
+              Expanded(child: Text('Profil pemain', style: Arcade.title(22))),
+              Text('ID $code', style: WD.typed(size: 13, color: Arcade.ice)),
+            ],
+          ),
           const SizedBox(height: 18),
           if (compact) ...[
             photo,
@@ -987,7 +995,13 @@ class _PaperAction extends StatelessWidget {
 
 /// Stempel karet miring — dipakai untuk lencana dan pangkat.
 class _Stamp extends StatelessWidget {
-  const _Stamp({required this.label, required this.color, this.angle = 0});
+  const _Stamp({
+    required this.label,
+    required this.color,
+    this.angle = 0,
+    this.showRank = false,
+  });
+  final bool showRank;
   final String label;
   final Color color;
   final double angle;
@@ -1001,13 +1015,23 @@ class _Stamp extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.85), width: 2),
         borderRadius: BorderRadius.circular(13),
       ),
-      child: EmojiText(
-        label.toUpperCase(),
-        style: WD.heading(
-          size: 15,
-          color: color.withValues(alpha: 0.9),
-          weight: FontWeight.w800,
-        ).copyWith(letterSpacing: 1.4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showRank) ...[RankArt(label, size: 22), const SizedBox(width: 6)],
+          Flexible(
+            child: EmojiText(
+              label.toUpperCase(),
+              style: WD
+                  .heading(
+                    size: 15,
+                    color: color.withValues(alpha: 0.9),
+                    weight: FontWeight.w800,
+                  )
+                  .copyWith(letterSpacing: 1.4),
+            ),
+          ),
+        ],
       ),
     ),
   );

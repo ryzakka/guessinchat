@@ -1,3 +1,5 @@
+import '../../theme/arcade.dart';
+import '../../theme/arcade_motion.dart';
 import '../../widgets/game_feature_widgets.dart' show PowerupBar;
 import '../../widgets/message_actions.dart';
 // lib/screens/basic/basic_screen_builders.dart
@@ -43,8 +45,12 @@ extension BasicScreenBuilders on BasicChatScreenState {
       preferredSize: const Size.fromHeight(70),
       child: Container(
         decoration: BoxDecoration(
-          color: WD.paper,
-          border: const Border(bottom: BorderSide(color: WD.edge, width: 1.5)),
+          gradient: const LinearGradient(
+            colors: [Arcade.deep, Arcade.plum, Color(0xff473398)],
+          ),
+          border: const Border(
+            bottom: BorderSide(color: Arcade.edge, width: 1.5),
+          ),
           boxShadow: [
             BoxShadow(
               color: WD.text.withValues(alpha: 0.10),
@@ -76,7 +82,9 @@ extension BasicScreenBuilders on BasicChatScreenState {
                       const SizedBox(width: 8),
 
                       // Room icon — glossy tile
-                      if (!compact) ...[
+                      if (!compact ||
+                          (MediaQuery.sizeOf(context).width >= 360 &&
+                              !isHost)) ...[
                         _GlossyIcon(
                           emoji: roomIcon,
                           accent: accent,
@@ -100,10 +108,7 @@ extension BasicScreenBuilders on BasicChatScreenState {
                                   Flexible(
                                     child: Text(
                                       roomName,
-                                      style: WD.heading(
-                                        size: 20,
-                                        weight: FontWeight.w800,
-                                      ),
+                                      style: Arcade.title(20),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -115,7 +120,13 @@ extension BasicScreenBuilders on BasicChatScreenState {
                                 ],
                               ),
                               const SizedBox(height: 3),
-                              buildPlayerStackIndicator(),
+                              Flexible(
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  heightFactor: 1,
+                                  child: buildPlayerStackIndicator(),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -154,14 +165,19 @@ extension BasicScreenBuilders on BasicChatScreenState {
 
   // ── Player stack indicator ────────────────────────────────
   Widget buildPlayerStackIndicator() {
-    if (MediaQuery.sizeOf(context).width < 540) {
+    if (MediaQuery.sizeOf(context).width < 600 ||
+        MediaQuery.textScalerOf(context).scale(16) > 20) {
       return Text(
         onlinePlayers.isEmpty
             ? 'Menghubungkan…'
             : '${onlinePlayers.length} pemain online',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+        style: const TextStyle(
+          fontSize: 12,
+          color: Arcade.mint,
+          fontWeight: FontWeight.w700,
+        ),
       );
     }
     if (onlinePlayers.isEmpty) {
@@ -171,7 +187,7 @@ extension BasicScreenBuilders on BasicChatScreenState {
           const SizedBox(width: 5),
           const Text(
             'Menghubungkan...',
-            style: TextStyle(fontSize: 11, color: AppTheme.textHint),
+            style: TextStyle(fontSize: 11, color: Arcade.ice),
           ),
         ],
       );
@@ -264,8 +280,8 @@ extension BasicScreenBuilders on BasicChatScreenState {
         Text(
           '${onlinePlayers.length} online',
           style: const TextStyle(
-            fontSize: 11,
-            color: AppTheme.textSecondary,
+            fontSize: 12,
+            color: Arcade.mint,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -277,7 +293,66 @@ extension BasicScreenBuilders on BasicChatScreenState {
   // BANNER: Kuis / Turnamen
   // ═══════════════════════════════════════════════════════════
   Widget buildQuizHintBanner(bool quizOpen) {
-    if (!quizOpen) return const SizedBox.shrink();
+    if (!quizOpen) {
+      if (MediaQuery.sizeOf(context).height < 550 ||
+          MediaQuery.textScalerOf(context).scale(16) > 22) {
+        return const SizedBox.shrink();
+      }
+      return Center(
+        heightFactor: 1,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 740),
+          margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+          decoration: Arcade.stage(
+            radius: 18,
+            top: const Color(0xff5541b3),
+            bottom: Arcade.plum,
+          ),
+          padding: const EdgeInsets.fromLTRB(9, 5, 6, 5),
+          child: Row(
+            children: [
+              const Hovering(
+                distance: 2,
+                child: StarAura(child: FoxArt(FoxPose.greeting, size: 49)),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Ajak teman main', style: Arcade.title(16)),
+                    Text(
+                      'Bagikan kode ruang',
+                      style: WD.typed(size: 12, color: Arcade.ice),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: Arcade.gold,
+                  backgroundColor: Arcade.deep,
+                ),
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: roomCode));
+                  if (mounted) showSnackFromController('Kode ruang disalin');
+                },
+                label: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * .24,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(roomCode, style: Arcade.title(15, Arcade.gold)),
+                  ),
+                ),
+                icon: const Icon(Icons.copy_rounded, size: 16),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     Color accent;
     try {
@@ -362,14 +437,16 @@ extension BasicScreenBuilders on BasicChatScreenState {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _FloatingEmptyState(),
+                  const Hovering(
+                    child: StarAura(child: FoxArt(FoxPose.happy, size: 105)),
+                  ),
                   const SizedBox(height: 20),
                   const Text(
                     'Arena masih sepi!',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
-                      color: AppTheme.textPrimary,
+                      color: Colors.white,
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -391,12 +468,14 @@ extension BasicScreenBuilders on BasicChatScreenState {
                         color: AppTheme.primary.withValues(alpha: 0.15),
                       ),
                     ),
-                    child: const EmojiText(
-                      'Mulai obrolan atau tekan 🎯 untuk kuis!',
+                    child: EmojiText(
+                      spectator
+                          ? 'Sapa pemain lain di sini.'
+                          : 'Sapa temanmu atau ketuk Kuis untuk mulai!',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,
-                        color: AppTheme.primaryDark,
+                        color: Arcade.ice,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -459,6 +538,7 @@ extension BasicScreenBuilders on BasicChatScreenState {
                     if (showDate) _DateDivider(date: msg.createdAt),
                     if (topGap > 0) SizedBox(height: topGap),
                     MessageActions(
+                      dark: true,
                       message: msg,
                       playerName: userName,
                       isMe: isMe,
@@ -540,7 +620,10 @@ extension BasicScreenBuilders on BasicChatScreenState {
             ),
           ),
           // Pulsing brain
-          const _PulsingEmoji(emoji: '🧠', size: 24),
+          const Hovering(
+            distance: 3,
+            child: FoxArt(FoxPose.thinking, size: 38),
+          ),
         ],
       ),
     );
@@ -630,7 +713,7 @@ class _LiveQuizBannerState extends State<_LiveQuizBanner>
 
   @override
   Widget build(BuildContext context) {
-    final dark = _darken(widget.accent);
+    const dark = Arcade.gold;
     return AnimatedBuilder(
       animation: _pulse,
       builder: (_, _) => Container(
@@ -821,7 +904,6 @@ class _NavButtonState extends State<_NavButton>
   @override
   Widget build(BuildContext context) {
     final hasAccent = widget.accent != null;
-    final ac = widget.accent ?? AppTheme.primary;
 
     return GestureDetector(
       onTap: () {
@@ -836,35 +918,19 @@ class _NavButtonState extends State<_NavButton>
         child: Container(
           width: 44,
           height: 44,
-          decoration: BoxDecoration(
-            color: hasAccent
-                ? ac.withValues(alpha: 0.08)
-                : const Color(0xFFF5F7FA),
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(
-              color: hasAccent
-                  ? ac.withValues(alpha: 0.25)
-                  : const Color(0xFFE2E8F0),
-              width: 1.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: hasAccent
-                    ? _darken(ac).withValues(alpha: 0.22)
-                    : Colors.black.withValues(alpha: 0.05),
-                blurRadius: 0,
-                offset: const Offset(0, 2),
-              ),
-            ],
+          decoration: Arcade.stage(
+            radius: 14,
+            depth: 2,
+            top: hasAccent ? Arcade.gold : const Color(0xff504492),
+            bottom: hasAccent ? const Color(0xffffae39) : Arcade.plum,
+            rim: hasAccent ? const Color(0xffffed9e) : Arcade.edge,
           ),
           child: Center(
             child: widget.icon != null
-                ? AppIcon(
+                ? Icon(
                     widget.icon,
-                    size: 18,
-                    color:
-                        widget.iconColor ??
-                        (hasAccent ? ac : AppTheme.textPrimary),
+                    size: 22,
+                    color: hasAccent ? Arcade.ink : Colors.white,
                   )
                 : EmojiArt(widget.emoji ?? '', size: 20),
           ),
@@ -988,7 +1054,7 @@ class _DateDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           Expanded(
@@ -1001,16 +1067,16 @@ class _DateDivider extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 10),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
+              color: Arcade.plum,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppTheme.border),
+              border: Border.all(color: Arcade.edge),
             ),
             child: Text(
               _label(),
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: AppTheme.textHint,
+                color: Arcade.ice,
               ),
             ),
           ),
@@ -1138,109 +1204,3 @@ class _SpinningLoaderState extends State<_SpinningLoader>
 }
 
 /// Floating empty state animation
-class _FloatingEmptyState extends StatefulWidget {
-  @override
-  State<_FloatingEmptyState> createState() => _FloatingEmptyStateState();
-}
-
-class _FloatingEmptyStateState extends State<_FloatingEmptyState>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _float;
-  late final Animation<double> _offset;
-
-  @override
-  void initState() {
-    super.initState();
-    _float = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2400),
-    )..repeat(reverse: true);
-    _offset = Tween<double>(
-      begin: -8.0,
-      end: 8.0,
-    ).animate(CurvedAnimation(parent: _float, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _float.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _offset,
-      builder: (_, child) =>
-          Transform.translate(offset: Offset(0, _offset.value), child: child),
-      child: Container(
-        width: 108,
-        height: 108,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              AppTheme.primary.withValues(alpha: 0.10),
-              AppTheme.primaryLight.withValues(alpha: 0.04),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: AppTheme.primary.withValues(alpha: 0.14),
-            width: 2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppTheme.primary.withValues(alpha: 0.12),
-              blurRadius: 24,
-              spreadRadius: 4,
-            ),
-          ],
-        ),
-        child: const Center(child: FoxArt(FoxPose.happy, size: 78)),
-      ),
-    );
-  }
-}
-
-/// Pulsing emoji
-class _PulsingEmoji extends StatefulWidget {
-  final String emoji;
-  final double size;
-  const _PulsingEmoji({required this.emoji, required this.size});
-
-  @override
-  State<_PulsingEmoji> createState() => _PulsingEmojiState();
-}
-
-class _PulsingEmojiState extends State<_PulsingEmoji>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-  late final Animation<double> _scale;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
-    _scale = Tween<double>(
-      begin: 0.85,
-      end: 1.15,
-    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => ScaleTransition(
-    scale: _scale,
-    child: EmojiText(widget.emoji, style: TextStyle(fontSize: widget.size)),
-  );
-}

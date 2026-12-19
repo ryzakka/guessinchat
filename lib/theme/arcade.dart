@@ -21,6 +21,31 @@ abstract class Arcade {
         height: 1.12,
       );
 
+  static const edge = Color(0xff7263c4);
+  static const deep = Color(0xff16113d);
+  static const lilac = Color(0xffb8abff);
+  static const coral = Color(0xffff94b3);
+
+  static BoxDecoration stage({
+    double radius = 22,
+    Color top = const Color(0xff39317e),
+    Color bottom = const Color(0xff21194f),
+    Color rim = edge,
+    double depth = 4,
+  }) => BoxDecoration(
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [top, bottom],
+    ),
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(color: rim, width: 1.4),
+    boxShadow: [
+      if (depth > 0)
+        BoxShadow(color: const Color(0x99100a31), offset: Offset(0, depth)),
+    ],
+  );
+
   static BoxDecoration panel({
     Color color = Colors.white,
     double radius = 22,
@@ -396,4 +421,64 @@ class FoxHero extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// A small starburst behind an award, avatar or mascot.
+class StarAura extends StatelessWidget {
+  const StarAura({super.key, required this.child, this.tint = Arcade.gold});
+  final Widget child;
+  final Color tint;
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(
+      painter: _Rays(tint, ArcadeMotion.clock(context)),
+      child: child,
+    ),
+  );
+}
+
+class _Rays extends CustomPainter {
+  _Rays(this.tint, this.clock) : super(repaint: clock);
+  final Color tint;
+  final Animation<double> clock;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero), r = size.shortestSide * .56;
+    if (r == 0) return;
+    final rect = Rect.fromCircle(center: c, radius: r);
+    final p = Paint()
+      ..shader = RadialGradient(
+        colors: [tint.withValues(alpha: .6), tint.withValues(alpha: 0)],
+      ).createShader(rect);
+    canvas.drawCircle(c, r, p);
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(clock.value * math.pi * 2);
+    p.shader = RadialGradient(
+      colors: [tint.withValues(alpha: .56), tint.withValues(alpha: 0)],
+    ).createShader(Rect.fromCircle(center: Offset.zero, radius: r));
+    for (int i = 0; i < 14; i++) {
+      canvas.drawPath(
+        Path()
+          ..lineTo(-r * .12, -r)
+          ..lineTo(r * .12, -r)
+          ..close(),
+        p,
+      );
+      canvas.rotate(math.pi / 7);
+    }
+    canvas.restore();
+    for (int i = 0; i < 4; i++) {
+      final a = i * math.pi / 2 + .58;
+      _spark(
+        canvas,
+        c + Offset(math.cos(a), math.sin(a)) * r * .85,
+        r * (.08 + .045 * math.sin(clock.value * math.pi * 6 + i * 2)),
+        i.isEven ? tint : Colors.white,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Rays old) => old.tint != tint || old.clock != clock;
 }

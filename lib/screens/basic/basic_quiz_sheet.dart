@@ -7,6 +7,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../theme/arcade.dart';
+import '../../widgets/quiz_category_label.dart';
 import '../shared/quiz_constants.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
@@ -156,7 +158,7 @@ class QuizSheet extends StatelessWidget {
               child: Container(
                 margin: const EdgeInsets.only(top: 40),
                 decoration: const BoxDecoration(
-                  color: AppTheme.surface,
+                  color: Arcade.plum,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
                 ),
                 child: Column(
@@ -186,10 +188,7 @@ class QuizSheet extends StatelessWidget {
                               ],
                             ),
                             child: Center(
-                              child: EmojiArt(
-                                title.split(' ').first,
-                                size: 26,
-                              ),
+                              child: const UiIcon(UiIcons.soal, size: 36),
                             ),
                           ),
                           const SizedBox(width: 16),
@@ -198,11 +197,11 @@ class QuizSheet extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  title.split(' ').skip(1).join(' '),
+                                  title,
                                   style: const TextStyle(
                                     fontSize: 22,
                                     fontWeight: FontWeight.w900,
-                                    color: AppTheme.textPrimary,
+                                    color: Colors.white,
                                     letterSpacing: -0.5,
                                   ),
                                 ),
@@ -210,7 +209,7 @@ class QuizSheet extends StatelessWidget {
                                   subtitle,
                                   style: const TextStyle(
                                     fontSize: 13,
-                                    color: AppTheme.textHint,
+                                    color: Arcade.ice,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -222,15 +221,15 @@ class QuizSheet extends StatelessWidget {
                             icon: const AppIcon(
                               Icons.close_rounded,
                               size: 28,
-                              color: AppTheme.textHint,
+                              color: Arcade.ice,
                             ),
-                            hoverColor: AppTheme.surfaceSubtle,
+                            hoverColor: Arcade.plum,
                             splashRadius: 24,
                           ),
                         ],
                       ),
                     ),
-                    const Divider(height: 1, color: AppTheme.border),
+                    const Divider(height: 1, color: Arcade.edge),
 
                     // Desktop Content (2 Kolom)
                     Flexible(
@@ -282,8 +281,8 @@ class QuizSheet extends StatelessWidget {
                   : MediaQuery.sizeOf(context).height * 0.88,
             ),
             decoration: const BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
+              color:Arcade.plum,
+              borderRadius:BorderRadius.vertical(top:Radius.circular(26)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -322,7 +321,7 @@ class QuizSheet extends StatelessWidget {
                           ],
                         ),
                         child: Center(
-                          child: EmojiArt(title.split(' ').first, size: 22),
+                          child: const UiIcon(UiIcons.soal, size: 32),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -331,11 +330,11 @@ class QuizSheet extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              title.split(' ').skip(1).join(' '),
+                              title,
                               style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w900,
-                                color: AppTheme.textPrimary,
+                                color: Colors.white,
                                 letterSpacing: -0.3,
                               ),
                             ),
@@ -343,7 +342,7 @@ class QuizSheet extends StatelessWidget {
                               subtitle,
                               style: const TextStyle(
                                 fontSize: 12,
-                                color: AppTheme.textHint,
+                                color: Arcade.ice,
                               ),
                             ),
                           ],
@@ -380,8 +379,8 @@ class QuizSheet extends StatelessWidget {
                     16 + MediaQuery.paddingOf(context).bottom,
                   ),
                   decoration: const BoxDecoration(
-                    color: AppTheme.surface,
-                    border: Border(top: BorderSide(color: AppTheme.border)),
+                    color: Arcade.plum,
+                    border: Border(top: BorderSide(color: Arcade.edge)),
                   ),
                   child: confirmButton,
                 ),
@@ -421,7 +420,7 @@ class _SLabel extends StatelessWidget {
           fontSize: 11.5,
           fontWeight: FontWeight.w900,
           letterSpacing: 1.2,
-          color: AppTheme.textHint,
+          color: Arcade.ice,
         ),
       ),
     ],
@@ -455,10 +454,10 @@ class _SChip extends StatelessWidget {
           end: Alignment.bottomCenter,
         )
             : null,
-        color: selected ? null : AppTheme.surface,
+        color: selected ? null : Arcade.deep,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: selected ? dark.withValues(alpha: 0.55) : AppTheme.border,
+          color: selected ? dark.withValues(alpha: 0.55) : Arcade.edge,
           width: 1.5,
         ),
         boxShadow: selected
@@ -477,12 +476,12 @@ class _SChip extends StatelessWidget {
           ),
         ],
       ),
-      child: EmojiText(
+      child: QuizCategoryLabel(
         label,
         style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w800,
-          color: selected ? Colors.white : AppTheme.textSecondary,
+          color: selected ? Colors.white : Arcade.ice,
         ),
       ),
     );
@@ -522,10 +521,10 @@ class _SDiffCard extends StatelessWidget {
           end: Alignment.bottomCenter,
         )
             : null,
-        color: selected ? null : AppTheme.surface,
+        color: selected ? null : Arcade.deep,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: selected ? dark.withValues(alpha: 0.55) : AppTheme.border,
+          color: selected ? dark.withValues(alpha: 0.55) : Arcade.edge,
           width: 1.5,
         ),
         boxShadow: selected
@@ -553,7 +552,7 @@ class _SDiffCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w800,
-              color: selected ? Colors.white : AppTheme.textHint,
+              color: selected ? Colors.white : Arcade.ice,
             ),
           ),
         ],
@@ -623,10 +622,10 @@ class _SCountPicker extends StatelessWidget {
                     end: Alignment.bottomCenter,
                   )
                       : null,
-                  color: sel ? null : AppTheme.surface,
+                  color:sel?null:Arcade.deep,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: sel ? dark.withValues(alpha: 0.55) : AppTheme.border,
+                    color: sel ? dark.withValues(alpha: 0.55) : Arcade.edge,
                     width: 1.5,
                   ),
                   boxShadow: sel
@@ -651,7 +650,7 @@ class _SCountPicker extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w900,
-                      color: sel ? Colors.white : AppTheme.textSecondary,
+                      color: sel ? Colors.white : Arcade.ice,
                     ),
                   ),
                 ),
@@ -680,12 +679,12 @@ class _SCountPicker extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: count > 1
                       ? activeColor.withValues(alpha: 0.10)
-                      : AppTheme.surfaceSubtle,
+                      : Arcade.plum,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: count > 1
                         ? activeColor.withValues(alpha: 0.30)
-                        : AppTheme.border,
+                        : Arcade.edge,
                   ),
                 ),
                 child: Center(
@@ -694,7 +693,7 @@ class _SCountPicker extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
-                      color: count > 1 ? activeColor : AppTheme.textHint,
+                      color:count>1?Arcade.gold:Arcade.ice,
                     ),
                   ),
                 ),
@@ -711,7 +710,7 @@ class _SCountPicker extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
-                      color: activeColor,
+                      color: Arcade.gold,
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -720,7 +719,7 @@ class _SCountPicker extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 11,
-                      color: AppTheme.textHint,
+                      color: Arcade.ice,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -751,7 +750,7 @@ class _SCountPicker extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
-                      color: activeColor,
+                      color: Arcade.gold,
                     ),
                   ),
                 ),

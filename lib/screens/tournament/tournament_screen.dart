@@ -19,7 +19,9 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import '../../theme/arcade.dart' show Sky;
+import '../../theme/arcade.dart';
+import '../../theme/arcade_motion.dart';
+import '../../widgets/arena_chat.dart';
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/widgets/quiz_round_panel.dart';
 import 'package:guessinchat/widgets/responsive_pane_view.dart';
@@ -79,8 +81,6 @@ bool _useInlineQuizPanel(Size size) {
 double _clampDouble(double value, double min, double max) =>
     math.max(min, math.min(max, value));
 
-Color _surface(double alpha) => AppTheme.surface.withValues(alpha: alpha);
-
 BoxDecoration _arenaCardDecoration({
   Color? accent,
   double alpha = 0.075,
@@ -89,9 +89,19 @@ BoxDecoration _arenaCardDecoration({
 }) {
   final ac = accent ?? _kYellow;
   return BoxDecoration(
-    color: _surface(alpha),
-    borderRadius: BorderRadius.circular(radius.clamp(4.0, 10.0)),
-    border: Border.all(color: ac.withValues(alpha: borderAlpha), width: 1.25),
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Color.lerp(const Color(0xfa342b79), ac, alpha)!,
+        const Color(0xf31a1449),
+      ],
+    ),
+    borderRadius: BorderRadius.circular(radius.clamp(16.0, 24.0)),
+    border: Border.all(
+      color: Color.lerp(Arcade.edge, ac, borderAlpha)!,
+      width: 1.4,
+    ),
     boxShadow: [
       BoxShadow(
         color: Colors.black.withValues(alpha: 0.22),
@@ -595,9 +605,12 @@ class _TCSState extends State<TournamentScreen>
   }
 
   String _initials(String name) {
-    final p = name.trim().split(' ');
-    if (p.length >= 2) return '${p[0][0]}${p[1][0]}'.toUpperCase();
-    return name.isNotEmpty ? name[0].toUpperCase() : '?';
+    final emoji = _cache[name]?['emoji'];
+    if (emoji != null && emoji.isNotEmpty) return emoji;
+    final parts = name.trim().split(RegExp(r'\s+')).where((v) => v.isNotEmpty);
+    return parts.isEmpty
+        ? '?'
+        : parts.take(2).map((v) => v.characters.first).join().toUpperCase();
   }
 
   Rows get _activePlayers => _presenceRows.where(isParticipant).toList();
@@ -1057,7 +1070,7 @@ class _TCSState extends State<TournamentScreen>
       if (id2n.isEmpty) return;
       final profs = await _sb
           .from('profiles')
-          .select('id, avatar_color, avatar_frame')
+          .select('id, avatar_color, avatar_frame, avatar_emoji')
           .inFilter('id', id2n.keys.toList());
       final map = <String, Map<String, String>>{};
       for (final p in (profs as List)) {
@@ -1066,6 +1079,7 @@ class _TCSState extends State<TournamentScreen>
         final nm = id2n[uid];
         if (nm == null) continue;
         map[nm] = {
+          'emoji': p['avatar_emoji'] as String? ?? '',
           'color': p['avatar_color'] as String? ?? '#F59E0B',
           'frame': p['avatar_frame'] as String? ?? 'none',
         };
@@ -1456,14 +1470,12 @@ class _TCSState extends State<TournamentScreen>
                                   child: Text(
                                     _tournamentMode
                                         ? 'Arena aktif · ronde $_tournamentCurr dari $_tournamentTotal'
-                                        : 'Lobby turnamen · $_readyCount/$_totalCount siap',
+                                        : 'Lobi turnamen · $_readyCount/$_totalCount siap',
                                     style: TextStyle(
                                       fontSize: wide ? 12 : 10,
                                       color: _tournamentMode
                                           ? _kYellow.withValues(alpha: 0.88)
-                                          : AppTheme.surface.withValues(
-                                              alpha: 0.52,
-                                            ),
+                                          : Arcade.ice,
                                       fontWeight: FontWeight.w700,
                                     ),
                                     overflow: TextOverflow.ellipsis,
@@ -1602,23 +1614,7 @@ class _TCSState extends State<TournamentScreen>
           );
         }
 
-        return Container(
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(AssetResolver.resolve(GameAssets.bg2)),
-              fit: BoxFit.cover,
-              opacity: 0.22,
-            ),
-            gradient: const LinearGradient(
-              colors: [
-                AppTheme.podiumBg,
-                AppTheme.podiumBgMid,
-                AppTheme.podiumBgAlt,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
+        return Sky(
           child: Stack(
             children: [
               Positioned.fill(
@@ -1869,7 +1865,8 @@ class _TCSState extends State<TournamentScreen>
                   ),
                 Expanded(child: _activeChat()),
                 if (!quizOpen || spectator)
-                  _InputBar(
+                  ChatInputBar(
+                    showQuizButton: false,
                     controller: _msgCtrl,
                     quizOpen: false,
                     onSend: _sendMessage,
@@ -2008,7 +2005,8 @@ class _TCSState extends State<TournamentScreen>
                         ),
                 ),
                 if (!quizOpen || spectator)
-                  _InputBar(
+                  ChatInputBar(
+                    showQuizButton: false,
                     controller: _msgCtrl,
                     quizOpen: false,
                     onSend: _sendMessage,
@@ -2018,23 +2016,7 @@ class _TCSState extends State<TournamentScreen>
           );
         }
 
-        return Container(
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(AssetResolver.resolve(GameAssets.bg2)),
-              fit: BoxFit.cover,
-              opacity: 0.22,
-            ),
-            gradient: const LinearGradient(
-              colors: [
-                AppTheme.podiumBg,
-                AppTheme.podiumBgMid,
-                AppTheme.podiumBgAlt,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
+        return Sky(
           child: Stack(
             children: [
               Positioned.fill(
@@ -2160,11 +2142,12 @@ class _TCSState extends State<TournamentScreen>
               playerName: widget.userName,
               isMe: isMe,
               dark: true,
-              child: _ActiveBubble(
+              child: MessageBubble(
                 msg: msg,
                 isMe: isMe,
                 avatarColor: _avatarColor(msg.sender),
                 initials: _initials(msg.sender),
+                avatarFrame: _cache[msg.sender]?['frame'] ?? 'none',
                 isGrouped: sameP,
                 isLastInGroup: !sameN,
                 onAvatarTap: () => showPlayerProfile(
@@ -2534,7 +2517,9 @@ class _WaitingTopBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
       decoration: BoxDecoration(
-        color: AppTheme.surface.withValues(alpha: 0.04),
+        gradient: const LinearGradient(
+          colors: [Arcade.plum, Color(0xff453388)],
+        ),
         border: Border(
           bottom: BorderSide(color: AppTheme.surface.withValues(alpha: 0.07)),
         ),
@@ -2544,24 +2529,13 @@ class _WaitingTopBar extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFDE68A), _kYellow, _kYellDk],
+              Hovering(
+                distance: 3,
+                child: StarAura(
+                  child: FoxArt(
+                    allReady ? FoxPose.happy : FoxPose.greeting,
+                    size: 52,
                   ),
-                  borderRadius: BorderRadius.circular(9),
-                  boxShadow: [
-                    BoxShadow(
-                      color: _kYellow.withValues(alpha: 0.35),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Center(
-                  child: EmojiText('🏆', style: TextStyle(fontSize: 16)),
                 ),
               ),
               const SizedBox(width: 9),
@@ -2587,10 +2561,7 @@ class _WaitingTopBar extends StatelessWidget {
                           label: '$em  ${_diffLabel(difficulty)}',
                           color: col,
                         ),
-                        _SmallBadge(
-                          label: '$total soal',
-                          color: AppTheme.surface.withValues(alpha: 0.45),
-                        ),
+                        _SmallBadge(label: '$total soal', color: Arcade.ice),
                       ],
                     ),
                   ],
@@ -2800,11 +2771,11 @@ class _PlayersPanel extends StatelessWidget {
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'Tekan Saya siap untuk ikut',
+                        'Ketuk “Saya siap” untuk ikut',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: Color(0x61F3EEDF),
+                          color: Arcade.ice,
                         ),
                       ),
                     ],
@@ -2934,7 +2905,11 @@ class _PlayerReadyTile extends StatelessWidget {
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
-      duration: Duration(milliseconds: 260 + index * 32),
+      duration: Duration(
+        milliseconds: MediaQuery.disableAnimationsOf(context)
+            ? 0
+            : 260 + index * 32,
+      ),
       curve: Curves.easeOutCubic,
       builder: (_, v, child) => Opacity(
         opacity: v,
@@ -2954,21 +2929,20 @@ class _PlayerReadyTile extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: ready
                 ? LinearGradient(
-                    colors: [
-                      _kGreen.withValues(alpha: 0.15),
-                      _kGreenDk.withValues(alpha: 0.08),
-                    ],
+                    colors: [const Color(0xff195578), const Color(0xff213267)],
                   )
                 : LinearGradient(
                     colors: [
-                      AppTheme.surface.withValues(alpha: 0.055),
-                      AppTheme.surface.withValues(alpha: 0.03),
+                      isMe ? const Color(0xff7145de) : const Color(0xff4a3c93),
+                      const Color(0xff2c235e),
                     ],
                   ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: ready
-                  ? _kGreen.withValues(alpha: 0.32)
+              color: isMe
+                  ? Arcade.gold
+                  : ready
+                  ? Arcade.mint.withValues(alpha: 0.50)
                   : AppTheme.surface.withValues(alpha: 0.085),
             ),
           ),
@@ -2996,7 +2970,7 @@ class _PlayerReadyTile extends StatelessWidget {
                       ],
                     ),
                     child: Center(
-                      child: Text(
+                      child: EmojiText(
                         initials(name),
                         style: const TextStyle(
                           fontSize: 12,
@@ -3043,7 +3017,7 @@ class _PlayerReadyTile extends StatelessWidget {
                           child: Text(
                             name,
                             style: TextStyle(
-                              fontSize: compact ? 12 : 12.5,
+                              fontSize: compact ? 15 : 14,
                               fontWeight: FontWeight.w800,
                               color: AppTheme.surface.withValues(alpha: 0.92),
                             ),
@@ -3068,7 +3042,7 @@ class _PlayerReadyTile extends StatelessWidget {
                             child: const Text(
                               'Kamu',
                               style: TextStyle(
-                                fontSize: 7.5,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w900,
                                 color: _kYellow,
                               ),
@@ -3080,17 +3054,42 @@ class _PlayerReadyTile extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       ready ? 'Siap bertanding' : 'Belum siap',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: ready
                             ? _kGreen.withValues(alpha: 0.90)
-                            : AppTheme.surface.withValues(alpha: 0.34),
+                            : Arcade.ice,
                       ),
                     ),
                   ],
                 ),
               ),
+              if (compact)
+                AnimatedSwitcher(
+                  duration: Duration(
+                    milliseconds: MediaQuery.disableAnimationsOf(context)
+                        ? 0
+                        : 290,
+                  ),
+                  transitionBuilder: (child, anim) => ScaleTransition(
+                    scale: CurvedAnimation(
+                      parent: anim,
+                      curve: Curves.easeOutBack,
+                    ),
+                    child: child,
+                  ),
+                  child: Icon(
+                    ready
+                        ? Icons.check_circle_rounded
+                        : Icons.hourglass_top_rounded,
+                    key: ValueKey(ready),
+                    size: 24,
+                    color: ready ? Arcade.mint : Arcade.lilac,
+                  ),
+                ),
             ],
           ),
         ),
@@ -3179,7 +3178,7 @@ class _WaitingChatPanelState extends State<_WaitingChatPanel> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 9.5,
-                    color: AppTheme.surface.withValues(alpha: 0.30),
+                    color: Arcade.ice,
                     fontStyle: FontStyle.italic,
                   ),
                 ),
@@ -3245,7 +3244,7 @@ class _WaitingChatPanelState extends State<_WaitingChatPanel> {
                     playerName: widget.userName,
                     isMe: isMe,
                     dark: true,
-                    child: _WaitingBubble(
+                    child: MessageBubble(
                       msg: msg,
                       isMe: isMe,
                       avatarColor: widget.avatarColor(msg.sender),
@@ -3258,106 +3257,12 @@ class _WaitingChatPanelState extends State<_WaitingChatPanel> {
           ),
         ),
 
-        _ChatInputBar(controller: widget.msgCtrl, onSend: widget.onSend),
-      ],
-    );
-  }
-}
-
-class _ChatInputBar extends StatelessWidget {
-  final TextEditingController controller;
-  final VoidCallback onSend;
-  const _ChatInputBar({required this.controller, required this.onSend});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        8,
-        8,
-        8,
-        8 + MediaQuery.of(context).padding.bottom * 0.5,
-      ),
-      decoration: BoxDecoration(
-        color: AppTheme.podiumBgMid,
-        border: Border(
-          top: BorderSide(color: AppTheme.surface.withValues(alpha: 0.09)),
+        ChatInputBar(
+          showQuizButton: false,
+          controller: widget.msgCtrl,
+          onSend: widget.onSend,
         ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 44),
-              decoration: BoxDecoration(
-                color: AppTheme.surface.withValues(alpha: 0.13),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: _kYellow.withValues(alpha: 0.25),
-                  width: 1,
-                ),
-              ),
-              child: TextField(
-                controller: controller,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  color: AppTheme.surface,
-                  height: 1.4,
-                ),
-                maxLines: 3,
-                minLines: 1,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => onSend(),
-                decoration: InputDecoration(
-                  hintText: 'Tulis pesan…',
-                  hintStyle: TextStyle(
-                    fontSize: 13,
-                    color: AppTheme.surface.withValues(alpha: 0.38),
-                  ),
-                  isDense: false,
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 7),
-          GestureDetector(
-            onTap: () {
-              HapticFeedback.lightImpact();
-              onSend();
-            },
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [_kYellDk, _kYellow],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(13),
-                boxShadow: [
-                  BoxShadow(
-                    color: _kYellDk.withValues(alpha: 0.45),
-                    blurRadius: 0,
-                    offset: const Offset(0, 2.5),
-                  ),
-                ],
-              ),
-              child: const AppIcon(
-                Icons.send_rounded,
-                size: 18,
-                color: AppTheme.surface,
-              ),
-            ),
-          ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -3428,7 +3333,9 @@ class _ActionBar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (totalCount > 0 && MediaQuery.sizeOf(context).height >= 540)
+          if (vertical &&
+              totalCount > 0 &&
+              MediaQuery.sizeOf(context).height >= 540)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: TweenAnimationBuilder<double>(
@@ -3663,90 +3570,6 @@ class _PillBtnState extends State<_PillBtn>
   }
 }
 
-class _WaitingBubble extends StatelessWidget {
-  final ChatMessage msg;
-  final bool isMe;
-  final Color avatarColor;
-  final String initials;
-  const _WaitingBubble({
-    required this.msg,
-    required this.isMe,
-    required this.avatarColor,
-    required this.initials,
-  });
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(
-      left: isMe ? 52 : 0,
-      right: isMe ? 0 : 52,
-      bottom: 6,
-    ),
-    child: Row(
-      mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        if (!isMe) ...[
-          Container(
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [avatarColor, _darken(avatarColor)],
-              ),
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Text(
-                initials,
-                style: const TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w900,
-                  color: AppTheme.surface,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 7),
-        ],
-        Flexible(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-            decoration: BoxDecoration(
-              color: isMe
-                  ? _kYellow.withValues(alpha: 0.13)
-                  : AppTheme.surface.withValues(alpha: 0.07),
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(16),
-                topRight: const Radius.circular(16),
-                bottomLeft: Radius.circular(isMe ? 16 : 4),
-                bottomRight: Radius.circular(isMe ? 4 : 16),
-              ),
-              border: Border.all(
-                color: isMe
-                    ? _kYellow.withValues(alpha: 0.20)
-                    : AppTheme.surface.withValues(alpha: 0.07),
-              ),
-            ),
-            child: Text(
-              msg.text,
-              style: TextStyle(
-                fontSize: 13,
-                color: AppTheme.surface.withValues(alpha: 0.90),
-                height: 1.4,
-              ),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-// ══════════════════════════════════════════════════════════════
-// ACTIVE ARENA WIDGETS
-// ══════════════════════════════════════════════════════════════
-
 class _ProgressBanner extends StatelessWidget {
   final int current, total;
   final bool quizOpen;
@@ -3804,7 +3627,7 @@ class _ProgressBanner extends StatelessWidget {
                   ],
                 ),
                 child: EmojiText(
-                  desktop ? 'LIVE QUIZ ARENA' : '🏆 TURNAMEN',
+                  desktop ? 'ARENA KUIS' : '🏆 TURNAMEN',
                   style: TextStyle(
                     fontSize: desktop ? 10 : 9,
                     fontWeight: FontWeight.w900,
@@ -3826,11 +3649,11 @@ class _ProgressBanner extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                'Ronde',
+                'Selesai',
                 style: TextStyle(
-                  fontSize: desktop ? 12 : 11,
+                  fontSize: desktop ? 13 : 12,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.surface.withValues(alpha: 0.45),
+                  color: Arcade.ice,
                 ),
               ),
               const SizedBox(width: 8),
@@ -3897,278 +3720,6 @@ class _ProgressBanner extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ActiveBubble extends StatelessWidget {
-  final ChatMessage msg;
-  final bool isMe, isGrouped, isLastInGroup;
-  final Color avatarColor;
-  final String initials;
-  final VoidCallback? onAvatarTap;
-  const _ActiveBubble({
-    required this.msg,
-    required this.isMe,
-    required this.avatarColor,
-    required this.initials,
-    required this.isGrouped,
-    required this.isLastInGroup,
-    this.onAvatarTap,
-  });
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: isMe ? 48 : 0,
-        right: isMe ? 0 : 48,
-        bottom: 4,
-      ),
-      child: Row(
-        mainAxisAlignment: isMe
-            ? MainAxisAlignment.end
-            : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          if (!isMe && !isGrouped) ...[
-            GestureDetector(
-              onTap: onAvatarTap,
-              child: Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [avatarColor, _darken(avatarColor)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Text(
-                    initials,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                      color: AppTheme.surface,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 7),
-          ] else if (!isMe)
-            const SizedBox(width: 37),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: isMe
-                  ? CrossAxisAlignment.end
-                  : CrossAxisAlignment.start,
-              children: [
-                if (!isMe && !isGrouped)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 3, left: 3),
-                    child: Text(
-                      msg.sender,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: avatarColor.withValues(alpha: 0.90),
-                      ),
-                    ),
-                  ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 13,
-                    vertical: 9,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isMe
-                        ? _kYellow.withValues(alpha: 0.17)
-                        : AppTheme.surface.withValues(alpha: 0.09),
-                    borderRadius: BorderRadius.only(
-                      topLeft: const Radius.circular(18),
-                      topRight: const Radius.circular(18),
-                      bottomLeft: Radius.circular(
-                        isMe ? 18 : (isLastInGroup ? 5 : 18),
-                      ),
-                      bottomRight: Radius.circular(
-                        isMe ? (isLastInGroup ? 5 : 18) : 18,
-                      ),
-                    ),
-                    border: Border.all(
-                      color: isMe
-                          ? _kYellow.withValues(alpha: 0.26)
-                          : AppTheme.surface.withValues(alpha: 0.09),
-                    ),
-                  ),
-                  child: Text(
-                    msg.text,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.35,
-                      color: AppTheme.surface.withValues(alpha: 0.92),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _InputBar extends StatefulWidget {
-  final TextEditingController controller;
-  final bool quizOpen;
-  final VoidCallback onSend;
-  const _InputBar({
-    required this.controller,
-    required this.quizOpen,
-    required this.onSend,
-  });
-  @override
-  State<_InputBar> createState() => _InputBarState();
-}
-
-class _InputBarState extends State<_InputBar> {
-  late final FocusNode _f;
-  bool _hasText = false, _focused = false;
-  @override
-  void initState() {
-    super.initState();
-    _f = FocusNode()..addListener(() => setState(() => _focused = _f.hasFocus));
-    _hasText = widget.controller.text.trim().isNotEmpty;
-    widget.controller.addListener(_onTextChanged);
-  }
-
-  void _onTextChanged() {
-    if (mounted) {
-      setState(() => _hasText = widget.controller.text.trim().isNotEmpty);
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_onTextChanged);
-    _f.dispose();
-    super.dispose();
-  }
-
-  void _send() {
-    if (!_hasText || widget.quizOpen) return;
-    HapticFeedback.lightImpact();
-    widget.onSend();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final canSend = _hasText && !widget.quizOpen;
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.podiumBgMid,
-        border: Border(
-          top: BorderSide(
-            color: _focused
-                ? _kYellow.withValues(alpha: 0.28)
-                : AppTheme.surface.withValues(alpha: 0.07),
-          ),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  constraints: const BoxConstraints(maxHeight: 100),
-                  decoration: BoxDecoration(
-                    color: AppTheme.surface.withValues(
-                      alpha: _focused ? 0.09 : 0.06,
-                    ),
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(
-                      color: _focused
-                          ? _kYellow.withValues(alpha: 0.42)
-                          : AppTheme.surface.withValues(alpha: 0.10),
-                      width: _focused ? 1.8 : 1.2,
-                    ),
-                  ),
-                  child: TextField(
-                    controller: widget.controller,
-                    focusNode: _f,
-                    textCapitalization: TextCapitalization.sentences,
-                    minLines: 1,
-                    maxLines: MediaQuery.sizeOf(context).height < 500 ? 2 : 4,
-                    textInputAction: TextInputAction.send,
-                    enabled: !widget.quizOpen,
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      color: AppTheme.surface,
-                      height: 1.4,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: widget.quizOpen
-                          ? '⏳ Kuis berlangsung...'
-                          : '💬 Tulis pesan...',
-                      hintStyle: TextStyle(
-                        color: AppTheme.surface.withValues(alpha: 0.30),
-                        fontSize: 13.5,
-                      ),
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                    ),
-                    onSubmitted: (_) => _send(),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: canSend ? _send : null,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    gradient: canSend
-                        ? const LinearGradient(colors: [_kYellDk, _kYellow])
-                        : null,
-                    color: canSend
-                        ? null
-                        : AppTheme.surface.withValues(alpha: 0.07),
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: canSend
-                        ? [
-                            BoxShadow(
-                              color: _kYellDk.withValues(alpha: 0.55),
-                              blurRadius: 0,
-                              offset: const Offset(0, 3),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: AppIcon(
-                    canSend ? Icons.send_rounded : Icons.send_outlined,
-                    color: canSend
-                        ? AppTheme.surface
-                        : AppTheme.surface.withValues(alpha: 0.22),
-                    size: 19,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -4243,7 +3794,7 @@ class _TournamentBriefCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w900,
-                        color: Color(0x61F3EEDF),
+                        color: Arcade.ice,
                         letterSpacing: 0.8,
                       ),
                     ),
@@ -4332,7 +3883,7 @@ class _BriefMetric extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.w900,
-                  color: AppTheme.surface.withValues(alpha: 0.36),
+                  color: Arcade.ice,
                   letterSpacing: 0.65,
                 ),
               ),
@@ -4396,7 +3947,7 @@ class _ArenaParticipantsPanel extends StatelessWidget {
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
-                    'Live peserta',
+                    'Klasemen',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w900,
@@ -4476,7 +4027,7 @@ class _ArenaParticipantsPanel extends StatelessWidget {
                                 shape: BoxShape.circle,
                               ),
                               child: Center(
-                                child: Text(
+                                child: EmojiText(
                                   initials(name),
                                   style: const TextStyle(
                                     fontSize: 11,
@@ -4553,7 +4104,7 @@ class _ArenaChatHeader extends StatelessWidget {
         _StatePill(
           label: quizOpen ? 'Kuis aktif' : 'Bebas chat',
           icon: quizOpen ? Icons.lock_clock_rounded : Icons.forum_rounded,
-          color: quizOpen ? _kRed : _kGreen,
+          color: quizOpen ? Arcade.gold : Arcade.mint,
         ),
       ],
     ),
@@ -4758,7 +4309,7 @@ class _Label extends StatelessWidget {
     style: const TextStyle(
       fontSize: 10,
       fontWeight: FontWeight.w800,
-      color: Color(0x61F3EEDF),
+      color: Arcade.ice,
       letterSpacing: 1,
     ),
   );

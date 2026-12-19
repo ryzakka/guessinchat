@@ -80,9 +80,12 @@ class MessageActions extends StatelessWidget {
       child: GestureDetector(
         onLongPress: open,
         child: Row(
+          mainAxisAlignment: isMe
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.start,
           children: [
             if (isMe) button,
-            Expanded(child: child),
+            Flexible(child: child),
             if (!isMe) button,
           ],
         ),

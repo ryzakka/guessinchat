@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import '../theme/arcade_motion.dart';
 import 'dart:math' as math;
 import '../theme/arcade.dart';
@@ -80,14 +81,61 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
     }
   }
 
+  bool get _canAnswer =>
+      !widget.hasAnswered &&
+      !widget.closed &&
+      !widget.blocked &&
+      !widget.spectator &&
+      !widget.submitting &&
+      widget.secondsLeft > 0;
+
+  static final _optionPattern = RegExp(r'^([A-Z])[.\):\s]+(.*)$', dotAll: true);
+
+  (String, String) _option(int index) {
+    final raw = widget.options[index];
+    final match = _optionPattern.firstMatch(raw);
+    return (
+      match?.group(1) ?? String.fromCharCode(65 + index),
+      match?.group(2) ?? raw,
+    );
+  }
+
+  static const _keys = {
+    'A': LogicalKeyboardKey.keyA,
+    'B': LogicalKeyboardKey.keyB,
+    'C': LogicalKeyboardKey.keyC,
+    'D': LogicalKeyboardKey.keyD,
+  };
+
   @override
   Widget build(BuildContext context) {
+    final body = _panel(context);
+    if (widget.solo || widget.spectator) return body;
+    final choices = [
+      for (int i = 0; i < widget.options.length; i++) _option(i).$1,
+    ];
+    return CallbackShortcuts(
+      bindings: {
+        if (_canAnswer)
+          for (final entry in _keys.entries)
+            if (choices.contains(entry.key) &&
+                !widget.hiddenKeys.contains(entry.key))
+              SingleActivator(entry.value, includeRepeats: false): () =>
+                  widget.onAnswer(entry.key),
+      },
+      child: Focus(autofocus: true, child: body),
+    );
+  }
+
+  Widget _panel(BuildContext context) {
     return LayoutBuilder(
       builder: (context, bounds) {
         final compact = bounds.maxHeight < 485 || bounds.maxWidth < 335;
         final tiny = bounds.maxHeight < 310;
         final reduced = MediaQuery.disableAnimationsOf(context);
         final urgent = widget.secondsLeft <= 5 && !widget.closed;
+        final ink = widget.solo ? Arcade.ink : Colors.white;
+        final accent = widget.solo ? WD.ink : Arcade.mint;
         final highlight = urgent ? WD.brickDark : Arcade.violet;
         final padding = tiny
             ? 6.0
@@ -96,31 +144,42 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
             : 16.0;
         return AnimatedContainer(
           duration: Duration(milliseconds: reduced ? 0 : 200),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.white, Color(0xffeeecff)],
-            ),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: urgent
-                  ? WD.brick
-                  : widget.dark
-                  ? widget.accent
-                  : const Color(0xffc0baff),
-              width: 2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: urgent
-                    ? const Color(0x66fa3f68)
-                    : const Color(0x3d130e41),
-                blurRadius: urgent ? 20 : 12,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
+          margin: EdgeInsets.all(widget.solo || tiny ? 0 : 7),
+          decoration: !widget.solo
+              ? Arcade.stage(
+                  top: const Color(0xff3e3289),
+                  bottom: Arcade.deep,
+                  rim: urgent
+                      ? Arcade.coral
+                      : widget.dark
+                      ? Arcade.gold
+                      : const Color(0xff9b84ff),
+                )
+              : BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.white, Color(0xffeeecff)],
+                  ),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: urgent
+                        ? WD.brick
+                        : widget.dark
+                        ? widget.accent
+                        : const Color(0xffc0baff),
+                    width: 2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: urgent
+                          ? const Color(0x66fa3f68)
+                          : const Color(0x3d130e41),
+                      blurRadius: urgent ? 20 : 12,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
           child: Column(
             children: [
               Padding(
@@ -136,7 +195,34 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                 ),
                 child: Row(
                   children: [
-                    if (bounds.maxWidth > 365 && !tiny) ...[
+                    if (!widget.solo && bounds.maxWidth >= 330 && !tiny) ...[
+                      Hovering(
+                        distance: 2,
+                        child: StarAura(
+                          child: AnimatedSwitcher(
+                            duration: Duration(milliseconds: reduced ? 0 : 240),
+                            child: FoxArt(
+                              widget.closed
+                                  ? (widget.selectedKey == widget.correctKey
+                                        ? FoxPose.cheering
+                                        : FoxPose.greeting)
+                                  : urgent
+                                  ? FoxPose.panic
+                                  : widget.hasAnswered
+                                  ? FoxPose.happy
+                                  : FoxPose.thinking,
+                              key: ValueKey((
+                                urgent,
+                                widget.closed,
+                                widget.hasAnswered,
+                              )),
+                              size: compact ? 44 : 56,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                    ] else if (bounds.maxWidth > 365 && !tiny) ...[
                       if (widget.solo && MediaQuery.sizeOf(context).width < 985)
                         AnimatedSwitcher(
                           duration: Duration(milliseconds: reduced ? 0 : 260),
@@ -168,22 +254,29 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                             widget.heading,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Arcade.title(compact ? 16 : 20, Arcade.ink),
+                            style: Arcade.title(
+                              compact ? 16 : 20,
+                              widget.dark ? Arcade.gold : ink,
+                            ),
                           ),
                           if (widget.details.isNotEmpty &&
                               !tiny &&
                               !(compact && widget.solo))
-                            Text(
+                            EmojiText(
                               widget.details,
                               maxLines: compact ? 1 : 2,
                               overflow: TextOverflow.ellipsis,
-                              style: WD.typed(size: 13, color: WD.textMuted),
+                              style: WD.typed(
+                                size: 13,
+                                color: widget.solo ? WD.textMuted : Arcade.ice,
+                              ),
                             ),
                         ],
                       ),
                     ),
                     const SizedBox(width: 6),
                     Semantics(
+                      container: true,
                       excludeSemantics: true,
                       label: widget.closed
                           ? 'Ronde selesai'
@@ -204,7 +297,16 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                             vertical: tiny ? 4 : 7,
                           ),
                           decoration: BoxDecoration(
-                            color: urgent ? WD.brickDark : Arcade.plum,
+                            color: urgent
+                                ? WD.brickDark
+                                : widget.solo
+                                ? Arcade.plum
+                                : Arcade.deep,
+                            border: widget.solo
+                                ? null
+                                : Border.all(
+                                    color: urgent ? Arcade.coral : Arcade.edge,
+                                  ),
                             borderRadius: BorderRadius.circular(18),
                           ),
                           child: Row(
@@ -247,7 +349,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                     builder: (_, value, _) => ClipRRect(
                       borderRadius: BorderRadius.circular(6),
                       child: ColoredBox(
-                        color: WD.paperDark,
+                        color: widget.solo ? WD.paperDark : Arcade.deep,
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: FractionallySizedBox(
@@ -309,7 +411,8 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                                 : widget.blocked
                                 ? 'Menyinkronkan dengan ruang…'
                                 : '${widget.answers.length} jawaban masuk',
-                            style: WD.typed(size: 13, color: WD.ink),
+                            textAlign: TextAlign.center,
+                            style: WD.typed(size: 13, color: accent),
                           ),
                         ),
                       ),
@@ -317,7 +420,10 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                         !widget.hasAnswered &&
                         !widget.spectator &&
                         widget.tools != null)
-                      widget.tools!,
+                      Padding(
+                        padding: EdgeInsets.only(bottom: compact ? 6 : 12),
+                        child: Center(child: widget.tools!),
+                      ),
                     LayoutBuilder(
                       builder: (context, box) {
                         final scaled =
@@ -337,7 +443,13 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             if (grid && !compact)
-                              SizedBox(height: bounds.maxHeight > 470 ? 22 : 8),
+                              SizedBox(
+                                height: !widget.solo && bounds.maxHeight > 700
+                                    ? 44
+                                    : bounds.maxHeight > 470
+                                    ? 22
+                                    : 8,
+                              ),
                             TweenAnimationBuilder<double>(
                               key: ValueKey(('question', widget.roundId)),
                               tween: Tween(begin: reduced ? 1 : 0, end: 1),
@@ -352,14 +464,25 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                               child: Text(
                                 widget.question,
                                 textAlign: TextAlign.center,
-                                style: Arcade.title(
-                                  grid && !compact
-                                      ? 30
-                                      : compact
-                                      ? 18
-                                      : 23,
-                                  Arcade.ink,
-                                ).copyWith(height: 1.22),
+                                style:
+                                    Arcade.title(
+                                      grid && !compact
+                                          ? 30
+                                          : compact
+                                          ? 18
+                                          : 23,
+                                      ink,
+                                    ).copyWith(
+                                      height: 1.22,
+                                      shadows: widget.solo
+                                          ? null
+                                          : const [
+                                              Shadow(
+                                                color: Arcade.deep,
+                                                offset: Offset(0, 3),
+                                              ),
+                                            ],
+                                    ),
                               ),
                             ),
                             SizedBox(
@@ -385,6 +508,33 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                                   ),
                               ],
                             ),
+                            if (!widget.solo &&
+                                _canAnswer &&
+                                bounds.maxWidth >= 480 &&
+                                bounds.maxHeight >= 620 &&
+                                widget.options.length == 4)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 26),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(
+                                      Icons.keyboard_alt_outlined,
+                                      color: Arcade.gold,
+                                    ),
+                                    const SizedBox(width: 9),
+                                    Flexible(
+                                      child: Text(
+                                        'Klik jawaban atau tekan A, B, C, D',
+                                        style: WD.typed(
+                                          size: 14,
+                                          color: Arcade.ice,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                           ],
                         );
                       },
@@ -415,7 +565,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                                     ? Icons.fact_check_outlined
                                     : Icons.edit_note_rounded,
                                 size: 20,
-                                color: WD.ink,
+                                color: accent,
                               ),
                               const SizedBox(width: 9),
                               Expanded(
@@ -425,7 +575,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                                             ? 'Tepat sekali!'
                                             : 'Jawaban benar: ${widget.correctKey}'
                                       : 'Jawaban ${widget.selectedKey ?? ''} tersimpan. Tunggu pemain lain.',
-                                  style: WD.hand(size: 20),
+                                  style: Arcade.title(17, ink),
                                 ),
                               ),
                             ],
@@ -435,7 +585,10 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                     if (widget.extra != null) widget.extra!,
                     if (widget.closed && widget.answers.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      const SectionHeading('Hasil pemain'),
+                      Text(
+                        'Hasil pemain',
+                        style: Arcade.title(18, Arcade.gold),
+                      ),
                       const SizedBox(height: 10),
                       for (final answer in widget.answers)
                         Padding(
@@ -448,8 +601,8 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                                     : Icons.highlight_off_rounded,
                                 size: 20,
                                 color: answer['is_correct'] == true
-                                    ? WD.sageDark
-                                    : WD.brickDark,
+                                    ? Arcade.mint
+                                    : Arcade.coral,
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -457,7 +610,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                                   '${answer['player_name'] ?? ''}',
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: WD.typed(size: 13),
+                                  style: WD.typed(size: 13, color: ink),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -465,7 +618,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                                 '${answer['chosen_key'] ?? '—'}',
                                 style: WD.heading(
                                   size: 17,
-                                  color: WD.ink,
+                                  color: accent,
                                   weight: FontWeight.w700,
                                 ),
                               ),
@@ -490,13 +643,7 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
     bool compact,
     double cardHeight,
   ) {
-    final raw = widget.options[index];
-    final match = RegExp(
-      r'^([A-Z])[.\):\s]+(.*)$',
-      dotAll: true,
-    ).firstMatch(raw);
-    final key = match?.group(1) ?? String.fromCharCode(65 + index);
-    final label = match?.group(2) ?? raw;
+    final (key, label) = _option(index);
     final chosen = widget.selectedKey == key;
     final correct = widget.closed && widget.correctKey == key;
     final wrong = widget.closed && chosen && !correct;
@@ -512,17 +659,12 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
           ),
           child: Text(
             '$key · Dieliminasi',
-            style: WD.typed(size: 13, color: WD.ink),
+            style: WD.typed(size: 13, color: Arcade.ice),
           ),
         ),
       );
     }
-    final enabled =
-        !widget.hasAnswered &&
-        !widget.closed &&
-        !widget.blocked &&
-        !widget.spectator &&
-        !widget.submitting;
+    final enabled = _canAnswer;
     final dimmed = (widget.hasAnswered || widget.closed) && !chosen && !correct;
 
     const tones = [
@@ -582,6 +724,12 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
+                  if (!widget.solo && (correct || chosen || enabled))
+                    BoxShadow(
+                      color: colors.last.withValues(alpha: .32),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
                   BoxShadow(
                     offset: Offset(0, dimmed ? 2 : 4),
                     color: Color.lerp(
@@ -604,7 +752,10 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                       colors: colors,
                     ),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white30, width: 1.5),
+                    border: Border.all(
+                      color: widget.solo ? Colors.white30 : Colors.white38,
+                      width: 1.5,
+                    ),
                   ),
                   child: InkWell(
                     key: ValueKey('answer-$key'),

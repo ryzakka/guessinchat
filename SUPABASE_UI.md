@@ -57,6 +57,8 @@ Ikuti Nara dari beranda hingga papan peringkat. Tangkapan layar ini menampilkan 
 
 ### Masuk ke ruang
 
+Ketuk kode **ORBIT7** di atas chat untuk menyalinnya. Pilih avatar teman untuk melihat profilnya, atau tekan lama pesannya untuk memberi reaksi. Tombol **Kuis** membuka [pilihan kategori dan tingkat kesulitan](docs/pratinjau/ajukan-kuis.png) untuk diajukan ke host.
+
 | Beranda | Jelajah ruang | Chat |
 | --- | --- | --- |
 | ![Beranda Nara dengan kode ruang dan statistik](docs/pratinjau/beranda.png) | ![Pencarian dan filter tipe ruang](docs/pratinjau/jelajah.png) | ![Empat pemain mengobrol di Orbit Sore](docs/pratinjau/chat.png) |
@@ -64,7 +66,9 @@ Ikuti Nara dari beranda hingga papan peringkat. Tangkapan layar ini menampilkan 
 
 ### Kuis biasa dan turnamen
 
-Di **Orbit Sore**, pilih tab **Soal** untuk menjawab atau **Chat** untuk membaca percakapan. Di **Piala Komet**, empat dari enam pemain sudah siap di ruang tunggu. Saat turnamen berlangsung, bilah progres menghitung tiga ronde yang sudah selesai dan kartu soal menampilkan ronde keempat.
+Di **Orbit Sore**, pilih tab **Soal** untuk menjawab atau **Chat** untuk membaca percakapan. Di desktop, klik pilihan atau tekan **A**, **B**, **C**, atau **D** selama waktu masih tersisa. Pilihan yang disembunyikan oleh bantuan 50:50 juga terkunci di papan ketik.
+
+Di **Piala Komet**, empat dari enam pemain sudah siap di ruang tunggu. Saat turnamen berlangsung, bilah progres menghitung tiga ronde yang sudah selesai dan kartu soal menampilkan ronde keempat.
 
 | Kuis biasa | Ruang tunggu turnamen | Turnamen berlangsung |
 | --- | --- | --- |
@@ -73,11 +77,11 @@ Di **Orbit Sore**, pilih tab **Soal** untuk menjawab atau **Chat** untuk membaca
 
 ### Papan peringkat
 
-Nara berada di posisi ketiga secara global dan posisi kedua di level **Quiz Master**. Pemain bisa membandingkan skor, akurasi, jumlah permainan, dan efisiensi.
+Podium menampilkan tiga pemain teratas. Nara berada di posisi ketiga secara global. Tab **Per level** langsung menampilkan level Nara, **Quiz Master**, dan selisih poin untuk merebut posisi pertama. Pemain bisa membandingkan skor, akurasi, jumlah permainan, dan efisiensi.
 
-| Global | Per level |
-| --- | --- |
-| ![Podium global dan filter peringkat](docs/pratinjau/peringkat.png) | ![Posisi Nara di level Quiz Master](docs/pratinjau/peringkat-level.png) |
+| Global | Per level | Profil pemain |
+| --- | --- | --- |
+| ![Podium global dan filter peringkat](docs/pratinjau/peringkat.png) | ![Posisi Nara di level Quiz Master](docs/pratinjau/peringkat-level.png) | ![Profil Nara dengan progres jawaban benar dan skor](docs/pratinjau/profil.png) |
 
 [Lihat papan peringkat desktop](docs/pratinjau/peringkat-desktop.png)
 

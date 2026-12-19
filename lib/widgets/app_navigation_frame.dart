@@ -124,19 +124,25 @@ class AppNavigationFrame extends StatelessWidget {
       ),
       bottomNavigationBar: rail || MediaQuery.viewInsetsOf(context).bottom > 0
           ? null
-          : SafeArea(
-              top: false,
-              child: Padding(
-                key: const ValueKey('mobile-navigation'),
-                padding: EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: size.height < 480 ? 2 : 8,
-                ),
-                child: Row(
-                  children: [
-                    for (int i = 0; i < items.length; i++)
-                      Expanded(child: destination(context, i)),
-                  ],
+          : DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(colors: [Arcade.plum, Arcade.deep]),
+                border: Border(top: BorderSide(color: Arcade.edge)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  key: const ValueKey('mobile-navigation'),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: size.height < 480 ? 2 : 8,
+                  ),
+                  child: Row(
+                    children: [
+                      for (int i = 0; i < items.length; i++)
+                        Expanded(child: destination(context, i)),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -195,47 +195,39 @@ class _FolderTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const radius = BorderRadius.all(Radius.circular(14));
-    final height = (MediaQuery.textScalerOf(context).scale(14) * 1.4 + 32)
-        .clamp(52.0, double.infinity);
+    final color = selected ? Arcade.ink : Arcade.ice;
     return Semantics(
-      button: true,
       selected: selected,
-      label: label,
+      button: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 3),
         child: Material(
-          color: selected ? Arcade.gold : WD.paperLight,
+          color: selected ? Arcade.gold : Arcade.plum,
+          clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: BorderSide(color: WD.edge, width: selected ? 1.5 : 1),
+            borderRadius: BorderRadius.circular(15),
+            side: BorderSide(
+              color: selected ? const Color(0xffffec94) : Arcade.edge,
+              width: 1.4,
+            ),
           ),
           child: InkWell(
-            borderRadius: radius,
             onTap: onTap,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              height: height + 6,
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              alignment: Alignment.center,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 5),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  AppIcon(
-                    icon,
-                    size: 20,
-                    color: selected ? WD.ink : WD.textMuted,
-                  ),
-                  EmojiText(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: WD
-                        .heading(
-                          size: 14,
-                          color: selected ? WD.ink : WD.textMuted,
-                        )
-                        .copyWith(height: 1.2),
+                  Icon(icon, size: 21, color: color),
+                  const SizedBox(width: 7),
+                  Flexible(
+                    child: EmojiText(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Arcade.title(15, color),
+                    ),
                   ),
                 ],
               ),
@@ -246,10 +238,6 @@ class _FolderTab extends StatelessWidget {
     );
   }
 }
-
-// ─────────────────────────────────────────────────────────────
-// TOMBOL
-// ─────────────────────────────────────────────────────────────
 
 /// Aksi utama: sapuan kuas hijau (default) atau merah bata.
 class BrushButton extends StatelessWidget {

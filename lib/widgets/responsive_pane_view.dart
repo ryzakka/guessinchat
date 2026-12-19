@@ -80,13 +80,24 @@ class _ResponsivePaneViewState extends State<ResponsivePaneView> {
                 ? (widget.dark
                       ? const Color(0xffffd452)
                       : const Color(0xff5034c5))
+                : widget.dark
+                ? const Color(0xff332969)
                 : Colors.transparent,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
           ),
           icon: Icon(icon, size: 19, color: foreground),
-          label: EmojiText(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          label: EmojiText(
+            label,
+            style: TextStyle(
+              color: foreground,
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ),
     );

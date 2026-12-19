@@ -1,3 +1,4 @@
+import '../theme/arcade.dart';
 import 'package:flutter/material.dart';
 import 'package:guessinchat/theme/war_diary_theme.dart';
 import 'package:guessinchat/widgets/game_art.dart';
@@ -22,7 +23,8 @@ class ExploreRoomFilters extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 20),
-    child: PaperPanel(
+    child: Container(
+      decoration: Arcade.stage(),
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,18 +82,18 @@ class ExploreRoomFilters extends StatelessWidget {
                   selected: selectedType == type.$1,
                   showCheckmark: false,
                   onSelected: (_) => onTypeChanged(type.$1),
-                  selectedColor: WD.ink,
-                  backgroundColor: WD.paperLight,
+                  selectedColor: Arcade.gold,
+                  backgroundColor: Arcade.plum,
                   labelStyle: WD.heading(
                     size: 16,
-                    color: selectedType == type.$1
-                        ? Colors.white
-                        : WD.textMuted,
+                    color: selectedType == type.$1 ? Arcade.ink : Arcade.ice,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(13),
                     side: BorderSide(
-                      color: selectedType == type.$1 ? WD.ink : WD.edge,
+                      color: selectedType == type.$1
+                          ? Arcade.gold
+                          : Arcade.edge,
                       width: selectedType == type.$1 ? 1.8 : 1.2,
                     ),
                   ),
@@ -99,24 +101,24 @@ class ExploreRoomFilters extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onCategory,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: WD.ink,
+                  foregroundColor: Arcade.ice,
                   side: const BorderSide(color: WD.edge, width: 1.2),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(13),
                   ),
                 ),
-                icon: const AppIcon(Icons.tune_rounded, size: 16),
+                icon: const Icon(Icons.tune_rounded, size: 16),
                 label: Text(
                   category.isEmpty ? 'Kategori' : category,
                   overflow: TextOverflow.ellipsis,
-                  style: WD.heading(size: 16),
+                  style: Arcade.title(14, Arcade.ice),
                 ),
               ),
               TextButton.icon(
                 onPressed: onSort,
-                style: TextButton.styleFrom(foregroundColor: WD.ink),
-                icon: const AppIcon(Icons.swap_vert_rounded, size: 18),
-                label: Text(sortLabel, style: WD.heading(size: 16)),
+                style: TextButton.styleFrom(foregroundColor: Arcade.ice),
+                icon: const Icon(Icons.swap_vert_rounded, size: 18),
+                label: Text(sortLabel, style: Arcade.title(14, Arcade.ice)),
               ),
             ],
           ),

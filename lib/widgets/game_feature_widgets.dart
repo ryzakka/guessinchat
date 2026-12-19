@@ -174,8 +174,28 @@ class PowerupBar extends StatelessWidget {
           if (active.contains(item.$1) || (amounts[item.$1] ?? 0) > 0)
             ActionChip(
               tooltip: item.$4,
+              backgroundColor: const Color(0xff221b54),
+              disabledColor: const Color(0xff30285a),
+              labelStyle: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              labelPadding: const EdgeInsets.symmetric(horizontal: 3),
+              side: BorderSide(
+                color: active.contains(item.$1)
+                    ? const Color(0xff63f2c8)
+                    : const Color(0xff9384e4),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               avatar: Icon(
                 active.contains(item.$1) ? Icons.check_circle : item.$2,
+                color: active.contains(item.$1)
+                    ? const Color(0xff63f2c8)
+                    : const Color(0xffffd452),
                 size: 18,
               ),
               label: Text(
