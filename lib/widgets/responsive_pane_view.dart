@@ -77,13 +77,15 @@ class _ResponsivePaneViewState extends State<ResponsivePaneView> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             foregroundColor: foreground,
             backgroundColor: selected
-                ? (widget.dark ? const Color(0xffffd452) : const Color(0xff5034c5))
+                ? (widget.dark
+                      ? const Color(0xffffd452)
+                      : const Color(0xff5034c5))
                 : Colors.transparent,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-          icon: Icon(icon, size: 19,color:foreground),
+          icon: Icon(icon, size: 19, color: foreground),
           label: EmojiText(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ),
@@ -103,10 +105,9 @@ class _ResponsivePaneViewState extends State<ResponsivePaneView> {
             constraints.maxHeight >= 300 &&
             !keyboardOpen;
         if (wide) {
-          final primaryWidth = (constraints.maxWidth * 0.42).clamp(
-            300.0,
-            460.0,
-          );
+          final primaryWidth = widget.primaryOnRight
+              ? (constraints.maxWidth * .56).clamp(350.0, 640.0)
+              : (constraints.maxWidth * .42).clamp(300.0, 460.0);
           final primary = SizedBox(width: primaryWidth, child: widget.primary);
           final secondary = Expanded(child: widget.secondary);
           return Row(
@@ -130,7 +131,10 @@ class _ResponsivePaneViewState extends State<ResponsivePaneView> {
           key: const ValueKey('compact-pane-layout'),
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: constraints.maxHeight < 300 ? 0 : 4,
+              ),
               child: Row(
                 children: [
                   _tab(

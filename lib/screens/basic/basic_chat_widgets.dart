@@ -1150,7 +1150,9 @@ class _ChatInputBarState extends State<ChatInputBar>
                       controller: widget.controller,
                       focusNode: _focus,
                       textCapitalization: TextCapitalization.sentences,
-                      maxLines: null,
+                      minLines: 1,
+                    maxLines: MediaQuery.sizeOf(context).height < 500 ? 2 : 4,
+                    textInputAction: TextInputAction.send,
                       style: WD.typed(size: 14),
                       decoration: InputDecoration(
                         filled: false,

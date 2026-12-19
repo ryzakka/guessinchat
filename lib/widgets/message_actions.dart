@@ -52,21 +52,40 @@ class MessageActions extends StatelessWidget {
     );
     final button = IconButton(
       tooltip: 'Lihat atau beri reaksi',
+      style: IconButton.styleFrom(
+        backgroundColor: dark ? Colors.white10 : const Color(0xffede9ff),
+        minimumSize: const Size.square(34),
+        tapTargetSize: MaterialTapTargetSize.padded,
+      ),
       onPressed: open,
       icon: Icon(
         Icons.add_reaction_outlined,
-        color: dark ? Colors.white70 : WD.ink,
+        color: dark ? Colors.white : const Color(0xff543bb1),
         size: 19,
       ),
     );
-    return GestureDetector(
-      onLongPress: open,
-      child: Row(
-        children: [
-          if (isMe) button,
-          Expanded(child: child),
-          if (!isMe) button,
-        ],
+    final age = DateTime.now().difference(message.createdAt);
+    final enter =
+        !MediaQuery.disableAnimationsOf(context) &&
+        age.abs() < const Duration(seconds: 3);
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(message.id),
+      duration: Duration(milliseconds: enter ? 240 : 0),
+      tween: Tween(begin: enter ? 0 : 1, end: 1),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, bubble) => Transform.translate(
+        offset: Offset((isMe ? 12 : -12) * (1 - v), 6 * (1 - v)),
+        child: Opacity(opacity: .45 + .55 * v, child: bubble),
+      ),
+      child: GestureDetector(
+        onLongPress: open,
+        child: Row(
+          children: [
+            if (isMe) button,
+            Expanded(child: child),
+            if (!isMe) button,
+          ],
+        ),
       ),
     );
   }

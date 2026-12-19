@@ -106,7 +106,7 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
     _ambientCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2400),
-    )..repeat(reverse: true);
+    );
 
     if (widget.event != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -130,6 +130,16 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
     _showCard = true;
     _showStreak = false;
     _showToken = false;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _ambientCtrl.stop();
+      setState(() {});
+      Future.delayed(const Duration(milliseconds: 1500), () {
+        if (!mounted || run != _runId) return;
+        setState(() => _event = null);
+      });
+      return;
+    }
+    _ambientCtrl.repeat(reverse: true);
     _particles
       ..clear()
       ..addAll(List.generate(
@@ -185,6 +195,7 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
 
     Future.delayed(const Duration(milliseconds: 4700), () {
       if (!mounted || run != _runId) return;
+      _ambientCtrl.stop();
       setState(() {
         _event = null;
         _showCard = false;
@@ -247,6 +258,28 @@ class _QuizEffectsOverlayState extends State<QuizEffectsOverlay>
 
     final event = _event;
     if (event == null) return const SizedBox.shrink();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return IgnorePointer(
+        child: SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Semantics(
+              liveRegion: true,
+              child: Chip(
+                avatar: Icon(
+                  event.isCorrect ? Icons.star_rounded : Icons.info_outline,
+                ),
+                label: Text(
+                  event.isCorrect
+                      ? 'Benar! +${event.points} poin'
+                      : 'Belum tepat',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return IgnorePointer(
       child: Stack(

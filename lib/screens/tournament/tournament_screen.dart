@@ -19,6 +19,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../theme/arcade.dart' show Sky;
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/widgets/quiz_round_panel.dart';
 import 'package:guessinchat/widgets/responsive_pane_view.dart';
@@ -1538,63 +1539,65 @@ class _TCSState extends State<TournamentScreen>
         final desktop = constraints.maxWidth >= 1180 && tallEnough;
         final maxW = _arenaMaxWidth(context);
         final keyboardOpen = View.of(context).viewInsets.bottom > 0;
-        if (constraints.maxWidth < 700 || constraints.maxHeight < 500) {
-          return SafeArea(
-            top: false,
-            bottom: false,
-            child: Column(
-              children: [
-                if (!keyboardOpen && constraints.maxHeight >= 420)
-                  _WaitingTopBar(
-                    category: _nextCat,
-                    difficulty: _nextDiff,
-                    total: _nextTotal,
-                    readyCount: _readyCount,
-                    totalCount: _totalCount,
-                    isHost: isHost,
-                    onEditTap: isHost ? _showEditInfoSheet : null,
-                  ),
-                Expanded(
-                  child: ResponsivePaneView(
-                    primaryId: 'waiting-players',
-                    primaryLabel: 'Pemain',
-                    primaryIcon: Icons.groups_rounded,
-                    primaryOnRight: false,
-                    dark: true,
-                    accent: _kYellow,
-                    primary: _PlayersPanel(
-                      players: _activePlayers,
-                      myName: widget.userName,
-                      myUserId: _userId,
+        if (constraints.maxWidth < 760 || !tallEnough || keyboardOpen) {
+          return Sky(
+            child: SafeArea(
+              top: false,
+              bottom: false,
+              child: Column(
+                children: [
+                  if (!keyboardOpen && constraints.maxHeight >= 420)
+                    _WaitingTopBar(
+                      category: _nextCat,
+                      difficulty: _nextDiff,
+                      total: _nextTotal,
                       readyCount: _readyCount,
                       totalCount: _totalCount,
-                      avatarColor: _avatarColor,
-                      initials: _initials,
+                      isHost: isHost,
+                      onEditTap: isHost ? _showEditInfoSheet : null,
                     ),
-                    secondary: _WaitingChatPanel(
-                      msgStream: _msgStream,
-                      userId: _userId,
-                      userName: widget.userName,
-                      msgCtrl: _msgCtrl,
-                      onSend: _sendMessage,
-                      avatarColor: _avatarColor,
-                      initials: _initials,
+                  Expanded(
+                    child: ResponsivePaneView(
+                      primaryId: 'waiting-players',
+                      primaryLabel: 'Pemain',
+                      primaryIcon: Icons.groups_rounded,
+                      primaryOnRight: false,
+                      dark: true,
+                      accent: _kYellow,
+                      primary: _PlayersPanel(
+                        players: _activePlayers,
+                        myName: widget.userName,
+                        myUserId: _userId,
+                        readyCount: _readyCount,
+                        totalCount: _totalCount,
+                        avatarColor: _avatarColor,
+                        initials: _initials,
+                      ),
+                      secondary: _WaitingChatPanel(
+                        msgStream: _msgStream,
+                        userId: _userId,
+                        userName: widget.userName,
+                        msgCtrl: _msgCtrl,
+                        onSend: _sendMessage,
+                        avatarColor: _avatarColor,
+                        initials: _initials,
+                      ),
                     ),
                   ),
-                ),
-                if (!keyboardOpen)
-                  spectator
-                      ? _spectatorNote
-                      : _ActionBar(
-                          isHost: isHost,
-                          isReady: _isReady,
-                          canStart: _canStart,
-                          readyCount: _readyCount,
-                          totalCount: _totalCount,
-                          onReady: _toggleReady,
-                          onStart: _canStart ? onShowTournamentSetup : null,
-                        ),
-              ],
+                  if (!keyboardOpen)
+                    spectator
+                        ? _spectatorNote
+                        : _ActionBar(
+                            isHost: isHost,
+                            isReady: _isReady,
+                            canStart: _canStart,
+                            readyCount: _readyCount,
+                            totalCount: _totalCount,
+                            onReady: _toggleReady,
+                            onStart: _canStart ? onShowTournamentSetup : null,
+                          ),
+                ],
+              ),
             ),
           );
         }
@@ -1651,7 +1654,9 @@ class _TCSState extends State<TournamentScreen>
                 left: 0,
                 right: 0,
                 height: desktop ? 230 : 170,
-                child: IgnorePointer(child: _FireBg()),
+                child: MediaQuery.disableAnimationsOf(context)
+                    ? const SizedBox.shrink()
+                    : IgnorePointer(child: _FireBg()),
               ),
 
               Center(
@@ -1670,7 +1675,7 @@ class _TCSState extends State<TournamentScreen>
                             children: [
                               SizedBox(
                                 width: desktop ? 330 : 300,
-                                child: Column(
+                                child: ListView(
                                   children: [
                                     _WaitingTopBar(
                                       category: _nextCat,
@@ -1693,7 +1698,7 @@ class _TCSState extends State<TournamentScreen>
                                       canStart: _canStart,
                                       isHost: isHost,
                                     ),
-                                    const Spacer(),
+                                    const SizedBox(height: 14),
                                     spectator
                                         ? _spectatorNote
                                         : _ActionBar(
@@ -1841,7 +1846,7 @@ class _TCSState extends State<TournamentScreen>
         final twoPane = w >= 900 && h >= 480 && !threePane;
 
         final sideW = _clampDouble(w * 0.22, 238, w >= 1500 ? 320 : 286);
-        final quizW = _clampDouble(w * 0.31, 372, w >= 1500 ? 500 : 456);
+        final quizW = _clampDouble(w * 0.36, 406, 540);
         final gap = w >= 1280 ? 14.0 : 10.0;
 
         final chat = ClipRRect(
@@ -1863,11 +1868,12 @@ class _TCSState extends State<TournamentScreen>
                     quizOpen: quizOpen,
                   ),
                 Expanded(child: _activeChat()),
-                _InputBar(
-                  controller: _msgCtrl,
-                  quizOpen: quizOpen && !spectator,
-                  onSend: _sendMessage,
-                ),
+                if (!quizOpen || spectator)
+                  _InputBar(
+                    controller: _msgCtrl,
+                    quizOpen: false,
+                    onSend: _sendMessage,
+                  ),
               ],
             ),
           ),
@@ -1914,10 +1920,35 @@ class _TCSState extends State<TournamentScreen>
               ),
             ],
           );
+        } else if (twoPane && activeQuiz != null) {
+          content = Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(flex: 4, child: chat),
+              SizedBox(width: gap),
+              Expanded(
+                flex: 5,
+                child: Column(
+                  children: [
+                    _ProgressBanner(
+                      current: _tournamentCurr,
+                      total: _tournamentTotal,
+                      quizOpen: quizOpen,
+                      desktop: true,
+                    ),
+                    SizedBox(height: gap),
+                    Expanded(
+                      child: SlideTransition(
+                        position: panelSlide,
+                        child: _quizPanel(docked: true),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
         } else if (twoPane) {
-          final compactQuizHeight = activeQuiz == null
-              ? 0.0
-              : _clampDouble(h * 0.48, 285, h >= 720 ? 430 : 370);
           content = Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1946,23 +1977,7 @@ class _TCSState extends State<TournamentScreen>
                 ),
               ),
               SizedBox(width: gap),
-              Expanded(
-                child: Column(
-                  children: [
-                    if (activeQuiz != null) ...[
-                      SizedBox(
-                        height: compactQuizHeight,
-                        child: SlideTransition(
-                          position: panelSlide,
-                          child: _quizPanel(docked: true, compact: true),
-                        ),
-                      ),
-                      SizedBox(height: gap),
-                    ],
-                    Expanded(child: chat),
-                  ],
-                ),
-              ),
+              Expanded(child: chat),
             ],
           );
         } else {
@@ -1992,11 +2007,12 @@ class _TCSState extends State<TournamentScreen>
                           secondary: _activeChat(),
                         ),
                 ),
-                _InputBar(
-                  controller: _msgCtrl,
-                  quizOpen: quizOpen && !spectator,
-                  onSend: _sendMessage,
-                ),
+                if (!quizOpen || spectator)
+                  _InputBar(
+                    controller: _msgCtrl,
+                    quizOpen: false,
+                    onSend: _sendMessage,
+                  ),
               ],
             ),
           );
@@ -3415,14 +3431,26 @@ class _ActionBar extends StatelessWidget {
           if (totalCount > 0 && MediaQuery.sizeOf(context).height >= 540)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: LinearProgressIndicator(
-                value: (readyCount / totalCount).clamp(0.0, 1.0),
-                semanticsLabel: 'Pemain siap',
-                semanticsValue: '$readyCount dari $totalCount',
-                backgroundColor: Colors.white12,
-                color: AppTheme.onlineLight,
-                borderRadius: BorderRadius.circular(6),
-                minHeight: 5,
+              child: TweenAnimationBuilder<double>(
+                duration: Duration(
+                  milliseconds: MediaQuery.disableAnimationsOf(context)
+                      ? 0
+                      : 380,
+                ),
+                curve: Curves.easeOutCubic,
+                tween: Tween(
+                  begin: 0,
+                  end: (readyCount / totalCount).clamp(0.0, 1.0),
+                ),
+                builder: (_, progress, _) => LinearProgressIndicator(
+                  value: progress,
+                  semanticsLabel: 'Pemain siap',
+                  semanticsValue: '$readyCount dari $totalCount',
+                  backgroundColor: Colors.white12,
+                  color: AppTheme.onlineLight,
+                  borderRadius: BorderRadius.circular(6),
+                  minHeight: 7,
+                ),
               ),
             ),
           if (isHost &&
@@ -4077,7 +4105,9 @@ class _InputBarState extends State<_InputBar> {
                     controller: widget.controller,
                     focusNode: _f,
                     textCapitalization: TextCapitalization.sentences,
-                    maxLines: null,
+                    minLines: 1,
+                    maxLines: MediaQuery.sizeOf(context).height < 500 ? 2 : 4,
+                    textInputAction: TextInputAction.send,
                     enabled: !widget.quizOpen,
                     style: const TextStyle(
                       fontSize: 13.5,

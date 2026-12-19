@@ -773,16 +773,17 @@ class BasicChatScreenState extends State<BasicChatScreen>
                               secondary: chat,
                             ),
                     ),
-                    ChatInputBar(
-                      maxContentWidth: 760,
-                      controller: _messageController,
-                      quizOpen: quizOpen && !spectator,
-                      isBotProcessing: isBotProcessing || !presenceConfirmed,
-                      onSend: sendMessage,
-                      onQuizTap: _showQuizSettingsDialog,
-                      showQuizButton: !spectator,
-                      accentColor: accent,
-                    ),
+                    if (!quizOpen || spectator)
+                      ChatInputBar(
+                        maxContentWidth: 760,
+                        controller: _messageController,
+                        quizOpen: false,
+                        isBotProcessing: isBotProcessing || !presenceConfirmed,
+                        onSend: sendMessage,
+                        onQuizTap: _showQuizSettingsDialog,
+                        showQuizButton: !spectator,
+                        accentColor: accent,
+                      ),
                   ],
                 ),
               ),
@@ -815,8 +816,8 @@ class BasicChatScreenState extends State<BasicChatScreen>
                   child: Center(
                     child: Container(
                       constraints: const BoxConstraints(
-                        maxWidth: 1040,
-                        maxHeight: 820,
+                        maxWidth: 1240,
+                        maxHeight: 960,
                       ),
                       margin: EdgeInsets.symmetric(
                         horizontal: 16,

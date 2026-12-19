@@ -37,10 +37,10 @@ extension BasicScreenBuilders on BasicChatScreenState {
       accent = AppTheme.primary;
     }
     final dark = _darken(accent);
-    final compact = MediaQuery.sizeOf(context).width < 420;
+    final compact = MediaQuery.sizeOf(context).width < 540;
 
     return PreferredSize(
-      preferredSize: const Size.fromHeight(68),
+      preferredSize: const Size.fromHeight(70),
       child: Container(
         decoration: BoxDecoration(
           color: WD.paper,
@@ -110,7 +110,7 @@ extension BasicScreenBuilders on BasicChatScreenState {
                                   ),
                                   if (hostName.isNotEmpty && !compact) ...[
                                     const SizedBox(width: 7),
-                                    _HostBadge(name: hostName),
+                                    Flexible(child: _HostBadge(name: hostName)),
                                   ],
                                 ],
                               ),
@@ -154,7 +154,7 @@ extension BasicScreenBuilders on BasicChatScreenState {
 
   // ── Player stack indicator ────────────────────────────────
   Widget buildPlayerStackIndicator() {
-    if (MediaQuery.sizeOf(context).width < 420) {
+    if (MediaQuery.sizeOf(context).width < 540) {
       return Text(
         onlinePlayers.isEmpty
             ? 'Menghubungkan…'
@@ -904,12 +904,16 @@ class _HostBadge extends StatelessWidget {
       children: [
         const EmojiText('👑', style: TextStyle(fontSize: 9)),
         const SizedBox(width: 3),
-        Text(
-          name,
-          style: const TextStyle(
-            fontSize: 9,
-            fontWeight: FontWeight.w800,
-            color: AppTheme.warningBrown,
+        Flexible(
+          child: Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.warningBrown,
+            ),
           ),
         ),
       ],

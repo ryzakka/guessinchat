@@ -34,6 +34,10 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
   fonts:
+    # CanvasKit otherwise fetches its default fallback font from Google.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
     - family: Barlow
       fonts:
         - asset: assets/fonts/Barlow-Regular.ttf
@@ -77,6 +81,7 @@ flutter:
     - assets/latar/
     - assets/medals/
     - assets/peringkat/
+    - assets/fonts/LICENSE-roboto.txt
     - assets/fonts/LICENSE-barlow.txt
     - assets/fonts/LICENSE-barlowcondensed.txt
     - assets/fonts/LICENSE-caveat.txt

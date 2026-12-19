@@ -1,3 +1,4 @@
+import '../theme/arcade_motion.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
 import '../theme/arcade.dart';
@@ -80,6 +81,7 @@ class _PracticeState extends State<_Practice> {
   void choose(String key) {
     if (locked || done) return;
     timer?.cancel();
+    HapticFeedback.selectionClick();
     setState(() {
       answer = key;
       if (key == correct) hits++;
@@ -103,66 +105,118 @@ class _PracticeState extends State<_Practice> {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 680;
+    final size = MediaQuery.sizeOf(context);
+    final small = size.height < 480;
     return Scaffold(
       backgroundColor: Arcade.night,
       body: Sky(
-        child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 820),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: wide ? 24 : 12),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 5),
-                      child: Row(
-                        children: [
-                          const BackButton(color: Colors.white),
-                          Expanded(
-                            child: Text(
-                              'Latihan solo',
-                              style: Arcade.title(20),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: Arcade.panel(color: Arcade.plum),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.stars_rounded,
-                                  color: Arcade.gold,
-                                  size: 21,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  '${hits * 100} poin',
-                                  style: Arcade.title(17, Arcade.gold),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1140),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: size.width >= 680 ? 24 : 12,
                     ),
-                    Expanded(child: done ? results() : roundView(wide)),
-                    const SizedBox(height: 10),
-                  ],
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: small ? 0 : 6,
+                          ),
+                          child: Row(
+                            children: [
+                              const BackButton(color: Colors.white),
+                              Expanded(
+                                child: Text(
+                                  'Latihan solo',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Arcade.title(20),
+                                ),
+                              ),
+                              if (!done &&
+                                  size.width >= 660 &&
+                                  size.height >= 420) ...[
+                                steps(),
+                                const Spacer(),
+                              ],
+                              TweenAnimationBuilder<double>(
+                                key: ValueKey(hits),
+                                duration: Duration(
+                                  milliseconds:
+                                      MediaQuery.disableAnimationsOf(context)
+                                      ? 0
+                                      : 480,
+                                ),
+                                tween: Tween(begin: hits == 0 ? 1 : 0, end: 1),
+                                builder: (_, v, child) => Transform.scale(
+                                  scale: 1 + .12 * (1 - (2 * v - 1).abs()),
+                                  child: child,
+                                ),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                  decoration: Arcade.panel(color: Arcade.plum),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.stars_rounded,
+                                        color: Arcade.gold,
+                                        size: 21,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        '${hits * 100} poin',
+                                        style: Arcade.title(17, Arcade.gold),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(child: done ? results() : roundView()),
+                        SizedBox(height: small ? 6 : 12),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+            if ((!done && answer == correct) || (done && hits > 0))
+              Positioned.fill(child: Celebration(key: ValueKey(index))),
+          ],
         ),
       ),
     );
   }
 
-  Widget roundView(bool wide) => CallbackShortcuts(
+  Widget steps() => Row(
+    mainAxisSize: MainAxisSize.min,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      for (int i = 0; i < rounds; i++) ...[
+        if (i > 0)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            height: 4,
+            width: 34,
+            color: i <= index ? Arcade.gold : Colors.white30,
+          ),
+        step(i),
+      ],
+    ],
+  );
+
+  Widget roundView() => CallbackShortcuts(
     bindings: {
       for (final (i, key) in [
         LogicalKeyboardKey.keyA,
@@ -174,66 +228,161 @@ class _PracticeState extends State<_Practice> {
     },
     child: Focus(
       autofocus: true,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: wide ? 510 : 620),
-          child: Column(
-            children: [
-              if (MediaQuery.sizeOf(context).height > 630)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 15),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+      child: LayoutBuilder(
+        builder: (context, area) {
+          final side = area.maxWidth >= 940 && area.maxHeight >= 480;
+          final small = area.maxHeight < 535;
+          final portrait = MediaQuery.sizeOf(context).width < 660;
+          final reduced = MediaQuery.disableAnimationsOf(context);
+          final right = answer == correct;
+          final pose = locked
+              ? (right ? 'hore' : 'menyapa')
+              : (seconds <= 5 ? 'panik' : 'berpikir');
+          final panel = QuizRoundPanel(
+            roundId: index,
+            question: deck[index].$1,
+            options: options,
+            correctKey: correct,
+            secondsLeft: seconds,
+            hasAnswered: answer != null,
+            closed: locked,
+            selectedKey: answer,
+            onAnswer: choose,
+            heading: 'Soal ${index + 1} dari $rounds',
+            details: 'Benar +100 poin',
+            durationSeconds: duration,
+            solo: true,
+          );
+          final status = locked
+              ? TweenAnimationBuilder<double>(
+                  key: ValueKey(('feedback', index)),
+                  tween: Tween(begin: reduced ? 1 : 0, end: 1),
+                  duration: const Duration(milliseconds: 240),
+                  builder: (_, v, child) => Transform.translate(
+                    offset: Offset(0, 8 * (1 - v)),
+                    child: child,
+                  ),
+                  child: feedback(),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      portrait
+                          ? Icons.touch_app_rounded
+                          : Icons.keyboard_alt_outlined,
+                      color: Arcade.gold,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        portrait
+                            ? 'Ketuk satu jawaban'
+                            : 'Pilih jawaban atau tekan A, B, C, D',
+                        style: WD.typed(size: 15, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                );
+          final body = ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: portrait ? 716 : 565,
+              maxWidth: 780,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (portrait && area.maxHeight >= 600)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: steps(),
+                  ),
+                Expanded(child: panel),
+                if (!small || locked)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: small ? 0 : 70,
+                      maxHeight: area.maxHeight * .45,
+                    ),
+                    child: Center(
+                      heightFactor: 1,
+                      child: SingleChildScrollView(child: status),
+                    ),
+                  ),
+              ],
+            ),
+          );
+          return Center(
+            child: side
+                ? Row(
                     children: [
-                      for (int i = 0; i < rounds; i++) ...[
-                        if (i > 0)
-                          Container(
-                            height: 3,
-                            width: 38,
-                            color: i <= index ? Arcade.gold : Colors.white30,
+                      Expanded(
+                        flex: 3,
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Hovering(
+                                child: FoxHero(
+                                  height: (area.maxWidth * .177).clamp(
+                                    155,
+                                    215,
+                                  ),
+                                  pose: pose,
+                                ),
+                              ),
+                              const SizedBox(height: 26),
+                              AnimatedSwitcher(
+                                duration: Duration(
+                                  milliseconds: reduced ? 0 : 200,
+                                ),
+                                child: Text(
+                                  locked
+                                      ? (right ? 'Hebat!' : 'Tetap semangat!')
+                                      : seconds <= 5
+                                      ? 'Ayo, pilih!'
+                                      : 'Siap menjawab?',
+                                  key: ValueKey(pose),
+                                  textAlign: TextAlign.center,
+                                  style: Arcade.title(26, Arcade.gold),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  for (int i = 0; i < rounds; i++)
+                                    Icon(
+                                      i < hits
+                                          ? Icons.star_rounded
+                                          : Icons.star_border_rounded,
+                                      size: 38,
+                                      color: i < hits
+                                          ? Arcade.gold
+                                          : Colors.white54,
+                                    ),
+                                ],
+                              ),
+                            ],
                           ),
-                        step(i),
-                      ],
+                        ),
+                      ),
+                      const SizedBox(width: 30),
+                      Expanded(flex: 7, child: body),
                     ],
-                  ),
-                ),
-              Expanded(
-                child: QuizRoundPanel(
-                  roundId: index,
-                  question: deck[index].$1,
-                  options: options,
-                  correctKey: correct,
-                  secondsLeft: seconds,
-                  hasAnswered: answer != null,
-                  closed: locked,
-                  selectedKey: answer,
-                  onAnswer: choose,
-                  heading: 'Soal ${index + 1} dari $rounds',
-                  details: 'Benar +100 poin',
-                  durationSeconds: duration,
-                  solo: true,
-                ),
-              ),
-              if (locked)
-                feedback()
-              else if (wide && MediaQuery.sizeOf(context).height >= 540)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Text(
-                    'Pilih jawaban atau tekan A, B, C, D',
-                    style: WD.typed(size: 15, color: Colors.white),
-                  ),
-                ),
-            ],
-          ),
-        ),
+                  )
+                : body,
+          );
+        },
       ),
     ),
   );
 
   Widget step(int i) {
-    final passed = i < index;
-    final right = passed && picks[i] == deck[i].$2.first;
+    final passed = i < index || (i == index && locked);
+    final right =
+        passed &&
+        (i == index ? answer == correct : picks[i] == deck[i].$2.first);
     return CircleAvatar(
       radius: 17,
       backgroundColor: passed
@@ -256,7 +405,7 @@ class _PracticeState extends State<_Practice> {
   Widget feedback() {
     final right = answer == correct;
     return Container(
-      margin: const EdgeInsets.only(top: 8),
+      margin: const EdgeInsets.only(top: 7),
       padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
       decoration: Arcade.panel(color: Arcade.plum, radius: 16),
       child: Row(
@@ -273,25 +422,33 @@ class _PracticeState extends State<_Practice> {
                         : right
                         ? 'Benar! +100'
                         : 'Belum tepat',
-                    style: Arcade.title(17, right ? Arcade.mint : WD.brick),
+                    style: Arcade.title(
+                      17,
+                      right ? Arcade.mint : const Color(0xffff9aa8),
+                    ),
                   ),
                   if (!right)
                     Text(
-                      'Jawaban $correct',
+                      'Jawaban $correct · ${deck[index].$2.first}',
                       style: WD.typed(size: 14, color: Colors.white),
                     ),
                 ],
               ),
             ),
           ),
-          FilledButton(
-            onPressed: next,
-            style: FilledButton.styleFrom(
-              backgroundColor: Arcade.gold,
-              foregroundColor: Arcade.ink,
-              minimumSize: const Size(98, 48),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(
+                onPressed: next,
+                style: FilledButton.styleFrom(
+                  backgroundColor: Arcade.gold,
+                  foregroundColor: Arcade.ink,
+                  minimumSize: const Size(98, 48),
+                ),
+                child: Text(index == rounds - 1 ? 'Lihat hasil' : 'Lanjut'),
+              ),
             ),
-            child: Text(index == rounds - 1 ? 'Lihat hasil' : 'Lanjut'),
           ),
         ],
       ),
@@ -311,7 +468,11 @@ class _PracticeState extends State<_Practice> {
             for (int i = 0; i < rounds; i++)
               TweenAnimationBuilder<double>(
                 tween: Tween(begin: .65, end: 1),
-                duration: Duration(milliseconds: 350 + 120 * i),
+                duration: Duration(
+                  milliseconds: MediaQuery.disableAnimationsOf(context)
+                      ? 0
+                      : 350 + 120 * i,
+                ),
                 curve: Curves.easeOutBack,
                 builder: (_, value, child) =>
                     Transform.scale(scale: value, child: child),

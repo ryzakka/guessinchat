@@ -17,14 +17,18 @@ class AppNavigationFrame extends StatelessWidget {
     ('Peringkat', Icons.leaderboard_rounded),
   ];
 
-  Widget destination(int index, {bool rail = false}) {
+  Widget destination(BuildContext context, int index, {bool rail = false}) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final compact = !rail && MediaQuery.sizeOf(context).height < 480;
     final active = selectedIndex == index;
     final color = active ? Arcade.ink : Arcade.ice;
     return Semantics(
       selected: active,
       button: true,
       child: Material(
-        animationDuration: const Duration(milliseconds: 180),
+        animationDuration: reduced
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
         color: active ? Arcade.gold : Colors.transparent,
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
@@ -32,20 +36,39 @@ class AppNavigationFrame extends StatelessWidget {
           onTap: () => onSelected(index),
           child: Padding(
             padding: EdgeInsets.symmetric(
-              vertical: rail ? 14 : 7,
+              vertical: rail
+                  ? 14
+                  : compact
+                  ? 10
+                  : 7,
               horizontal: rail ? 18 : 4,
             ),
             child: Flex(
-              direction: rail ? Axis.horizontal : Axis.vertical,
+              direction: rail || compact ? Axis.horizontal : Axis.vertical,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(items[index].$2, color: color, size: 24),
-                SizedBox(height: 2, width: rail ? 12 : 0),
-                if (rail)
-                  Expanded(
+                AnimatedScale(
+                  scale: active && !reduced ? 1.13 : 1,
+                  duration: reduced
+                      ? Duration.zero
+                      : const Duration(milliseconds: 280),
+                  curve: Curves.easeOutBack,
+                  child: Icon(items[index].$2, color: color, size: 24),
+                ),
+                SizedBox(
+                  height: 2,
+                  width: rail
+                      ? 12
+                      : compact
+                      ? 9
+                      : 0,
+                ),
+                if (rail || compact)
+                  Flexible(
+                    fit: rail ? FlexFit.tight : FlexFit.loose,
                     child: Text(
                       items[index].$1,
-                      style: Arcade.title(17, color),
+                      style: Arcade.title(compact ? 14 : 17, color),
                     ),
                   )
                 else
@@ -89,7 +112,7 @@ class AppNavigationFrame extends StatelessWidget {
                       for (int i = 0; i < items.length; i++)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: destination(i, rail: true),
+                          child: destination(context, i, rail: true),
                         ),
                     ],
                   ),
@@ -105,14 +128,14 @@ class AppNavigationFrame extends StatelessWidget {
               top: false,
               child: Padding(
                 key: const ValueKey('mobile-navigation'),
-                padding: const EdgeInsets.symmetric(
+                padding: EdgeInsets.symmetric(
                   horizontal: 10,
-                  vertical: 8,
+                  vertical: size.height < 480 ? 2 : 8,
                 ),
                 child: Row(
                   children: [
                     for (int i = 0; i < items.length; i++)
-                      Expanded(child: destination(i)),
+                      Expanded(child: destination(context, i)),
                   ],
                 ),
               ),

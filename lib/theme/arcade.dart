@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+import 'arcade_motion.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -42,18 +44,97 @@ class Sky extends StatelessWidget {
       const Positioned.fill(
         child: RepaintBoundary(child: CustomPaint(painter: _SkyPainter())),
       ),
+      Positioned.fill(
+        child: RepaintBoundary(
+          child: CustomPaint(painter: _Stardust(ArcadeMotion.clock(context))),
+        ),
+      ),
       child,
     ],
   );
 }
 
-// Draw once per viewport, with stable stars across rebuilds.
+void _spark(Canvas canvas, Offset c, double r, Color color) {
+  canvas.drawPath(
+    Path()
+      ..moveTo(c.dx, c.dy - r)
+      ..quadraticBezierTo(c.dx + r * .11, c.dy - r * .1, c.dx + r * .8, c.dy)
+      ..quadraticBezierTo(c.dx + r * .11, c.dy + r * .1, c.dx, c.dy + r)
+      ..quadraticBezierTo(c.dx - r * .11, c.dy + r * .1, c.dx - r * .8, c.dy)
+      ..quadraticBezierTo(c.dx - r * .11, c.dy - r * .1, c.dx, c.dy - r)
+      ..close(),
+    Paint()..color = color,
+  );
+}
+
+class _Stardust extends CustomPainter {
+  _Stardust(this.clock) : super(repaint: clock);
+  final Animation<double> clock;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = clock.value, w = size.width, h = size.height;
+    final p = Paint();
+    for (int i = 0; i < 32; i++) {
+      final phase = i * 37 + math.pi * 2 * t;
+      final v = .5 + .5 * math.sin(phase * 3);
+      final c = Offset(
+        w * ((i * .618 + .11) % 1) + 6 * math.cos(phase),
+        h * ((i * .391 + .08) % 1) + 10 * math.sin(phase),
+      );
+      if (i % 3 == 0) {
+        _spark(
+          canvas,
+          c,
+          3 + 5 * v,
+          Colors.white.withValues(alpha: .2 + .77 * v),
+        );
+      } else {
+        canvas.drawCircle(
+          c,
+          1.2 + v * 1.6,
+          p
+            ..color = (i.isEven ? Arcade.mint : Arcade.gold).withValues(
+              alpha: .3 + v * .62,
+            ),
+        );
+      }
+    }
+    for (int i = 0; i < 3; i++) {
+      final u = (t * 2 + i / 3) % 1;
+      if (u > .26) continue;
+      final head = Offset(
+        w * (.33 + i * .36) - u * w * .78,
+        h * (.02 + i * .15) + u * h * .8,
+      );
+      final tail = head + Offset(w * .17, -h * .17);
+      final light = Colors.white.withValues(
+        alpha: math.sin(u / .26 * math.pi) * .95,
+      );
+      canvas.drawLine(
+        head,
+        tail,
+        Paint()
+          ..strokeWidth = 2
+          ..shader = ui.Gradient.linear(head, tail, [
+            light,
+            Colors.transparent,
+          ]),
+      );
+      _spark(canvas, head, 4, light);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Stardust old) => old.clock != clock;
+}
+
 class _SkyPainter extends CustomPainter {
   const _SkyPainter();
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
-    final paint = Paint();
+    if (size.isEmpty) return;
+    final p = Paint();
     final bounds = Offset.zero & size;
     canvas.drawRect(
       bounds,
@@ -62,86 +143,133 @@ class _SkyPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color(0xff111339),
-            Color(0xff352476),
-            Color(0xff6446b5),
-            Color(0xffed87b4),
+            Color(0xff0b103a),
+            Color(0xff30217b),
+            Color(0xff764bd8),
+            Color(0xffff88ad),
           ],
-          stops: [0, .52, .83, 1],
+          stops: [0, .44, .76, 1],
         ).createShader(bounds),
     );
-    final random = math.Random(73);
-    for (int i = 0; i < w * h / 3200; i++) {
-      final x = random.nextDouble() * w, y = random.nextDouble() * h;
-      paint.color = Colors.white.withValues(
-        alpha: .18 + random.nextDouble() * .62,
+    void glow(double x, double y, double radius, Color color) {
+      final center = Offset(w * x, h * y);
+      canvas.drawCircle(
+        center,
+        radius,
+        Paint()
+          ..shader = ui.Gradient.radial(center, radius, [
+            color,
+            color.withAlpha(0),
+          ]),
       );
-      if (i % 11 == 0) {
-        canvas.drawPath(
-          Path()
-            ..moveTo(x, y - 5)
-            ..lineTo(x + 1, y - 1)
-            ..lineTo(x + 4, y)
-            ..lineTo(x + 1, y + 1)
-            ..lineTo(x, y + 5)
-            ..lineTo(x - 1, y + 1)
-            ..lineTo(x - 4, y)
-            ..lineTo(x - 1, y - 1)
-            ..close(),
-          paint,
-        );
+    }
+
+    glow(.04, .42, w * .49, const Color(0x544385ff));
+    glow(.86, .7, w * .48, const Color(0x62ed56ac));
+    final random = math.Random(73);
+    for (int i = 0; i < math.min(w * h / 2450, 680); i++) {
+      final at = Offset(random.nextDouble() * w, random.nextDouble() * h);
+      p.color = Colors.white.withValues(alpha: .15 + random.nextDouble() * .62);
+      if (i % 14 == 0) {
+        _spark(canvas, at, 5, p.color);
       } else {
-        canvas.drawCircle(Offset(x, y), random.nextDouble() * 1.2 + .45, paint);
+        canvas.drawCircle(at, random.nextDouble() * 1.2 + .45, p);
       }
     }
-    for (final p in [
-      Offset(w * .16, h * .23),
-      Offset(w * .83, h * .14),
-      Offset(w * .71, h * .68),
-    ]) {
-      canvas.drawPath(
-        Path()
-          ..moveTo(p.dx, p.dy)
-          ..relativeLineTo(104, -50)
-          ..relativeLineTo(-101, 53)
-          ..close(),
-        Paint()
-          ..shader = const LinearGradient(
-            colors: [Color(0xaaccfaff), Colors.transparent],
-          ).createShader(p & const Size(104, 1)),
-      );
-    }
-    for (int layer = 0; layer < 3; layer++) {
-      paint.color = const [
-        Color(0xff543d9a),
-        Color(0xff33276e),
-        Color(0xff191843),
-      ][layer];
+    final r = math.min(w * .084, h * .071);
+    _planet(canvas, Offset(w * .94, h * .143), r, true);
+    _planet(canvas, Offset(w * .048, h * .56), r * .84, false);
+
+    // Layered ridges and a forest silhouette frame the play field.
+    for (int i = 0; i < 4; i++) {
       final path = Path()..moveTo(0, h);
-      for (double x = 0; x < w + 12; x += 12) {
+      final base = h * (.79 + i * .054);
+      for (double x = 0; x <= w + 12; x += 10) {
         final y =
-            h * (.82 + .059 * layer + .051 * math.sin(x / w * math.pi)) +
-            math.sin(x / 83 + layer * 2) * 13;
+            base +
+            h *
+                (.07 * math.sin(x / w * math.pi) +
+                    .022 * math.sin(x / 75 + i * 4)) -
+            random.nextDouble() * 4;
         path.lineTo(x, y);
-        if (layer > 0) {
-          final tree = (random.nextDouble() * 34 + 10) * layer;
-          canvas.drawPath(
-            Path()
-              ..moveTo(x - 12, y + 7)
-              ..lineTo(x, y - tree)
-              ..lineTo(x + 12, y + 7)
-              ..close(),
-            paint,
-          );
+        if (i >= 2) {
+          final tree = (.013 + random.nextDouble() * .052) * h;
+          for (int j = 0; j < 3; j++) {
+            final width = tree * (.13 + j * .05);
+            path
+              ..lineTo(x - width, y - tree * (.58 - .32 * j))
+              ..lineTo(x, y - tree * (1 - .27 * j))
+              ..lineTo(x + width, y - tree * (.58 - .32 * j));
+          }
         }
       }
       canvas.drawPath(
         path
           ..lineTo(w, h)
           ..close(),
-        paint,
+        p
+          ..color = const [
+            Color(0x4c5d39bb),
+            Color(0xff6139a5),
+            Color(0xff382874),
+            Color(0xff171641),
+          ][i],
       );
     }
+  }
+
+  void _planet(Canvas c, Offset at, double r, bool ring) {
+    c.save();
+    c.translate(at.dx, at.dy);
+    c.rotate(ring ? -.36 : .45);
+    final orbit = Rect.fromCenter(
+      center: Offset.zero,
+      width: 3.42 * r,
+      height: r * .84,
+    );
+    final band = Paint()
+      ..color = const Color(0xffefabff)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = r * .108;
+    if (ring) c.drawOval(orbit, band);
+    c.drawCircle(
+      Offset.zero,
+      r,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(-r * .5, -r),
+          Offset(r * .5, r),
+          ring
+              ? const [Color(0xffffbc88), Color(0xffec6cb1), Color(0xff7539ab)]
+              : const [Color(0xff63dae9), Color(0xff4773cf), Color(0xff252173)],
+          const [0, .52, 1],
+        ),
+    );
+    c.save();
+    c.clipPath(
+      Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: r)),
+    );
+    for (final k in [-.66, -.4, .23, .58]) {
+      c.drawLine(
+        Offset(-r, r * k),
+        Offset(r, r * k),
+        Paint()
+          ..strokeWidth = r * (k < 0 ? 0.14 : .24)
+          ..color = const Color(0x23ffefff),
+      );
+    }
+    c.restore();
+    if (ring) {
+      c.drawArc(orbit, 0, math.pi, false, band);
+      c.drawArc(
+        orbit.inflate(r * .13),
+        0,
+        math.pi,
+        false,
+        band..strokeWidth = 1.2,
+      );
+    }
+    c.restore();
   }
 
   @override
@@ -180,7 +308,12 @@ class GameLogo extends StatelessWidget {
 }
 
 class FoxHero extends StatelessWidget {
-  const FoxHero({super.key, required this.height});
+  const FoxHero({
+    super.key,
+    required this.height,
+    this.pose = "terbangjatuhsenang",
+  });
+  final String pose;
   final double height;
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -220,13 +353,17 @@ class FoxHero extends StatelessWidget {
           ),
         ),
         TweenAnimationBuilder<double>(
-          tween: Tween(begin: .82, end: 1),
+          key: ValueKey(pose),
+          tween: Tween(
+            begin: MediaQuery.disableAnimationsOf(context) ? 1 : .82,
+            end: 1,
+          ),
           duration: const Duration(milliseconds: 580),
           curve: Curves.easeOutBack,
           builder: (_, scale, child) =>
               Transform.scale(scale: scale, child: child),
           child: Image.asset(
-            'assets/char/fox-terbangjatuhsenang.webp',
+            'assets/char/fox-$pose.webp',
             height: height,
             excludeFromSemantics: true,
           ),

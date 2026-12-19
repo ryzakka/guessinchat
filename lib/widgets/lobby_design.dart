@@ -1,3 +1,4 @@
+import '../theme/arcade_motion.dart';
 import '../theme/arcade.dart';
 import 'package:flutter/material.dart';
 import '../screens/practice.dart';
@@ -265,12 +266,21 @@ class HomeLobbyHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final wide = box.maxWidth >= 820;
+      final wide =
+          box.maxWidth >= 735 &&
+          MediaQuery.textScalerOf(context).scale(16) < 21;
       final greeting = displayName == null || displayName == 'Pemain Baru'
           ? 'Selamat datang!'
           : 'Halo, $displayName!';
       final hero = Container(
-        decoration: Arcade.panel(color: Arcade.plum),
+        decoration: Arcade.panel(color: Arcade.plum).copyWith(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xff5746bf), Color(0xff312578), Arcade.plum],
+          ),
+          border: Border.all(color: const Color(0xff8974ee), width: 1.5),
+        ),
         padding: EdgeInsets.all(wide ? 22 : 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -295,7 +305,9 @@ class HomeLobbyHero extends StatelessWidget {
                     ],
                   ),
                 ),
-                FoxArt(FoxPose.greeting, size: wide ? 94 : 78),
+                Hovering(
+                  child: FoxArt(FoxPose.greeting, size: wide ? 102 : 78),
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -304,11 +316,13 @@ class HomeLobbyHero extends StatelessWidget {
               runSpacing: 10,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                BrushButton(
-                  key: const ValueKey('create-room-action'),
-                  label: 'Buat ruang',
-                  icon: Icons.add_rounded,
-                  onPressed: onCreate,
+                ArcadePress(
+                  child: BrushButton(
+                    key: const ValueKey('create-room-action'),
+                    label: 'Buat ruang',
+                    icon: Icons.add_rounded,
+                    onPressed: onCreate,
+                  ),
                 ),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(backgroundColor: Arcade.violet),
@@ -672,9 +686,12 @@ class SliverLobbyRooms extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SliverLayoutBuilder(
     builder: (context, box) {
-      final cols = box.crossAxisExtent >= 1000
+      final fitWidth =
+          box.crossAxisExtent /
+          (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1.0, 1.6);
+      final cols = fitWidth >= 1000
           ? 3
-          : box.crossAxisExtent >= 620
+          : fitWidth >= 620
           ? 2
           : 1;
       return SliverList(

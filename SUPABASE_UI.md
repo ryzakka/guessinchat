@@ -34,8 +34,14 @@ Tujuh tabel masuk publikasi Realtime, yaitu `messages`, `presence`, `quiz_answer
 
 ## Pratinjau web
 
-Tangkapan layar build rilis pada ukuran 405 × 790 piksel. Kedua layar dapat dibuka tanpa masuk ke akun.
+Tangkapan layar dari build rilis di Chromium. Pilih **Latihan solo** untuk mencoba tiga soal tanpa masuk. Ketuk maskot untuk mengganti posenya. Tombol di sebelah **Cara bermain** mengurangi animasi selama sesi berjalan.
 
-| Masuk | Latihan solo |
-| --- | --- |
-| ![Halaman masuk](docs/pratinjau/masuk.png) | ![Pertanyaan latihan solo](docs/pratinjau/latihan-solo.png) |
+| Masuk | Latihan solo | Jawaban benar | Hasil |
+| --- | --- | --- | --- |
+| ![Halaman masuk](docs/pratinjau/masuk.png) | ![Pertanyaan latihan solo](docs/pratinjau/latihan-solo.png) | ![Konfeti dan poin](docs/pratinjau/benar.png) | ![Ulasan tiga soal](docs/pratinjau/hasil.png) |
+
+Pada ponsel 390 × 844 piksel, pilihan tersusun vertikal. Layar yang lebih lebar menampilkan dua kolom jika teks muat. Di desktop, tekan **A**, **B**, **C**, atau **D** untuk menjawab.
+
+- [Ponsel kecil, 320 × 568](docs/pratinjau/ponsel-kecil.png)
+- [Lanskap, 667 × 375](docs/pratinjau/lanskap.png)
+- [Desktop, 1280 × 720](docs/pratinjau/desktop.png)
