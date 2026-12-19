@@ -9,13 +9,17 @@ import 'package:flutter/services.dart';
 
 import 'package:guessinchat/app_theme.dart';
 import 'package:guessinchat/widgets/game_art.dart';
+import 'round_players.dart';
 
 class RaceEntry {
+  final String? userId;
+  String get playerKey => userId ?? name;
   final String name;
   final int score;
   final bool isMe;
 
   const RaceEntry({
+    this.userId,
     required this.name,
     required this.score,
     required this.isMe,
@@ -24,6 +28,7 @@ class RaceEntry {
 
 class TournamentRaceOverlay extends StatefulWidget {
   final List<RaceEntry> previousRanking;
+  final Map<String, RoundPlayer> players;
   final List<RaceEntry> currentRanking;
   final int roundNumber;
   final int totalRounds;
@@ -32,6 +37,7 @@ class TournamentRaceOverlay extends StatefulWidget {
 
   const TournamentRaceOverlay({
     super.key,
+    this.players = const {},
     required this.previousRanking,
     required this.currentRanking,
     required this.roundNumber,
@@ -71,18 +77,18 @@ class _TournamentRaceOverlayState extends State<TournamentRaceOverlay>
     _prevScores = <String, int>{};
     for (int i = 0; i < widget.previousRanking.length; i++) {
       final e = widget.previousRanking[i];
-      _prevRanks[e.name] = i;
-      _prevScores[e.name] = e.score;
+      _prevRanks[e.playerKey] = i;
+      _prevScores[e.playerKey] = e.score;
     }
 
     _deltaScores = <String, int>{};
     bool rankUp = false;
     for (int i = 0; i < widget.currentRanking.length; i++) {
       final e = widget.currentRanking[i];
-      final prevScore = _prevScores[e.name] ?? 0;
+      final prevScore = _prevScores[e.playerKey] ?? 0;
       final delta = e.score - prevScore;
-      if (delta > 0) _deltaScores[e.name] = delta;
-      final prevRank = _prevRanks[e.name];
+      if (delta > 0) _deltaScores[e.playerKey] = delta;
+      final prevRank = _prevRanks[e.playerKey];
       if (prevRank != null && prevRank > i) rankUp = true;
     }
     _hasRankUp = rankUp;
@@ -126,6 +132,13 @@ class _TournamentRaceOverlayState extends State<TournamentRaceOverlay>
   }
 
   Future<void> _runSequence() async {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _ambientCtrl.stop();
+      _enterCtrl.value = _raceCtrl.value = 1;
+      await Future.delayed(const Duration(milliseconds: 5200));
+      if (mounted && !_dismissed) widget.onDismiss();
+      return;
+    }
     _enterCtrl.forward();
     await Future.delayed(const Duration(milliseconds: 220));
     if (!mounted || _dismissed) return;
@@ -207,16 +220,19 @@ class _TournamentRaceOverlayState extends State<TournamentRaceOverlay>
                           constraints: const BoxConstraints(maxWidth: 640),
                           child: Padding(
                             padding: const EdgeInsets.all(18),
-                            child: _RacePanel(
-                              previousRanks: _prevRanks,
-                              deltaScores: _deltaScores,
-                              currentRanking: widget.currentRanking,
-                              roundNumber: widget.roundNumber,
-                              totalRounds: widget.totalRounds,
-                              raceProgress: _raceCtrl.value,
-                              ambient: _ambientCtrl.value,
-                              maxScore: _maxScore,
-                              hasRankUp: _hasRankUp,
+                            child: SingleChildScrollView(
+                              child: _RacePanel(
+                                players: widget.players,
+                                previousRanks: _prevRanks,
+                                deltaScores: _deltaScores,
+                                currentRanking: widget.currentRanking,
+                                roundNumber: widget.roundNumber,
+                                totalRounds: widget.totalRounds,
+                                raceProgress: _raceCtrl.value,
+                                ambient: _ambientCtrl.value,
+                                maxScore: _maxScore,
+                                hasRankUp: _hasRankUp,
+                              ),
                             ),
                           ),
                         ),
@@ -236,6 +252,7 @@ class _TournamentRaceOverlayState extends State<TournamentRaceOverlay>
 class _RacePanel extends StatelessWidget {
   final Map<String, int> previousRanks;
   final Map<String, int> deltaScores;
+  final Map<String, RoundPlayer> players;
   final List<RaceEntry> currentRanking;
   final int roundNumber;
   final int totalRounds;
@@ -245,6 +262,7 @@ class _RacePanel extends StatelessWidget {
   final bool hasRankUp;
 
   const _RacePanel({
+    required this.players,
     required this.previousRanks,
     required this.deltaScores,
     required this.currentRanking,
@@ -323,13 +341,14 @@ class _RacePanel extends StatelessWidget {
                   else
                     ...List.generate(shown.length, (i) {
                       final entry = shown[i];
-                      final prevRank = previousRanks[entry.name];
+                      final prevRank = previousRanks[entry.playerKey];
                       final movedUp = prevRank != null && prevRank > i;
                       final movedDown = prevRank != null && prevRank < i;
-                      final delta = deltaScores[entry.name] ?? 0;
+                      final delta = deltaScores[entry.playerKey] ?? 0;
                       return Padding(
                         padding: EdgeInsets.only(bottom: i == shown.length - 1 ? 0 : 10),
                         child: _RaceRow(
+                          player: players[entry.userId],
                           entry: entry,
                           rank: i + 1,
                           previousRank: prevRank == null ? null : prevRank + 1,
@@ -401,7 +420,7 @@ class _Header extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Center(child: EmojiText('🏁', style: TextStyle(fontSize: 24))),
+              child: const Icon(Icons.flag_rounded, color: Colors.white, size: 28),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -477,6 +496,7 @@ class _Header extends StatelessWidget {
 }
 
 class _RaceRow extends StatelessWidget {
+  final RoundPlayer? player;
   final RaceEntry entry;
   final int rank;
   final int? previousRank;
@@ -488,6 +508,7 @@ class _RaceRow extends StatelessWidget {
   final double ambient;
 
   const _RaceRow({
+    required this.player,
     required this.entry,
     required this.rank,
     required this.previousRank,
@@ -539,7 +560,11 @@ class _RaceRow extends StatelessWidget {
           child: Row(
             children: [
               _RankBadge(rank: rank, color: rankColor),
-              const SizedBox(width: 12),
+              if (player != null) ...[
+                const SizedBox(width: 6),
+                RoundPortrait(player!, size: 36),
+              ],
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -558,12 +583,14 @@ class _RaceRow extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (movedUp)
-                          _MovePill(label: '↑ ${previousRank! - rank}', color: AppTheme.success)
-                        else if (movedDown)
-                          _MovePill(label: '↓ ${rank - previousRank!}', color: AppTheme.error)
-                        else if (delta > 0)
+                        if (MediaQuery.sizeOf(context).width >= 390) ...[
+                          if (movedUp)
+                            _MovePill(label: '↑ ${previousRank! - rank}', color: AppTheme.success)
+                          else if (movedDown)
+                            _MovePill(label: '↓ ${rank - previousRank!}', color: AppTheme.error)
+                          else if (delta > 0)
                             const _MovePill(label: '+', color: AppTheme.sky),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 7),
@@ -677,7 +704,7 @@ class _RankBadge extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : '$rank',
+          '$rank',
           style: TextStyle(
             color: AppTheme.surface,
             fontSize: rank <= 3 ? 20 : 15,

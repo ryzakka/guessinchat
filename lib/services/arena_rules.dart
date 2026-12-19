@@ -66,10 +66,12 @@ List<ArenaRow> matchStandings(
     if (!players.containsKey(id) && value <= 0) continue;
     totals[id] = {...row, 'score': value < 0 ? 0 : value};
   }
-  return totals.values.toList()..sort((a, b) {
-    final delta = (b['score'] as int).compareTo(a['score'] as int);
-    return delta != 0
-        ? delta
-        : '${a['player_name']}'.compareTo('${b['player_name']}');
-  });
+  return totals.values.toList()..sort(compareStandings);
+}
+
+int compareStandings(ArenaRow a, ArenaRow b) {
+  final delta = (b['score'] as int? ?? 0).compareTo(a['score'] as int? ?? 0);
+  return delta != 0
+      ? delta
+      : '${a['player_name']}'.compareTo('${b['player_name']}');
 }

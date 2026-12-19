@@ -18,6 +18,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:guessinchat/services/quiz_ai_service.dart';
 import 'package:guessinchat/widgets/quiz_effects_overlay.dart';
 import '../../services/arena_rules.dart';
+import '../../widgets/round_players.dart';
 import 'quiz_constants.dart';
 import 'game_feature_service.dart';
 
@@ -85,6 +86,47 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
   // ── State kuis ───────────────────────────────────────────
   Map<String, dynamic>? activeQuiz;
   List<Map<String, dynamic>> quizAnswers = [];
+  final quizAvatars = <String, String>{};
+  List<ArenaRow> _onlineRoster = const [];
+  List<ArenaRow> _roundRoster = const [];
+  int? _finalAnswersFor;
+
+  void updateQuizRoster(List<ArenaRow> online) {
+    _onlineRoster = online;
+    if (activeQuiz?['status'] == 'open' && secondsLeft > 0) {
+      _roundRoster = online;
+    }
+  }
+
+  Map<String, RoundPlayer> get roundPlayers {
+    final quiz = activeQuiz;
+    if (quiz == null) return const {};
+    final id = quiz['id'] as int;
+    final closedAt = DateTime.tryParse(quiz['closed_at'] as String? ?? '');
+    final expired =
+        closedAt != null &&
+        remainingSeconds(
+              quiz['created_at'] as String?,
+              roundSeconds,
+              closedAt,
+            ) ==
+            0;
+    return RoundPlayer.resolve(
+      sessionId: id,
+      roster: _roundRoster,
+      answers: quizAnswers,
+      avatars: quizAvatars,
+      secondsLeft: secondsLeft,
+      viewerAnswered: hasAnswered && !spectator,
+      closed: quiz['status'] == 'closed',
+      finalAnswers: _finalAnswersFor == id,
+      expired: expired,
+    );
+  }
+
+  List<RoundPlayer> get otherPlayers =>
+      roundPlayers.values.where((p) => p.id != currentUserId).toList();
+
   bool hasAnswered = false;
   String? myChosenKey;
   int get roundSeconds => 30;
@@ -323,7 +365,8 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
       return;
     }
     final id = quiz['id'] as int;
-    if (remainingSeconds(quiz['created_at'], roundSeconds, DateTime.now()) <= 0) {
+    if (remainingSeconds(quiz['created_at'], roundSeconds, DateTime.now()) <=
+        0) {
       return;
     }
     final wrong = ['A', 'B', 'C', 'D']..remove(quiz['correct_key']);
@@ -439,7 +482,8 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
       );
       if (mounted) {
         setState(() {
-          onlinePlayers = (result as List)
+          updateQuizRoster(List<ArenaRow>.from(result as List));
+          onlinePlayers = result
               .map((r) => r['player_name'] as String)
               .toList();
         });
@@ -515,7 +559,15 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
             column: 'room_code',
             value: roomCode,
           ),
-          callback: (_) => loadQuizAnswers(),
+          callback: (event) {
+            final id =
+                event.newRecord['session_id'] ?? event.oldRecord['session_id'];
+            if (mounted &&
+                activeQuiz != null &&
+                (id == null || id == activeQuiz!['id'])) {
+              unawaited(loadQuizAnswers());
+            }
+          },
         )
         .subscribe();
   }
@@ -582,7 +634,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
 
         // Load jawaban final untuk tampilan hasil
         await _loadAnswersForSession(incomingId);
-        if (!mounted) return;
+        if (!mounted || activeQuiz?['id'] != incomingId) return;
 
         // Trigger race overlay untuk SEMUA pemain
         if (isTournamentMode && _raceOverlayShownForSessionId != incomingId) {
@@ -590,7 +642,9 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
               incomingId; // set sinkron sebelum delay
           // Delay kecil agar overlay muncul setelah feedback panel terlihat
           Future.delayed(const Duration(milliseconds: 600), () {
-            if (mounted) triggerRaceOverlay();
+            if (mounted && activeQuiz?['id'] == incomingId) {
+              triggerRaceOverlay();
+            }
           });
         }
 
@@ -622,6 +676,8 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
 
       setState(() {
         activeQuiz = data;
+        _roundRoster = _onlineRoster;
+        _finalAnswersFor = null;
         quizEffectEvent = null;
         usedItems.clear();
         hiddenKeys = {};
@@ -633,8 +689,8 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
         hasAnswered = false;
         myChosenKey = null;
         quizAnswers = [];
-        // JANGAN reset showRaceOverlay — overlay non-host mungkin sedang
-        // dalam delayed 600ms sebelum muncul. Biarkan dismiss via _runPostClose.
+        // Never paint the new answers onto the previous standings.
+        showRaceOverlay = false;
       });
 
       if (isTournamentMode && presenceConfirmed) snapshotScoresBeforeRound();
@@ -857,6 +913,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
 
   /// Load jawaban untuk session tertentu (digunakan saat init sesi baru / post-close).
   Future<void> _loadAnswersForSession(int sessionId) async {
+    final afterClose = activeQuiz?['status'] == 'closed';
     try {
       final answers = await _sb
           .from('quiz_answers')
@@ -866,6 +923,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
       if (activeQuiz?['id'] != sessionId) return;
       final list = List<Map<String, dynamic>>.from(answers as List);
       if (list.length < quizAnswers.length) return;
+      if (!afterClose && activeQuiz?['status'] == 'closed') return;
       // Prioritaskan pencocokan user_id agar tidak salah detect pemain
       // lain yang kebetulan punya nama sama (misalnya dua guest bernama sama).
       final mine = list.firstWhere(
@@ -875,6 +933,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
         orElse: () => <String, dynamic>{},
       );
       setState(() {
+        if (afterClose) _finalAnswersFor = sessionId;
         quizAnswers = list;
         if ((mine as Map).isNotEmpty) {
           hasAnswered = true;
@@ -1155,13 +1214,11 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
       return;
     }
     _closingId = sessionId;
+    final closedAt = DateTime.now().toUtc().toIso8601String();
     try {
       final changed = await _sb
           .from('quiz_sessions')
-          .update({
-            'status': 'closed',
-            'closed_at': DateTime.now().toUtc().toIso8601String(),
-          })
+          .update({'status': 'closed', 'closed_at': closedAt})
           .eq('id', sessionId)
           .eq('status', 'open')
           .select('id')
@@ -1196,6 +1253,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
     if (activeQuiz != null) {
       final updated = Map<String, dynamic>.from(activeQuiz!);
       updated['status'] = 'closed';
+      updated['closed_at'] = closedAt;
       setState(() => activeQuiz = updated);
     }
 
@@ -1210,7 +1268,7 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
       _raceOverlayShownForSessionId = sessionId; // set sinkron sebelum delay
       // Delay kecil agar animasi feedback answer selesai dulu
       Future.delayed(const Duration(milliseconds: 800), () {
-        if (mounted) triggerRaceOverlay();
+        if (mounted && activeQuiz?['id'] == sessionId) triggerRaceOverlay();
       });
     }
 
@@ -1312,7 +1370,9 @@ mixin QuizControllerMixin<T extends StatefulWidget> on State<T> {
       // ── Generate batch pertama ────────────────────────────
       final questions = await _callGeminiBatch(firstBatch);
 
-      if (!mounted || _presenceLeaving || (fromTournament && !isTournamentMode)) {
+      if (!mounted ||
+          _presenceLeaving ||
+          (fromTournament && !isTournamentMode)) {
         return;
       }
       if (questions.isEmpty) {

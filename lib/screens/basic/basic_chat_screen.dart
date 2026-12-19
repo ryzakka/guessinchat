@@ -441,6 +441,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
         if (uid.isEmpty) continue;
         final presenceName = idToName[uid];
         if (presenceName == null || presenceName.isEmpty) continue;
+        quizAvatars[uid] = p['avatar_emoji'] as String? ?? '';
         newCache[presenceName] = {
           'emoji': p['avatar_emoji'] as String? ?? '😎',
           'color': p['avatar_color'] as String? ?? '#2B9AA1',

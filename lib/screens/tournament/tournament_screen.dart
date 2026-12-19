@@ -213,6 +213,11 @@ class _TCSState extends State<TournamentScreen>
   String get userName => widget.userName;
 
   @override
+  String? podiumAvatarFor(String uid) => uid == _userId
+      ? widget.userProfile?.avatarEmoji ?? quizAvatars[uid]
+      : quizAvatars[uid];
+
+  @override
   Map<String, String> get podiumAvatars => {
     for (final player in _cache.entries)
       if ((player.value['emoji'] ?? '').isNotEmpty)
@@ -509,6 +514,7 @@ class _TCSState extends State<TournamentScreen>
         _prevRace = list
             .map(
               (r) => RaceEntry(
+                userId: r['user_id'] as String?,
                 name: r['player_name'] as String? ?? '',
                 score: r['score'] as int? ?? 0,
                 isMe: _userId.isNotEmpty
@@ -525,20 +531,37 @@ class _TCSState extends State<TournamentScreen>
 
   @override
   void triggerRaceOverlay() {
-    if (!_tournamentMode || showRaceOverlay) return;
+    final id = activeQuiz?['id'];
+    if (id is! int ||
+        !_tournamentMode ||
+        showRaceOverlay ||
+        activeQuiz?['status'] != 'closed') {
+      return;
+    }
     Future.delayed(const Duration(milliseconds: 450), () {
-      if (mounted && _tournamentMode && !showRaceOverlay) _fetchAndShowRace();
+      if (mounted &&
+          _tournamentMode &&
+          !showRaceOverlay &&
+          activeQuiz?['id'] == id) {
+        _fetchAndShowRace(id);
+      }
     });
   }
 
-  Future<void> _fetchAndShowRace() async {
+  Future<void> _fetchAndShowRace(int sessionId) async {
     try {
       final list = await readStandings();
-      if (!mounted || !_tournamentMode || showRaceOverlay) return;
+      if (!mounted ||
+          !_tournamentMode ||
+          showRaceOverlay ||
+          activeQuiz?['id'] != sessionId) {
+        return;
+      }
       setState(() {
         _currRace = list
             .map(
               (r) => RaceEntry(
+                userId: r['user_id'] as String?,
                 name: r['player_name'] as String? ?? '',
                 score: r['score'] as int? ?? 0,
                 isMe: _userId.isNotEmpty
@@ -827,6 +850,7 @@ class _TCSState extends State<TournamentScreen>
       }
 
       setState(() {
+        updateQuizRoster(list);
         _presenceRows = list;
         _isReady = mine?['is_ready'] == true;
       });
@@ -1110,6 +1134,7 @@ class _TCSState extends State<TournamentScreen>
         if (uid == null) continue;
         final nm = id2n[uid];
         if (nm == null) continue;
+        quizAvatars[uid] = p['avatar_emoji'] as String? ?? '';
         map[nm] = {
           'emoji': p['avatar_emoji'] as String? ?? '',
           'color': p['avatar_color'] as String? ?? '#F59E0B',
@@ -1208,13 +1233,18 @@ class _TCSState extends State<TournamentScreen>
   void _onRace(String text, String id) {
     if (isHost || _raceGuard == id) return;
     _raceGuard = id;
-    if (!_tournamentMode) {
-      Future.delayed(const Duration(milliseconds: 600), () {
-        if (mounted && _tournamentMode) triggerRaceOverlay();
-      });
-      return;
+    // The signal may arrive before quiz_sessions. Only the matching closed
+    // session can start the overlay, once its answers have been refreshed.
+    try {
+      final signal = jsonDecode(text.substring('🏁RACE:'.length));
+      if (_tournamentMode &&
+          activeQuiz?['status'] == 'open' &&
+          signal['session_id'] == activeQuiz?['id']) {
+        unawaited(loadActiveQuiz());
+      }
+    } catch (e) {
+      debugPrint('_onRace: $e');
     }
-    triggerRaceOverlay();
   }
 
   void _onPodium(String text, String id) {
@@ -1229,6 +1259,7 @@ class _TCSState extends State<TournamentScreen>
       setState(() {
         _tournamentMode = false;
         _tournamentCurr = 0;
+        showRaceOverlay = false;
       });
       showTournamentPodium(scores, rounds);
     } catch (e) {
@@ -1315,6 +1346,7 @@ class _TCSState extends State<TournamentScreen>
               if (showRaceOverlay && _tournamentMode)
                 Positioned.fill(
                   child: TournamentRaceOverlay(
+                    players: roundPlayers,
                     previousRanking: _prevRace,
                     currentRanking: _currRace.isEmpty ? _prevRace : _currRace,
                     roundNumber: _tournamentCurr,
@@ -2259,6 +2291,7 @@ class _TCSState extends State<TournamentScreen>
       heading: 'Ronde $_tournamentCurr / $_tournamentTotal',
       details: '$selectedCategoryLabel · $label',
       answers: quizAnswers,
+      players: otherPlayers,
     );
   }
 

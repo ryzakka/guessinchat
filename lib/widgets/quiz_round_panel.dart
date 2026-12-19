@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'game_art.dart';
 import 'galaxy_crew.dart';
+import 'round_players.dart';
 import '../theme/war_diary_theme.dart';
 
 List<String> quizOptionTexts(dynamic input) {
@@ -42,6 +43,7 @@ class QuizRoundPanel extends StatefulWidget {
     this.solo = false,
     this.accent = WD.ink,
     this.answers = const [],
+    this.players = const [],
     this.extra,
     this.spectator = false,
     this.submitting = false,
@@ -60,6 +62,7 @@ class QuizRoundPanel extends StatefulWidget {
   final Color accent;
   final ValueChanged<String> onAnswer;
   final List answers;
+  final List<RoundPlayer> players;
   final Widget? extra, tools;
   final bool spectator, submitting, blocked;
   final Set<String> hiddenKeys;
@@ -137,6 +140,24 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
         final compact = bounds.maxHeight < 485 || bounds.maxWidth < 335;
         final crew = widget.spectator ? null : Crew.find(widget.avatar ?? "");
         final tiny = bounds.maxHeight < 310;
+        final reveal = widget.closed || widget.hasAnswered;
+        final showPlayers = widget.players.isNotEmpty && !widget.solo;
+        final progress = widget.spectator
+            ? 'Mode penonton · ${widget.answers.length} jawaban masuk'
+            : widget.submitting
+            ? 'Mengirim jawaban…'
+            : widget.secondsLeft <= 0
+            ? 'Waktu habis. Menunggu host menutup ronde…'
+            : widget.blocked
+            ? 'Menyinkronkan dengan ruang…'
+            : '${widget.answers.length} jawaban masuk';
+        final reactions = RoundPlayers(
+          key: ValueKey(widget.roundId),
+          players: widget.players,
+          progress: progress,
+          compact: compact,
+          reveal: reveal,
+        );
         final reduced = MediaQuery.disableAnimationsOf(context);
         final urgent = widget.secondsLeft <= 5 && !widget.closed;
         final ink = widget.solo ? Arcade.ink : Colors.white;
@@ -423,27 +444,29 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                 )
               else
                 const DottedDivider(),
+              if (showPlayers && reveal && !tiny)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, bottom: 4),
+                  child: reactions,
+                ),
               Expanded(
                 child: ListView(
                   key: const ValueKey('quiz-content-scroll'),
                   controller: _scroll,
                   padding: EdgeInsets.fromLTRB(padding, padding, padding, 6),
                   children: [
-                    if (!widget.closed && !widget.solo && !widget.hasAnswered)
+                    if (showPlayers && (!reveal || tiny))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: reactions,
+                      )
+                    else if (!reveal && !widget.solo)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Semantics(
                           liveRegion: true,
                           child: Text(
-                            widget.spectator
-                                ? 'Mode penonton · ${widget.answers.length} jawaban masuk'
-                                : widget.submitting
-                                ? 'Mengirim jawaban…'
-                                : widget.secondsLeft <= 0
-                                ? 'Waktu habis. Menunggu host menutup ronde…'
-                                : widget.blocked
-                                ? 'Menyinkronkan dengan ruang…'
-                                : '${widget.answers.length} jawaban masuk',
+                            progress,
                             textAlign: TextAlign.center,
                             style: WD.typed(size: 13, color: accent),
                           ),
@@ -464,11 +487,18 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                         final grid =
                             box.maxWidth >=
                             (compact ? 388 : 490) * math.min(scaled, 1.6);
+                        final reserved = showPlayers && !reveal ? 4.0 : 0.0;
                         final cardHeight = grid
                             ? (bounds.maxHeight * .207).clamp(44.0, 91.0)
                             : compact
-                            ? (bounds.maxHeight * .118).clamp(46.0, 60.0)
-                            : (bounds.maxHeight * .125).clamp(47.0, 76.0);
+                            ? (bounds.maxHeight * .118 - reserved).clamp(
+                                46.0,
+                                60.0,
+                              )
+                            : (bounds.maxHeight * .125 - reserved).clamp(
+                                47.0,
+                                76.0,
+                              );
                         final width = grid
                             ? (box.maxWidth - 14) / 2
                             : box.maxWidth;
@@ -497,25 +527,14 @@ class _QuizRoundPanelState extends State<QuizRoundPanel> {
                               child: Text(
                                 widget.question,
                                 textAlign: TextAlign.center,
-                                style:
-                                    Arcade.title(
-                                      grid && !compact
-                                          ? 30
-                                          : compact
-                                          ? 18
-                                          : 23,
-                                      ink,
-                                    ).copyWith(
-                                      height: 1.22,
-                                      shadows: widget.solo
-                                          ? null
-                                          : const [
-                                              Shadow(
-                                                color: Arcade.deep,
-                                                offset: Offset(0, 3),
-                                              ),
-                                            ],
-                                    ),
+                                style: Arcade.title(
+                                  grid && !compact
+                                      ? 30
+                                      : compact
+                                      ? 18
+                                      : 23,
+                                  ink,
+                                ).copyWith(height: 1.22),
                               ),
                             ),
                             SizedBox(

@@ -6,12 +6,12 @@
 // ║  Redesign: Light Gamification · Hard Shadow · Energik   ║
 // ╚══════════════════════════════════════════════════════════╝
 
-import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../services/arena_rules.dart' show compareStandings;
 import 'quiz_setup_sheets.dart';
 import '../../widgets/galaxy_crew.dart';
 import 'package:guessinchat/app_theme.dart';
@@ -24,6 +24,7 @@ import 'package:guessinchat/widgets/game_art.dart';
 mixin TournamentMixin<T extends StatefulWidget> on State<T> {
   String get roomCode;
   String get userName;
+  String get currentUserId;
   String get roomName;
 
   bool get isTournamentMode;
@@ -121,30 +122,30 @@ mixin TournamentMixin<T extends StatefulWidget> on State<T> {
     if(!mounted)return;
     final rounds = tournamentTotal;
 
-    final payload = jsonEncode({
+    final scores = podiumScores.map((row) {
+      final avatar = podiumAvatarFor(row['user_id'] as String? ?? '');
+      return <String, dynamic>{
+        'user_id': row['user_id'],
+        'player_name': row['player_name'],
+        'score': row['score'],
+        if (avatar != null && avatar.isNotEmpty) 'avatar_emoji': avatar,
+      };
+    }).toList();
+    await _emitRoomEvent('tournament_podium', {
       'type': 'tournament_end',
       'total_rounds': rounds,
-      'scores': podiumScores
-          .map((s) => {
-        'player_name': s['player_name'],
-        'score': s['score'],
-      })
-          .toList(),
+      'scores': scores,
     });
-
-    await _emitRoomEvent(
-      'tournament_podium',
-      jsonDecode(payload) as Map<String, dynamic>,
-    );
 
     if(!mounted)return;
     isTournamentMode=false;
 
     if (mounted) {
-      showTournamentPodium(podiumScores, rounds);
+      showTournamentPodium(scores, rounds);
     }
   }
 
+  String? podiumAvatarFor(String uid);
   Map<String, String> get podiumAvatars;
 
   void showTournamentPodium(
@@ -156,6 +157,7 @@ mixin TournamentMixin<T extends StatefulWidget> on State<T> {
           scores: scores,
           avatars: podiumAvatars,
           myName: userName,
+          myUserId: currentUserId,
           totalRounds: rounds,
           roomName: roomName,
         ),
@@ -225,12 +227,12 @@ Color _rankDark(int rank) => switch (rank) {
 };
 
 String _rankTagline(int rank) => switch (rank) {
-  1 => '🔥 Tak terkalahkan!',
-  2 => '⚡ Hampir sempurna!',
-  3 => '💪 Di atas podium!',
-  4 => '🎯 Tipis dari podium!',
-  5 => '🚀 Terus berlatih!',
-  _ => '🎮 Terima kasih bermain!',
+  1 => 'Tak terkalahkan!',
+  2 => 'Hampir sempurna!',
+  3 => 'Di atas podium!',
+  4 => 'Tipis dari podium!',
+  5 => 'Terus berlatih!',
+  _ => 'Terima kasih bermain!',
 };
 
 // Warna avatar deterministic
@@ -263,9 +265,17 @@ const _kMedPal = [
 ];
 
 // ═══════════════════════════════════════════════════════════════
+// Older tournament events only include player_name and score.
+String? _podiumAvatar(Map<String, dynamic> score, Map<String, String> avatars) {
+  final emoji = score['avatar_emoji'];
+  if (emoji is String && emoji.characters.length == 1) return emoji;
+  return avatars[score['player_name']];
+}
+
 class TournamentPodiumScreen extends StatefulWidget {
   final List<Map<String, dynamic>> scores;
   final String myName;
+  final String? myUserId;
   final Map<String, String> avatars;
   final int totalRounds;
   final String roomName;
@@ -275,6 +285,7 @@ class TournamentPodiumScreen extends StatefulWidget {
     required this.scores,
     this.avatars = const {},
     required this.myName,
+    this.myUserId,
     required this.totalRounds,
     required this.roomName,
   });
@@ -307,9 +318,11 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
   @override
   void initState() {
     super.initState();
-    _scores   = widget.scores;
-    final me  = _scores.indexWhere((s) =>
-    (s['player_name'] as String? ?? '') == widget.myName);
+    _scores   = widget.scores.toList()..sort(compareStandings);
+    final me = _scores.indexWhere((s) =>
+        widget.myUserId != null && s['user_id'] != null
+            ? s['user_id'] == widget.myUserId
+            : s['player_name'] == widget.myName);
     _myRank   = me >= 0 ? me + 1 : 0;
     _myScore  = me >= 0 ? (_scores[me]['score'] as int? ?? 0) : 0;
     _maxScore = _scores.isEmpty ? 1
@@ -455,7 +468,7 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
                   child: _PodiumStage(
                     avatars: widget.avatars,
                     top3: top3,
-                    myName: widget.myName,
+                    myRank: _myRank,
                     stageCtrl: _stageCtrl,
                     pulseCtrl: _pulseCtrl,
                     crownCtrl: _crownCtrl,
@@ -484,7 +497,7 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
                         child: FadeTransition(
                           opacity: _entryCtrl,
                           child: _PersonalCard(
-                            avatar: widget.avatars[widget.myName],
+                            avatar: _podiumAvatar(_scores[_myRank - 1], widget.avatars),
                             rank: _myRank,
                             score: _myScore,
                             name: widget.myName,
@@ -516,9 +529,9 @@ class _TournamentPodiumState extends State<TournamentPodiumScreen>
                           child: _PlayerRow(
                             rank: i + 1,
                             name: name,
-                            avatar:widget.avatars[name],
+                            avatar: _podiumAvatar(s, widget.avatars),
                             score: s['score'] as int? ?? 0,
-                            isMe: name == widget.myName,
+                            isMe: i + 1 == _myRank,
                             maxScore: _maxScore,
                           ),
                         ),
@@ -620,12 +633,12 @@ class _AppBar extends StatelessWidget {
 // ════════════════════════════════════════════════════════════════
 class _PodiumStage extends StatelessWidget {
   final List<Map<String, dynamic>> top3;
-  final String myName;
+  final int myRank;
   final Map<String, String> avatars;
   final AnimationController stageCtrl, pulseCtrl, crownCtrl;
 
   const _PodiumStage({
-    required this.top3, required this.myName, required this.avatars,
+    required this.top3, required this.myRank, required this.avatars,
     required this.stageCtrl, required this.pulseCtrl, required this.crownCtrl,
   });
 
@@ -712,9 +725,9 @@ class _PodiumStage extends StatelessWidget {
                   final rank    = idx + 1;
                   final name    = entry['player_name'] as String? ?? '';
                   final score   = entry['score'] as int? ?? 0;
-                  final isMe    = name == myName;
+                  final isMe    = rank == myRank;
                   final isFirst = rank == 1;
-                  final avatar = avatars[name];
+                  final avatar = _podiumAvatar(entry, avatars);
                   final av      = _avColor(name);
                   final pal     = _kMedPal[_stageRankIdx[col]];
                   final accent  = pal[1];
@@ -1053,7 +1066,7 @@ class _PersonalCard extends StatelessWidget {
               ),
               child: Text(tagline,
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600,
-                      color: _kText.withValues(alpha: 0.55),
+                      color: _kText.withValues(alpha: 0.85),
                       decoration: TextDecoration.none)),
             ),
           ],

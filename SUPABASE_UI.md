@@ -2,7 +2,7 @@
 
 Pemeriksaan ini memakai ekspor metadata Supabase berisi 370 baris. Tidak ada migrasi, perubahan kebijakan akses, atau penulisan ke proyek Supabase selama pemeriksaan.
 
-[Indikator mengetik](#siapa-yang-sedang-mengetik) · [Karakter di chat](#karakter-di-chat) · [Animasi karakter](#ekspresi-karakter) · [Pratinjau setelah login](#pratinjau-setelah-login) · [Halaman masuk dan latihan solo](#pratinjau-web)
+[Ekspresi pemain saat kuis](#ekspresi-antarpemain) · [Indikator mengetik](#siapa-yang-sedang-mengetik) · [Karakter di chat](#karakter-di-chat) · [Animasi karakter](#ekspresi-karakter) · [Pratinjau setelah login](#pratinjau-setelah-login) · [Halaman masuk dan latihan solo](#pratinjau-web)
 
 ## Peta fitur
 
@@ -131,6 +131,22 @@ Pilih **Kru galaksi** di Studio Profil, lalu buka chat di ruang biasa atau [lobi
 **Cara kerja reaksi langsung** — Kedua pemain perlu membuka ruang yang sama dengan versi baru. Setelah penambahan reaksi terkonfirmasi, aplikasi mengirim ID pesan dan ID reaksi melalui Supabase Broadcast di kanal ruang. Penerima memeriksa reaksi di `message_reactions` untuk pesannya sendiri dalam 200 pesan yang dimuat. Efek langsung dapat terlewat jika koneksi terputus. Tekan lama pesan untuk memeriksa [jumlah reaksi yang tersimpan](docs/pratinjau/chat-panel-reaksi.png).
 
 GIF dirender dari komponen karakter Flutter. Tangkapan layar menggunakan simulasi lokal untuk pesan, reaksi, dan kanal Supabase.
+
+### Ekspresi antarpemain
+
+Pilih karakter **Kru galaksi** di profil, lalu buka tab **Soal** di kuis biasa atau turnamen. Saat Arka menjawab, kamu melihat [gembok di samping avatarnya](docs/pratinjau/kuis-terkunci.png). Begitu jawabanmu tersimpan, kamu bisa melihat siapa yang benar, salah, atau masih berpikir. Geser deretan avatar untuk melihat pemain lain. Penonton melihat hasil saat ronde ditutup.
+
+![Arka menjawab benar, Citra menjawab salah, dan Bima kehabisan waktu](docs/pratinjau/kuis-realtime.gif)
+
+| Hasil kuis | Klasemen ronde | Juara turnamen |
+| --- | --- | --- |
+| ![Ekspresi Arka, Citra, dan Bima di layar Nara](docs/pratinjau/kuis-reaksi.png) | ![Avatar dan status jawaban di samping skor](docs/pratinjau/reaksi-klasemen.png) | ![Nara melihat karakter Arka mengenakan mahkota](docs/pratinjau/reaksi-juara.png) |
+
+- **Waktu habis** muncul setelah host menutup ronde karena batas waktu tercapai dan aplikasi selesai memuat jawaban terakhir. Jika data masih dimuat, avatar menampilkan **Menunggu**.
+- **Kurangi animasi** mempertahankan ekspresi tanpa gerakan. Emoji klasik tetap memakai gambar aslinya dengan ikon dan label status kuis.
+- Aplikasi mengikuti perubahan `quiz_answers` dan `quiz_sessions` melalui Supabase Realtime. Penyembunyian hasil sebelum kamu menjawab berlaku di antarmuka. Event `tournament_podium` di `room_events` menyertakan ID pemain dan avatar yang tersedia bersama skor. Tidak perlu migrasi tabel.
+
+GIF ini memakai panel kuis Flutter dengan skenario contoh. Tangkapan layar berasal dari Chromium dengan simulasi Supabase lokal dan pemain fiktif.
 
 ### Kuis biasa dan turnamen
 

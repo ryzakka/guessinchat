@@ -667,6 +667,7 @@ extension BasicScreenBuilders on BasicChatScreenState {
       durationSeconds: roundSeconds,
       onAnswer: submitAnswer,
       answers: quizAnswers,
+      players: otherPlayers,
       details:
           '$selectedCategoryLabel · $label · +${kDifficultyPoints[difficulty] ?? 1} poin',
       extra: currentStreak >= 2

@@ -257,11 +257,18 @@ void main() {
         game(
           const TournamentPodiumScreen(
             scores: [
-              {'player_name': 'Nara', 'score': 10},
-              {'player_name': 'Arka', 'score': 8},
+              // The event can arrive unsorted with an outdated local avatar.
+              {'user_id': 'me', 'player_name': 'Arka', 'score': 8},
+              {
+                'user_id': 'winner',
+                'player_name': 'Arka',
+                'score': 10,
+                'avatar_emoji': '🐱',
+              },
               {'player_name': 'Laras', 'score': 6},
             ],
-            avatars: {'Nara': '🐱', 'Arka': '🐲', 'Laras': '🐹'},
+            avatars: {'Arka': '🐲', 'Laras': '🐹'},
+            myUserId: 'me',
             myName: 'Arka',
             totalRounds: 6,
             roomName: 'Komet',
@@ -274,6 +281,7 @@ void main() {
       }
       final winner = tester.widget<PlayerPortrait>(reaction(CrewMood.winner));
       expect(winner.id, '🐱');
+      expect(find.text('Peringkat #2'), findsOneWidget);
       expect(reaction(CrewMood.correct), findsWidgets);
       expect(tester.takeException(), isNull);
       if (reduced) expect(tester.hasRunningAnimations, isFalse);
