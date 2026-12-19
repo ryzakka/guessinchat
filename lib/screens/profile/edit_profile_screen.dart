@@ -296,6 +296,10 @@ class _State extends State<EditProfileScreen> {
     CrewMood.timeout,
     CrewMood.streak,
     CrewMood.winner,
+    CrewMood.typing,
+    CrewMood.sent,
+    CrewMood.laugh,
+    CrewMood.loved,
   ];
   int _sampleIndex = 0;
   CrewMood _sample = CrewMood.idle;

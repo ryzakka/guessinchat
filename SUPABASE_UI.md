@@ -2,7 +2,7 @@
 
 Pemeriksaan ini memakai ekspor metadata Supabase berisi 370 baris. Tidak ada migrasi, perubahan kebijakan akses, atau penulisan ke proyek Supabase selama pemeriksaan.
 
-[Animasi karakter](#ekspresi-karakter) · [Pratinjau setelah login](#pratinjau-setelah-login) · [Halaman masuk dan latihan solo](#pratinjau-web)
+[Karakter di chat](#karakter-di-chat) · [Animasi karakter](#ekspresi-karakter) · [Pratinjau setelah login](#pratinjau-setelah-login) · [Halaman masuk dan latihan solo](#pratinjau-web)
 
 ## Peta fitur
 
@@ -59,7 +59,7 @@ Ikuti Nara dari beranda hingga papan peringkat. Tangkapan layar ini menampilkan 
 
 ![Delapan kru galaksi saat bersiap, fokus, kehabisan waktu, menjawab, dan menang](docs/pratinjau/ekspresi.gif)
 
-Buka **Profil → Ubah profil → Avatar** dan pilih salah satu **Kru galaksi**. Ketuk [tombol senyum kuning di samping karakter](docs/pratinjau/coba-ekspresi.png) beberapa kali untuk mencoba enam reaksi. Setelah sebentar, karakter kembali santai. Mencoba ekspresi tidak mengubah profil.
+Buka **Profil → Ubah profil → Avatar** dan pilih salah satu **Kru galaksi**. Ketuk [tombol senyum kuning di samping karakter](docs/pratinjau/coba-ekspresi.png) beberapa kali untuk mencoba sepuluh reaksi kuis dan chat. Setelah sebentar, karakter kembali santai. Mencoba ekspresi tidak mengubah profil.
 
 - Saat soal muncul, karakter memasang wajah fokus. Jika belum menjawab ketika tersisa lima detik, matanya membesar. Saat waktu habis, matanya berubah menjadi tanda silang.
 - Di kuis biasa dan turnamen, karakter bereaksi setelah jawaban tercatat. Karakter melompat ketika benar dan menggeleng ketika salah. Tiga jawaban benar beruntun membuat matanya berbinar.
@@ -94,6 +94,25 @@ Ketuk kode **ORBIT7** di atas chat untuk menyalinnya. Pilih avatar teman untuk m
 | --- | --- | --- |
 | ![Beranda Nara dengan kode ruang dan statistik](docs/pratinjau/beranda.png) | ![Pencarian dan filter tipe ruang](docs/pratinjau/jelajah.png) | ![Empat pemain mengobrol di Orbit Sore](docs/pratinjau/chat.png) |
 | [Beranda desktop](docs/pratinjau/beranda-desktop.png) | [Jelajah desktop](docs/pratinjau/jelajah-desktop.png) | [Chat desktop](docs/pratinjau/chat-desktop.png) |
+
+### Karakter di chat
+
+![Delapan karakter mengetik, menerbangkan pesawat kertas, tertawa, dan menerima reaksi](docs/pratinjau/ekspresi-chat.gif)
+
+Pilih **Kru galaksi** di Studio Profil, lalu buka chat di ruang biasa atau [lobi turnamen](docs/pratinjau/chat-lobi.png). Animasi juga tersedia di arena turnamen saat kolom pesan terbuka. Ketuk wajah kuning di Studio Profil untuk mencoba ekspresinya.
+
+- Saat kamu mengetik, karakter memainkan papan ketik mini. Setelah kamu berhenti sebentar, karakter kembali santai. Draf dan status mengetik tetap di perangkatmu.
+- Setelah pesan berhasil tersimpan, karakter menerbangkan pesawat kertas. Kirim “wkwkwk”, “haha” atau 😂 untuk membuatnya tertawa. Kamu juga bisa melihat [ekspresi pengirim](docs/pratinjau/chat-teman.png) di sebelah pesan baru.
+- Saat pemain lain memberi reaksi pada pesanmu, ikon reaksi muncul sebentar di sebelah pesan dan karakter. Karakter tertawa untuk 😂 dan menampilkan mata hati untuk reaksi lain. Reaksi sendiri dan penghapusan reaksi tidak memicu animasi.
+- Saat **Kurangi animasi** aktif, karakter tetap berganti ekspresi tanpa bergerak.
+
+| Mengetik | Terkirim | Tertawa | Menerima hati |
+| --- | --- | --- | --- |
+| ![Mika mengetik](docs/pratinjau/chat-mengetik.png) | ![Mika mengirim pesan](docs/pratinjau/chat-terkirim.png) | ![Mika tertawa](docs/pratinjau/chat-tertawa.png) | ![Hati di pesan dan avatar](docs/pratinjau/chat-hati.png) |
+
+**Cara kerja reaksi langsung** — Kedua pemain perlu membuka ruang yang sama dengan versi baru. Setelah penambahan reaksi terkonfirmasi, aplikasi mengirim ID pesan dan ID reaksi melalui Supabase Broadcast di kanal ruang. Penerima memeriksa reaksi di `message_reactions` untuk pesannya sendiri dalam 200 pesan yang dimuat. Efek langsung dapat terlewat jika koneksi terputus. Tekan lama pesan untuk memeriksa [jumlah reaksi yang tersimpan](docs/pratinjau/chat-panel-reaksi.png).
+
+GIF dirender dari komponen karakter Flutter. Tangkapan layar menggunakan simulasi lokal untuk pesan, reaksi, dan kanal Supabase.
 
 ### Kuis biasa dan turnamen
 

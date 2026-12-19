@@ -12,6 +12,7 @@ import '../../theme/arcade.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../../widgets/chat_crew.dart';
 import 'package:guessinchat/widgets/responsive_pane_view.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -164,10 +165,13 @@ class BasicChatScreenState extends State<BasicChatScreen>
   String initialsFor(String name) => _initialsFor(name);
 
   // ── Lifecycle ────────────────────────────────────────────
+  late final ChatCrew _chatCrew;
+
   @override
   void initState() {
     super.initState();
     _currentUserId = _sb.auth.currentUser?.id ?? '';
+    _chatCrew = ChatCrew(_currentUserId);
 
     _messagesStream = _sb
         .from('messages')
@@ -175,7 +179,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
         .eq('room_code', widget.roomCode)
         .order('created_at', ascending: false)
         .limit(200)
-        .map((rows) => rows.reversed.toList());
+        .map((rows) => _chatCrew.observe(rows.reversed.toList()));
 
     _hostId = widget.hostId ?? '';
     initQuiz();
@@ -186,6 +190,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
 
   @override
   void dispose() {
+    _chatCrew.dispose();
     _messageController.dispose();
     _scrollController.dispose();
     _roomChannel?.unsubscribe();
@@ -273,8 +278,8 @@ class BasicChatScreenState extends State<BasicChatScreen>
   }
 
   void _subscribeRoomHost() {
-    _roomChannel = _sb
-        .channel('basic_room_${widget.roomCode}')
+    _roomChannel = _chatCrew
+        .bind(_sb.channel('basic_room_${widget.roomCode}'))
         .onPostgresChanges(
           event: PostgresChangeEvent.update,
           schema: 'public',
@@ -462,6 +467,7 @@ class BasicChatScreenState extends State<BasicChatScreen>
   void sendMessage() async {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
+    _chatCrew.stopTyping();
     _messageController.clear();
     try {
       await _sb.from('messages').insert({
@@ -472,6 +478,8 @@ class BasicChatScreenState extends State<BasicChatScreen>
         'is_bot': false,
         if (_currentUserId.isNotEmpty) 'user_id': _currentUserId,
       });
+      if (!mounted) return;
+      _chatCrew.sent(text);
       _scrollToBottom(force: true);
       if (!isBotProcessing &&
           (text.toLowerCase().contains('/kuis') ||
@@ -705,7 +713,13 @@ class BasicChatScreenState extends State<BasicChatScreen>
   // BUILD UTAMA (ADAPTIVE MOBILE & DESKTOP)
   // ══════════════════════════════════════════════════════════
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ChatCrewScope(
+    chat: _chatCrew,
+    avatar: _initialsFor(userName),
+    child: _roomView(context),
+  );
+
+  Widget _roomView(BuildContext context) {
     final quizOpen = activeQuiz?['status'] == 'open';
     Color accent;
     try {

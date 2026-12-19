@@ -29,6 +29,10 @@ enum Crew {
 
 enum CrewMood {
   idle('Santai'),
+  typing('Mengetik'),
+  sent('Terkirim'),
+  laugh('Tertawa'),
+  loved('Dapat reaksi'),
   focus('Fokus'),
   hurry('Waktu menipis'),
   correct('Benar'),
@@ -249,17 +253,33 @@ class _Portrait extends CustomPainter {
     final happy = mood == CrewMood.correct || mood == CrewMood.finish;
     final brilliant = mood == CrewMood.winner || mood == CrewMood.streak;
     final hurried = mood == CrewMood.hurry;
+    final typing = mood == CrewMood.typing;
+    final sent = mood == CrewMood.sent;
+    final laughing = mood == CrewMood.laugh;
+    final loved = mood == CrewMood.loved;
+    final tap = clock == null ? 0.0 : math.sin(phase * math.pi * 32);
+    final chuckle = math.sin(t * math.pi * 4).abs() * wave;
     final sad = mood == CrewMood.wrong || mood == CrewMood.timeout;
     final accent = robot ? teal : ink;
     final faceY = robot ? 51.0 : 54.0;
     final mouthY = robot ? 59.0 : 63.0;
     final sway = sad ? math.sin(math.pi * 8 * t) * wave : 0.0;
-    final lift = brilliant
+    final lift = laughing
+        ? 10 * chuckle
+        : sent || loved
+        ? 12 * jump
+        : brilliant
         ? jump * 14
         : happy
         ? jump * 10
         : 0.0;
-    final tilt = brilliant
+    final tilt = typing
+        ? tap * .025
+        : sent
+        ? .12 * wave
+        : loved || laughing
+        ? -.09 * math.sin(t * math.pi * 6) * wave
+        : brilliant
         ? wave * math.sin(math.pi * 4 * t) * .16
         : sad
         ? sway * .1
@@ -276,6 +296,43 @@ class _Portrait extends CustomPainter {
     );
     canvas.translate(-50, -87);
 
+    void heart(double x, double y, double radius) {
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.scale(radius / 10);
+      draw(
+        Path()
+          ..moveTo(0, 9)
+          ..cubicTo(-20, -4, -6, -15, 0, -6)
+          ..cubicTo(6, -15, 20, -4, 0, 9)
+          ..close(),
+        0xffff81a9,
+        shade: 0xffff2469,
+        line: robot ? 0 : 2,
+      );
+      oval(-4, -4, 3, 3, white);
+      canvas.restore();
+    }
+
+    void keyboard() {
+      box(20, 78, 60, 17, 5, 0xff5440bc, shade: ink, line: 2);
+      for (var i = 0; i < 7; i++) {
+        box(24 + i * 7.6, 82, 6, 4, 1, i == 3 ? gold : teal, line: 0);
+      }
+      box(39, 89, 22, 3, 1, milk, line: 0);
+      for (final side in [-1, 1]) {
+        oval(
+          50 + side * 21.0,
+          80 + side * tap * 4,
+          17,
+          12,
+          top,
+          shade: base,
+          line: 2.4,
+        );
+      }
+    }
+
     // Facial features are redrawn for each pose, including Piko's LED visor.
     void expression() {
       pair(() {
@@ -290,7 +347,31 @@ class _Portrait extends CustomPainter {
             2.8,
           );
         }
-        if (brilliant) {
+        if (loved) {
+          heart(33, y, 10 + breath + wave);
+        } else if (laughing) {
+          stroke(
+            Path()
+              ..moveTo(26, y - 6)
+              ..lineTo(39, y)
+              ..lineTo(26, y + 5),
+            accent,
+            4,
+          );
+          oval(23, y + 6 + chuckle * 4, 7, 10, 0xff78edff, line: 1.5);
+        } else if (sent) {
+          // Squint with delight as the paper plane takes off.
+          stroke(
+            Path()
+              ..moveTo(26, y + 1)
+              ..quadraticBezierTo(33, y - 8, 40, y + 1),
+            accent,
+            4,
+          );
+        } else if (typing && !blink) {
+          oval(34, y + 2, 12, 14, accent);
+          oval(33, y + 1, 5, 5, white);
+        } else if (brilliant) {
           if (!robot) oval(33, y, 18, 19, ink);
           star(33, y, 7.2 + breath * .8, robot ? teal : gold);
         } else if (happy) {
@@ -347,7 +428,69 @@ class _Portrait extends CustomPainter {
         }
       });
       final y = mouthY;
-      if (happy || brilliant) {
+      if (typing) {
+        oval(50, y + 3, 8, 7, robot ? teal : pink, line: 2.2);
+        keyboard();
+      } else if (laughing) {
+        draw(
+          Path()
+            ..moveTo(38, y - 2)
+            ..lineTo(62, y - 2)
+            ..cubicTo(
+              60,
+              y + 15 + chuckle * 5,
+              40,
+              y + 15 + chuckle * 5,
+              38,
+              y - 2,
+            )
+            ..close(),
+          robot ? teal : pink,
+        );
+        stroke(
+          Path()
+            ..moveTo(43, y)
+            ..lineTo(57, y),
+          white,
+          2.5,
+        );
+      } else if (loved || sent) {
+        stroke(
+          Path()
+            ..moveTo(42, y)
+            ..quadraticBezierTo(50, y + 10, 58, y),
+          accent,
+          3.5,
+        );
+        if (loved) {
+          heart(85, 28 - wave * 9, 8 + wave * 2);
+          heart(12, 42 - wave * 13, 6 + wave * 2);
+        } else {
+          canvas.save();
+          canvas.translate(79 + 10 * t, 40 - 27 * t);
+          draw(
+            Path()
+              ..moveTo(-15, 0)
+              ..lineTo(8, -10)
+              ..lineTo(2, 12)
+              ..lineTo(-5, 5)
+              ..lineTo(-9, 10)
+              ..lineTo(-9, 4)
+              ..close(),
+            milk,
+            shade: teal,
+            line: 2,
+          );
+          stroke(
+            Path()
+              ..moveTo(-8, 4)
+              ..lineTo(4, -6),
+            ink,
+            1.6,
+          );
+          canvas.restore();
+        }
+      } else if (happy || brilliant) {
         final depth = brilliant ? 18.0 : 14.0;
         draw(
           Path()

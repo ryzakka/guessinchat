@@ -19,6 +19,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../widgets/chat_crew.dart';
 import '../../widgets/galaxy_crew.dart';
 import '../../theme/arcade.dart';
 import '../../theme/arcade_motion.dart';
@@ -633,10 +634,13 @@ class _TCSState extends State<TournamentScreen>
   // ══════════════════════════════════════════════════════════
   // LIFECYCLE
   // ══════════════════════════════════════════════════════════
+  late final ChatCrew _chatCrew;
+
   @override
   void initState() {
     super.initState();
     _userId = _sb.auth.currentUser?.id ?? '';
+    _chatCrew = ChatCrew(_userId);
 
     _msgStream = _sb
         .from('messages')
@@ -644,7 +648,7 @@ class _TCSState extends State<TournamentScreen>
         .eq('room_code', widget.roomCode)
         .order('created_at', ascending: false)
         .limit(200)
-        .map((rows) => rows.reversed.toList());
+        .map((rows) => _chatCrew.observe(rows.reversed.toList()));
 
     _eventStream = _sb
         .from('room_events')
@@ -663,6 +667,7 @@ class _TCSState extends State<TournamentScreen>
 
   @override
   void dispose() {
+    _chatCrew.dispose();
     _msgCtrl.dispose();
     _scrollCtrl.dispose();
     _roomChannel?.unsubscribe();
@@ -909,8 +914,8 @@ class _TCSState extends State<TournamentScreen>
   }
 
   void _subscribeRoom() {
-    _roomChannel = _sb
-        .channel('t_room_${widget.roomCode}')
+    _roomChannel = _chatCrew
+        .bind(_sb.channel('t_room_${widget.roomCode}'))
         .onPostgresChanges(
           event: PostgresChangeEvent.all,
           schema: 'public',
@@ -1106,6 +1111,7 @@ class _TCSState extends State<TournamentScreen>
   Future<void> _sendMessage() async {
     final text = _msgCtrl.text.trim();
     if (text.isEmpty) return;
+    _chatCrew.stopTyping();
     _msgCtrl.clear();
     try {
       await _sb.from('messages').insert({
@@ -1116,6 +1122,8 @@ class _TCSState extends State<TournamentScreen>
         'is_bot': false,
         if (_userId.isNotEmpty) 'user_id': _userId,
       });
+      if (!mounted) return;
+      _chatCrew.sent(text);
       _scrollToBottom(force: true);
     } catch (e) {
       if (!mounted) return;
@@ -1214,7 +1222,13 @@ class _TCSState extends State<TournamentScreen>
   // BUILD
   // ══════════════════════════════════════════════════════════
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ChatCrewScope(
+    chat: _chatCrew,
+    avatar: widget.userProfile?.avatarEmoji ?? _initials(userName),
+    child: _roomView(context),
+  );
+
+  Widget _roomView(BuildContext context) {
     final quizOpen = activeQuiz?['status'] == 'open';
 
     return PopScope(
